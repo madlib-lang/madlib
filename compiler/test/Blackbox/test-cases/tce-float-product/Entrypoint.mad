@@ -14,7 +14,7 @@ floatSum :: Float -> Float
 floatSum = (n) => n <= 0.0 ? 0.0 : n + floatSum(n - 1.0)
 
 main = () => {
-  IO.log(floatProduct(5.0))   // 120.0
-  IO.log(factorial(5))        // 120
-  IO.log(floatSum(4.0))       // 10.0
+  IO.log(floatProduct(5.0)) // 120.0
+  IO.log(factorial(5)) // 120
+  IO.log(floatSum(4.0)) // 10.0
 }

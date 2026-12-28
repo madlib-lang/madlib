@@ -5,7 +5,6 @@
 
 alias HitCounter = { increment :: {} -> {}, read :: {} -> Integer }
 
-
 makeTracking = () => {
   lineTrackers :: List #[String, Integer, HitCounter]
   lineTrackers = []

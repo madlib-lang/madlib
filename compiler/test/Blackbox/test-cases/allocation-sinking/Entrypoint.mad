@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Regression test: AllocationSinking was matching Literal(LStr field) for
 // record field access, but Core uses Var('.'+fieldName). The optimization
 // was silently a no-op. Verify that record construction followed by field

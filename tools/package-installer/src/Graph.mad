@@ -16,7 +16,6 @@ import Version from "./Version"
 import Constants from "./Constants"
 import Color from "./Color"
 
-
 buildLinePrefix :: List Boolean -> Boolean -> String
 buildLinePrefix = (ancestorIsLast, isLast) => {
   ancestorPart = pipe(
@@ -27,34 +26,31 @@ buildLinePrefix = (ancestorIsLast, isLast) => {
   return `${ancestorPart}${connector}`
 }
 
-
 // Prepend a node line to the result of its children, preserving the visited set.
 prependLine :: String -> #[List String, Dictionary String Boolean] -> #[List String, Dictionary String Boolean]
-prependLine = (line, childResult) => where(childResult) {
+prependLine = (line, childResult) => where (childResult) {
   #[childLines, vis] =>
     #[[line, ...childLines], vis]
 }
 
-
 // Combine two consecutive results, threading the visited set from left to right.
 combineResults :: #[List String, Dictionary String Boolean] -> #[List String, Dictionary String Boolean] -> #[List String, Dictionary String Boolean]
-combineResults = (left, right) => where(#[left, right]) {
+combineResults = (left, right) => where (#[left, right]) {
   #[#[lLines, _], #[rLines, rVis]] =>
     #[lLines ++ rLines, rVis]
 }
-
 
 // renderNode and renderChildren are mutually recursive top-level functions.
 // They return #[lines, updatedVisited] — no mutation, no { } in where arms.
 
 renderNode :: Dictionary String LockEntry -> Dictionary String Boolean -> List Boolean -> String -> Boolean -> #[List String, Dictionary String Boolean]
 renderNode = (packages, visited, ancestorIsLast, url, isLast) =>
-  where(Dictionary.get(url, packages)) {
+  where (Dictionary.get(url, packages)) {
     Nothing =>
       #[[`${buildLinePrefix(ancestorIsLast, isLast)}${Color.yellow(url)}  (unresolved)`], visited]
 
     Just(entry) =>
-      where(Dictionary.get(url, visited)) {
+      where (Dictionary.get(url, visited)) {
         Just(_) =>
           #[[`${buildLinePrefix(ancestorIsLast, isLast)}${Color.bold(entry.name)}@${entry.version}  ${Color.yellow("(deduped)")}`], visited]
 
@@ -71,9 +67,8 @@ renderNode = (packages, visited, ancestorIsLast, url, isLast) =>
       }
   }
 
-
 renderChildren :: Dictionary String LockEntry -> Dictionary String Boolean -> List Boolean -> List String -> #[List String, Dictionary String Boolean]
-renderChildren = (packages, visited, ancestorIsLast, deps) => where(deps) {
+renderChildren = (packages, visited, ancestorIsLast, deps) => where (deps) {
   [] =>
     #[[], visited]
 
@@ -81,12 +76,11 @@ renderChildren = (packages, visited, ancestorIsLast, deps) => where(deps) {
     renderNode(packages, visited, ancestorIsLast, url, true)
 
   [url, ...rest] =>
-    where(renderNode(packages, visited, ancestorIsLast, url, false)) {
+    where (renderNode(packages, visited, ancestorIsLast, url, false)) {
       #[urlLines, newVis] =>
         combineResults(#[urlLines, newVis], renderChildren(packages, newVis, ancestorIsLast, rest))
     }
 }
-
 
 // Top-level rendering with IO — function body block is valid here.
 renderGraphOutput :: MadlibDotJson.MadlibDotJson -> MadlibLock.MadlibLock -> {}
@@ -94,9 +88,13 @@ renderGraphOutput = (mdj, lock) => {
   rootDeps = pipe(fromMaybe([]), map(.url))(mdj.dependencies)
   renderResult = renderChildren(lock.packages, Dictionary.empty, [], rootDeps)
   IO.putLine(`${Color.bold(mdj.name)}@${Version.showVersion(mdj.version)}`)
-  List.forEach(IO.putLine, where(renderResult) { #[lines, _] => lines })
+  List.forEach(
+    IO.putLine,
+    where (renderResult) {
+      #[lines, _] => lines
+    }
+  )
 }
-
 
 render :: Config -> Wish {} {}
 export render = (config) => {
@@ -112,7 +110,7 @@ export render = (config) => {
 
   return chain(
     (maybeMdj) => map(
-      (maybeLock) => where(#[maybeMdj, maybeLock]) {
+      (maybeLock) => where (#[maybeMdj, maybeLock]) {
         #[Nothing, _] =>
           IO.putLine(Color.red("madlib.json not found — cannot render graph"))
 

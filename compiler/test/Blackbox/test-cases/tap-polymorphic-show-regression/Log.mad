@@ -1,6 +1,5 @@
 import { env } from "tap-bus"
 
-
 tap :: (String -> b -> b) -> String -> (a -> b) -> a -> a
 export tap = (spout, msg, taproot, x) => {
   spout(msg, taproot(x))

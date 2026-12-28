@@ -9,7 +9,6 @@ import {} from "Number"
 import String from "String"
 import { Wish } from "Wish"
 
-
 #iftarget js
 import { isJust } from "Maybe"
 
@@ -45,14 +44,12 @@ export OK = 200
  */
 export type Header = Header(String, String)
 
-
 /**
  * Type representing the http method of a request
  *
  * @since 0.11.0
  */
 export type Method = CONNECT | DELETE | GET | HEAD | OPTIONS | PATCH | POST | PUT | TRACE
-
 
 /**
  * Type alias for the response record, representing a http response.
@@ -64,7 +61,6 @@ export type Method = CONNECT | DELETE | GET | HEAD | OPTIONS | PATCH | POST | PU
  */
 export alias Response a = { body :: a, headers :: List Header, status :: Status, }
 
-
 /**
  * Retrieves all the headers of a given name from a Response record.
  *
@@ -73,9 +69,12 @@ export alias Response a = { body :: a, headers :: List Header, status :: Status,
 getHeader :: String -> Response a -> List Header
 export getHeader = (headerName, response) => pipe(
   .headers,
-  List.filter(where { Header(name, _) => String.toLower(name) == String.toLower(headerName) })
+  List.filter(
+    where {
+      Header(name, _) => String.toLower(name) == String.toLower(headerName)
+    }
+  )
 )(response)
-
 
 // ----- Error ------------------------------------
 
@@ -122,7 +121,6 @@ export type ClientError
   // libcurl 1
   | UnsupportedProtocol
 
-
 /**
  * General Error type that can either be a BadResponse, in which case the request
  * has been performed but responded with a status code >= 400, or a ClientError,
@@ -131,7 +129,6 @@ export type ClientError
  * @since 0.11.0
  */
 export type Error a = BadResponse(Response a) | ClientError(ClientError)
-
 
 /**
  * Type alias representing requests. The body is optional and is thus a Maybe a,
@@ -146,7 +143,6 @@ export alias Request a = {
   method :: Method,
   url :: String,
 }
-
 
 /**
  * Returns a string representation of a Method value.
@@ -182,7 +178,6 @@ export methodStr = where {
   TRACE =>
     "TRACE"
 }
-
 
 #iftarget js
 #-
@@ -243,7 +238,6 @@ const prelude_http_nodeErrorToClientError = (err) => {
 }
 {/Node}
 -#
-
 
 /**
  * Generic function to perform http requests with a String body for the request and the response
@@ -395,22 +389,22 @@ _request = (_isJust, config) => Wish(
   }-#
 )
 
-
 request :: Request String -> Wish (Error String) (Response String)
 export request = (req) => pipe(
   _request(isJust),
-  chain((response) =>
-    if (response.status == 302) {
-      where (getHeader("location", response)) {
-        [Header(_, nextUrl)] =>
-          _request(isJust, { ...req, url: nextUrl })
+  chain(
+    (response) =>
+      if (response.status == 302) {
+        where (getHeader("location", response)) {
+          [Header(_, nextUrl)] =>
+            _request(isJust, { ...req, url: nextUrl })
 
-        _ =>
-          of(response)
+          _ =>
+            of(response)
+        }
+      } else {
+        of(response)
       }
-    } else {
-      of(response)
-    }
   )
 )(req)
 
@@ -574,41 +568,41 @@ export _requestBytes = (_isJust, config) => Wish(
   }-#
 )
 
-
 requestBytes :: Request ByteArray -> Wish (Error ByteArray) (Response ByteArray)
 export requestBytes = (req) => pipe(
   _requestBytes(isJust),
-  chain((response) =>
-    if (response.status == 302) {
-      where (getHeader("location", response)) {
-        [Header(_, nextUrl)] =>
-          _requestBytes(isJust, { ...req, url: nextUrl })
+  chain(
+    (response) =>
+      if (response.status == 302) {
+        where (getHeader("location", response)) {
+          [Header(_, nextUrl)] =>
+            _requestBytes(isJust, { ...req, url: nextUrl })
 
-        _ =>
-          of(response)
+          _ =>
+            of(response)
+        }
+      } else {
+        of(response)
       }
-    } else {
-      of(response)
-    }
   )
 )(req)
-
 
 requestBytesWithProgress :: Request ByteArray -> (Integer -> Integer -> {}) -> Wish (Error ByteArray) (Response ByteArray)
 export requestBytesWithProgress = (req, _onProgress) => pipe(
   _requestBytes(isJust),
-  chain((response) =>
-    if (response.status == 302) {
-      where (getHeader("location", response)) {
-        [Header(_, nextUrl)] =>
-          requestBytesWithProgress({ ...req, url: nextUrl }, _onProgress)
+  chain(
+    (response) =>
+      if (response.status == 302) {
+        where (getHeader("location", response)) {
+          [Header(_, nextUrl)] =>
+            requestBytesWithProgress({ ...req, url: nextUrl }, _onProgress)
 
-        _ =>
-          of(response)
+          _ =>
+            of(response)
+        }
+      } else {
+        of(response)
       }
-    } else {
-      of(response)
-    }
   )
 )(req)
 
@@ -616,14 +610,11 @@ export requestBytesWithProgress = (req, _onProgress) => pipe(
 
 type RequestId = RequestId(RequestId)
 
-
 requestFFI :: Request String -> (Error String -> {}) -> (Response String -> {}) -> RequestId
 requestFFI = extern "madlib__http__request"
 
-
 cancelFFI :: RequestId -> {}
 cancelFFI = extern "madlib__http__cancel"
-
 
 /**
  * Generic function to perform http requests with a String body for the request and the response
@@ -638,18 +629,18 @@ cancelFFI = extern "madlib__http__cancel"
  * }))
  */
 request :: Request String -> Wish (Error String) (Response String)
-export request = (config) => Wish((bad, good) => {
-  id = requestFFI(config, bad, good)
+export request = (config) => Wish(
+  (bad, good) => {
+    id = requestFFI(config, bad, good)
 
-  return () => {
-    cancelFFI(id)
+    return () => {
+      cancelFFI(id)
+    }
   }
-})
-
+)
 
 requestBytesFFI :: Request ByteArray -> (Error ByteArray -> {}) -> (Response ByteArray -> {}) -> RequestId
 requestBytesFFI = extern "madlib__http__requestBytes"
-
 
 /**
  * Generic function to perform http requests with a ByteArray body for the request and the response
@@ -664,26 +655,29 @@ requestBytesFFI = extern "madlib__http__requestBytes"
  * }))
  */
 requestBytes :: Request ByteArray -> Wish (Error ByteArray) (Response ByteArray)
-export requestBytes = (config) => Wish((bad, good) => {
-  id = requestBytesFFI(config, bad, good)
+export requestBytes = (config) => Wish(
+  (bad, good) => {
+    id = requestBytesFFI(config, bad, good)
 
-  return () => {
-    cancelFFI(id)
+    return () => {
+      cancelFFI(id)
+    }
   }
-})
-
+)
 
 requestBytesWithProgressFFI :: Request ByteArray -> (Integer -> Integer -> {}) -> (Error ByteArray -> {}) -> (Response ByteArray -> {}) -> RequestId
 requestBytesWithProgressFFI = extern "madlib__http__requestBytesWithProgress"
 
 requestBytesWithProgress :: Request ByteArray -> (Integer -> Integer -> {}) -> Wish (Error ByteArray) (Response ByteArray)
-export requestBytesWithProgress = (config, onProgress) => Wish((bad, good) => {
-  id = requestBytesWithProgressFFI(config, onProgress, bad, good)
+export requestBytesWithProgress = (config, onProgress) => Wish(
+  (bad, good) => {
+    id = requestBytesWithProgressFFI(config, onProgress, bad, good)
 
-  return () => {
-    cancelFFI(id)
+    return () => {
+      cancelFFI(id)
+    }
   }
-})
+)
 
 #endif
 
@@ -697,7 +691,6 @@ export requestBytesWithProgress = (config, onProgress) => Wish((bad, good) => {
 get :: String -> Wish (Error String) (Response String)
 export get = (url) => request({ method: GET, url, headers: [], body: Nothing, })
 
-
 /**
  * Function to perform a simple GET http request with a ByteArray body for the response
  *
@@ -708,10 +701,8 @@ export get = (url) => request({ method: GET, url, headers: [], body: Nothing, })
 getBytes :: String -> Wish (Error ByteArray) (Response ByteArray)
 export getBytes = (url) => requestBytes({ method: GET, url, headers: [], body: Nothing, })
 
-
 getBytesWithProgress :: String -> (Integer -> Integer -> {}) -> Wish (Error ByteArray) (Response ByteArray)
 export getBytesWithProgress = (url, onProgress) => requestBytesWithProgress({ method: GET, url, headers: [], body: Nothing }, onProgress)
-
 
 /**
  * Function to perform a GET http request with a String body for the response.
@@ -724,7 +715,6 @@ export getBytesWithProgress = (url, onProgress) => requestBytesWithProgress({ me
 getWithHeaders :: String -> List Header -> Wish (Error String) (Response String)
 export getWithHeaders = (url, headers) => request({ method: GET, url, headers, body: Nothing, })
 
-
 /**
  * Function to perform a GET http request with a ByteArray body for the response.
  * It also accepts a lit of headers.
@@ -734,13 +724,14 @@ export getWithHeaders = (url, headers) => request({ method: GET, url, headers, b
  * fulfill(IO.log, IO.log, getBytesWithHeaders("https://some.url", [Header("Accept", "text/plain")]))
  */
 getBytesWithHeaders :: String -> List Header -> Wish (Error ByteArray) (Response ByteArray)
-export getBytesWithHeaders = (url, headers) => requestBytes({
-  method: GET,
-  url,
-  headers,
-  body: Nothing,
-})
-
+export getBytesWithHeaders = (url, headers) => requestBytes(
+  {
+    method: GET,
+    url,
+    headers,
+    body: Nothing,
+  }
+)
 
 /**
  * Function to perform a POST http request with a String body for the request and the response.
@@ -752,7 +743,6 @@ export getBytesWithHeaders = (url, headers) => requestBytes({
 post :: String -> String -> Wish (Error String) (Response String)
 export post = (url, body) => request({ method: POST, url, headers: [], body: Just(body), })
 
-
 /**
  * Function to perform a POST http request with a ByteArray body for the request and the response.
  *
@@ -761,13 +751,14 @@ export post = (url, body) => request({ method: POST, url, headers: [], body: Jus
  * fulfill(IO.log, IO.log, postBytes("https://some.url", ByteArray.fromString("Some body")))
  */
 postBytes :: String -> ByteArray -> Wish (Error ByteArray) (Response ByteArray)
-export postBytes = (url, body) => requestBytes({
-  method: POST,
-  url,
-  headers: [],
-  body: Just(body),
-})
-
+export postBytes = (url, body) => requestBytes(
+  {
+    method: POST,
+    url,
+    headers: [],
+    body: Just(body),
+  }
+)
 
 /**
  * Function to perform a POST http request with a String body for the request and the response.
@@ -778,13 +769,14 @@ export postBytes = (url, body) => requestBytes({
  * fulfill(IO.log, IO.log, postWithHeaders("https://some.url", "Some body", [Header("Accept", "text/plain")]))
  */
 postWithHeaders :: String -> String -> List Header -> Wish (Error String) (Response String)
-export postWithHeaders = (url, body, headers) => request({
-  method: POST,
-  url,
-  headers,
-  body: Just(body),
-})
-
+export postWithHeaders = (url, body, headers) => request(
+  {
+    method: POST,
+    url,
+    headers,
+    body: Just(body),
+  }
+)
 
 /**
  * Function to perform a POST http request with a ByteArray body for the request and the response.
@@ -799,16 +791,17 @@ export postWithHeaders = (url, body, headers) => request({
  * ))
  */
 postBytesWithHeaders :: String
--> ByteArray
--> List Header
--> Wish (Error ByteArray) (Response ByteArray)
-export postBytesWithHeaders = (url, body, headers) => requestBytes({
-  method: POST,
-  url,
-  headers,
-  body: Just(body),
-})
-
+  -> ByteArray
+  -> List Header
+  -> Wish (Error ByteArray) (Response ByteArray)
+export postBytesWithHeaders = (url, body, headers) => requestBytes(
+  {
+    method: POST,
+    url,
+    headers,
+    body: Just(body),
+  }
+)
 
 /**
  * Function to perform a PUT http request with a String body for the request and the response.
@@ -820,7 +813,6 @@ export postBytesWithHeaders = (url, body, headers) => requestBytes({
 put :: String -> String -> Wish (Error String) (Response String)
 export put = (url, body) => request({ method: PUT, url, headers: [], body: Just(body), })
 
-
 /**
  * Function to perform a PUT http request with a ByteArray body for the request and the response.
  *
@@ -831,7 +823,6 @@ export put = (url, body) => request({ method: PUT, url, headers: [], body: Just(
 putBytes :: String -> ByteArray -> Wish (Error ByteArray) (Response ByteArray)
 export putBytes = (url, body) => requestBytes({ method: PUT, url, headers: [], body: Just(body), })
 
-
 /**
  * Function to perform a PUT http request with a String body for the request and the response.
  * It also accepts a list of headers.
@@ -841,13 +832,14 @@ export putBytes = (url, body) => requestBytes({ method: PUT, url, headers: [], b
  * fulfill(IO.log, IO.log, putWithHeaders("https://some.url", "Some body", [Header("Accept", "text/plain")]))
  */
 putWithHeaders :: String -> String -> List Header -> Wish (Error String) (Response String)
-export putWithHeaders = (url, body, headers) => request({
-  method: PUT,
-  url,
-  body: Just(body),
-  headers,
-})
-
+export putWithHeaders = (url, body, headers) => request(
+  {
+    method: PUT,
+    url,
+    body: Just(body),
+    headers,
+  }
+)
 
 /**
  * Function to perform a PUT http request with a ByteArray body for the request and the response.
@@ -862,16 +854,17 @@ export putWithHeaders = (url, body, headers) => request({
  * ))
  */
 putBytesWithHeaders :: String
--> ByteArray
--> List Header
--> Wish (Error ByteArray) (Response ByteArray)
-export putBytesWithHeaders = (url, body, headers) => requestBytes({
-  method: PUT,
-  url,
-  body: Just(body),
-  headers,
-})
-
+  -> ByteArray
+  -> List Header
+  -> Wish (Error ByteArray) (Response ByteArray)
+export putBytesWithHeaders = (url, body, headers) => requestBytes(
+  {
+    method: PUT,
+    url,
+    body: Just(body),
+    headers,
+  }
+)
 
 /**
  * Function to perform a DELETE http request with a String body for the request and the response.
@@ -881,13 +874,14 @@ export putBytesWithHeaders = (url, body, headers) => requestBytes({
  * fulfill(IO.log, IO.log, delete("https://some.url", "Some body"))
  */
 delete :: String -> String -> Wish (Error String) (Response String)
-export delete = (url, body) => request({
-  method: DELETE,
-  url,
-  headers: [],
-  body: Just(body),
-})
-
+export delete = (url, body) => request(
+  {
+    method: DELETE,
+    url,
+    headers: [],
+    body: Just(body),
+  }
+)
 
 /**
  * Function to perform a DELETE http request with a ByteArray body for the request and the response.
@@ -897,13 +891,14 @@ export delete = (url, body) => request({
  * fulfill(IO.log, IO.log, deleteBytes("https://some.url", ByteArray.fromString("Some body")))
  */
 deleteBytes :: String -> ByteArray -> Wish (Error ByteArray) (Response ByteArray)
-export deleteBytes = (url, body) => requestBytes({
-  method: DELETE,
-  url,
-  headers: [],
-  body: Just(body),
-})
-
+export deleteBytes = (url, body) => requestBytes(
+  {
+    method: DELETE,
+    url,
+    headers: [],
+    body: Just(body),
+  }
+)
 
 /**
  * Function to perform a DELETE http request with a String body for the request and the response.
@@ -914,13 +909,14 @@ export deleteBytes = (url, body) => requestBytes({
  * fulfill(IO.log, IO.log, deleteWithHeaders("https://some.url", "Some body", [Header("Accept", "text/plain")]))
  */
 deleteWithHeaders :: String -> String -> List Header -> Wish (Error String) (Response String)
-export deleteWithHeaders = (url, body, headers) => request({
-  method: DELETE,
-  url,
-  body: Just(body),
-  headers,
-})
-
+export deleteWithHeaders = (url, body, headers) => request(
+  {
+    method: DELETE,
+    url,
+    body: Just(body),
+    headers,
+  }
+)
 
 /**
  * Function to perform a DELETE http request with a ByteArray body for the request and the response.
@@ -935,12 +931,14 @@ export deleteWithHeaders = (url, body, headers) => request({
  * ))
  */
 deleteBytesWithHeaders :: String
--> ByteArray
--> List Header
--> Wish (Error ByteArray) (Response ByteArray)
-export deleteBytesWithHeaders = (url, body, headers) => requestBytes({
-  method: DELETE,
-  url,
-  body: Just(body),
-  headers,
-})
+  -> ByteArray
+  -> List Header
+  -> Wish (Error ByteArray) (Response ByteArray)
+export deleteBytesWithHeaders = (url, body, headers) => requestBytes(
+  {
+    method: DELETE,
+    url,
+    body: Just(body),
+    headers,
+  }
+)

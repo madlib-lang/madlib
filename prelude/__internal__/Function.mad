@@ -4,7 +4,7 @@ export type Step a b = Loop(a) | Done(b)
 // https://github.com/purescript/purescript-tailrec/blob/master/src/Control/Monad/Rec/Class.purs
 tailRec :: (a -> Step a b) -> a -> b
 export tailRec = (f, a) => {
-  go = (step) => where(step) {
+  go = (step) => where (step) {
     Loop(x) =>
       go(f(x))
 
@@ -18,7 +18,6 @@ export tailRec = (f, a) => {
   )(a)
 }
 
-
 /**
  * Wraps a predicate function and make it return the inverse. So if for a value
  * the function would normally return true, after "complemented" it would return
@@ -30,7 +29,6 @@ export tailRec = (f, a) => {
  */
 complement :: (a -> Boolean) -> a -> Boolean
 export complement = (fn) => ((x) => (!fn(x)))
-
 
 /**
  * It always returns the first supplied parameter no matter what. It is especially
@@ -128,7 +126,6 @@ export unless = (predicate, falsy, value) => ifElse(predicate, always(value), fa
 not :: Boolean -> Boolean
 export not = (b) => !b
 
-
 /**
  * Given any value, returns unit.
  */
@@ -155,7 +152,6 @@ export flip = (f) => ((b, a) => f(a, b))
 either :: (a -> Boolean) -> (a -> Boolean) -> a -> Boolean
 export either = (predA, predB, x) => predA(x) || predB(x)
 
-
 /**
  * Functional "nor", given two predicates and a value, return true if neither predicate is true.
  *
@@ -181,7 +177,6 @@ export neither = (predA, predB, x) => not(either(predA, predB, x))
  */
 both :: (a -> Boolean) -> (a -> Boolean) -> a -> Boolean
 export both = (predA, predB, x) => predA(x) && predB(x)
-
 
 /**
  * Functional "nand", given two predicates and a value, return true if either predicates are true, but not both.

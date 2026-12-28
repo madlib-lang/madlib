@@ -12,7 +12,6 @@ import type { MadlibLock } from "./MadlibLock"
 import Color from "./Color"
 import Version from "./Version"
 
-
 // Build name -> list-of-distinct-versions from all lock entries
 addVersionOccurrence :: LockEntry -> Dictionary String (List String) -> Dictionary String (List String)
 addVersionOccurrence = (entry, acc) =>
@@ -28,7 +27,6 @@ addVersionOccurrence = (entry, acc) =>
     acc
   )
 
-
 buildVersionMap :: Dictionary String LockEntry -> Dictionary String (List String)
 export buildVersionMap = (packages) => Dictionary.reduce(
   (_, entry, acc) => addVersionOccurrence(entry, acc),
@@ -36,21 +34,27 @@ export buildVersionMap = (packages) => Dictionary.reduce(
   packages
 )
 
-
 findConflictedNames :: Dictionary String LockEntry -> List String
 export findConflictedNames = (packages) => pipe(
   buildVersionMap,
   Dictionary.toList,
-  List.filter(where { #[_, versions] => List.length(versions) > 1 }),
-  map(where { #[name, _] => name })
+  List.filter(
+    where {
+      #[_, versions] => List.length(versions) > 1
+    }
+  ),
+  map(
+    where {
+      #[name, _] => name
+    }
+  )
 )(packages)
-
 
 // Find all URL-paths from rootUrls to any package matching both name and version.
 findPathsToVersion :: String -> String -> Dictionary String LockEntry -> List String -> List String -> List (List String)
 export findPathsToVersion = (targetName, targetVersion, packages, currentPath, urlsToSearch) => pipe(
   map(
-    (url) => where(Dictionary.get(url, packages)) {
+    (url) => where (Dictionary.get(url, packages)) {
       Nothing =>
         []
 
@@ -60,16 +64,19 @@ export findPathsToVersion = (targetName, targetVersion, packages, currentPath, u
           : List.includes(url, currentPath)
             ? []
             : findPathsToVersion(
-                targetName, targetVersion, packages, [...currentPath, url], entry.dependencies
-              )
+              targetName,
+              targetVersion,
+              packages,
+              [...currentPath, url],
+              entry.dependencies
+            )
     }
   ),
   List.flatten
 )(urlsToSearch)
 
-
 urlToLabel :: Dictionary String LockEntry -> String -> String
-urlToLabel = (packages, url) => where(Dictionary.get(url, packages)) {
+urlToLabel = (packages, url) => where (Dictionary.get(url, packages)) {
   Just(entry) =>
     `${Color.bold(entry.name)}@${entry.version}`
 
@@ -77,14 +84,12 @@ urlToLabel = (packages, url) => where(Dictionary.get(url, packages)) {
     Color.yellow(url)
 }
 
-
 pathToChainString :: Dictionary String LockEntry -> String -> List String -> String
 export pathToChainString = (packages, rootLabel, urlPath) => pipe(
   map(urlToLabel(packages)),
   (segments) => [rootLabel, ...segments],
   String.join(" → ")
 )(urlPath)
-
 
 printVersionPaths :: String -> String -> Dictionary String LockEntry -> List String -> String -> {}
 printVersionPaths = (conflictedName, rootLabel, packages, rootDeps, version) => {
@@ -96,7 +101,6 @@ printVersionPaths = (conflictedName, rootLabel, packages, rootDeps, version) => 
   )
 }
 
-
 printConflict :: String -> Dictionary String LockEntry -> List String -> String -> {}
 printConflict = (rootLabel, packages, rootDeps, conflictedName) => {
   versions = fromMaybe([], Dictionary.get(conflictedName, buildVersionMap(packages)))
@@ -107,7 +111,6 @@ printConflict = (rootLabel, packages, rootDeps, conflictedName) => {
   )
 }
 
-
 printAllConflicts :: String -> Dictionary String LockEntry -> List String -> List String -> {}
 printAllConflicts = (rootLabel, packages, rootDeps, conflictedNames) => {
   IO.putLine("")
@@ -116,7 +119,6 @@ printAllConflicts = (rootLabel, packages, rootDeps, conflictedNames) => {
   List.forEach(printConflict(rootLabel, packages, rootDeps), conflictedNames)
   IO.putLine("")
 }
-
 
 analyze :: MadlibDotJson -> MadlibLock -> {}
 export analyze = (mdj, lock) => {

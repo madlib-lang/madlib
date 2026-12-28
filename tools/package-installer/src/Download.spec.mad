@@ -13,16 +13,16 @@ import { Downloaded, DownloadError, FromCache, FromRemote, formatDownloadFailure
 import { AnyVersion } from "./Version"
 import { sanitizeUrl } from "./URL"
 
-
-
 dependency :: String -> Dependency
-dependency = (url) => ({
-  description: Nothing,
-  url,
-  sanitizedUrl: sanitizeUrl(url),
-  versionRange: AnyVersion,
-  name: Nothing,
-})
+dependency = (url) => (
+  {
+    description: Nothing,
+    url,
+    sanitizedUrl: sanitizeUrl(url),
+    versionRange: AnyVersion,
+    name: Nothing,
+  }
+)
 
 resultLabel = where {
   Downloaded(_, FromCache) =>
@@ -55,101 +55,109 @@ baseConfig = {
   now: (_) => 0,
 }
 
+test(
+  "downloadIfNotCached - valid cache is reused",
+  (_) => {
+    dep = dependency("http://repo.com/test-package.zip")
 
-test("downloadIfNotCached - valid cache is reused", (_) => {
-  dep = dependency("http://repo.com/test-package.zip")
-
-  return pipe(
-    map(resultLabel),
-    mapRej(always(ErrorWithMessage("download failed"))),
-    chain(assertEquals($, "cache"))
-  )(downloadIfNotCached(baseConfig, (_, _) => {}, dep))
-})
-
-
-test("downloadIfNotCached - zip with package at archive root is normalized", (_) => {
-  dep = dependency("http://repo.com/root-package.zip")
-  cacheReady = false
-
-  config = {
-    ...baseConfig,
-    exists: (path) => {
-      cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
-      extractedManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
-
-      return path == cacheManifest
-        ? cacheReady ? good(true) : bad({})
-        : path == extractedManifest
-          ? good(true)
-          : localExists(path)
-    },
-    rename: (_, _) => {
-      cacheReady := true
-      return good({})
-    },
+    return pipe(
+      map(resultLabel),
+      mapRej(always(ErrorWithMessage("download failed"))),
+      chain(assertEquals($, "cache"))
+    )(downloadIfNotCached(baseConfig, (_, _) => {}, dep))
   }
+)
 
-  return pipe(
-    map(resultLabel),
-    mapRej(always(ErrorWithMessage("download failed"))),
-    chain(assertEquals($, "remote"))
-  )(downloadIfNotCached(config, (_, _) => {}, dep))
-})
+test(
+  "downloadIfNotCached - zip with package at archive root is normalized",
+  (_) => {
+    dep = dependency("http://repo.com/root-package.zip")
+    cacheReady = false
 
+    config = {
+      ...baseConfig,
+      exists: (path) => {
+        cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
+        extractedManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
 
-test("downloadIfNotCached - zip with one top-level package directory is normalized", (_) => {
-  dep = dependency("http://repo.com/folder-package.zip")
-  cacheReady = false
-
-  config = {
-    ...baseConfig,
-    readDir: (_) => good(["pkg"]),
-    exists: (path) => {
-      cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
-      rootManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
-      childManifest = `.module_cache/${dep.sanitizedUrl}-tmp/pkg/madlib.json`
-
-      return path == cacheManifest
-        ? cacheReady ? good(true) : bad({})
-        : path == rootManifest
-          ? bad({})
-          : path == childManifest
+        return path == cacheManifest
+          ? cacheReady ? good(true) : bad({})
+          : path == extractedManifest
             ? good(true)
             : localExists(path)
-    },
-    rename: (_, _) => {
-      cacheReady := true
-      return good({})
-    },
+      },
+      rename: (_, _) => {
+        cacheReady := true
+        return good({})
+      },
+    }
+
+    return pipe(
+      map(resultLabel),
+      mapRej(always(ErrorWithMessage("download failed"))),
+      chain(assertEquals($, "remote"))
+    )(downloadIfNotCached(config, (_, _) => {}, dep))
   }
+)
 
-  return pipe(
-    map(resultLabel),
-    mapRej(always(ErrorWithMessage("download failed"))),
-    chain(assertEquals($, "remote"))
-  )(downloadIfNotCached(config, (_, _) => {}, dep))
-})
+test(
+  "downloadIfNotCached - zip with one top-level package directory is normalized",
+  (_) => {
+    dep = dependency("http://repo.com/folder-package.zip")
+    cacheReady = false
 
+    config = {
+      ...baseConfig,
+      readDir: (_) => good(["pkg"]),
+      exists: (path) => {
+        cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
+        rootManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
+        childManifest = `.module_cache/${dep.sanitizedUrl}-tmp/pkg/madlib.json`
 
-test("downloadIfNotCached - malformed zip shape returns diagnostic", (_) => {
-  dep = dependency("http://repo.com/bad-package.zip")
+        return path == cacheManifest
+          ? cacheReady ? good(true) : bad({})
+          : path == rootManifest
+            ? bad({})
+            : path == childManifest
+              ? good(true)
+              : localExists(path)
+      },
+      rename: (_, _) => {
+        cacheReady := true
+        return good({})
+      },
+    }
 
-  config = {
-    ...baseConfig,
-    readDir: (_) => good(["a", "b"]),
-    exists: (path) => {
-      cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
-      rootManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
-
-      return path == cacheManifest || path == rootManifest
-        ? bad({})
-        : localExists(path)
-    },
+    return pipe(
+      map(resultLabel),
+      mapRej(always(ErrorWithMessage("download failed"))),
+      chain(assertEquals($, "remote"))
+    )(downloadIfNotCached(config, (_, _) => {}, dep))
   }
+)
 
-  return pipe(
-    map(resultLabel),
-    mapRej(always(ErrorWithMessage("download failed"))),
-    chain(assertEquals($, "invalid archive shape: expected madlib.json at archive root or in a single top-level directory — try deleting .module_cache/ and retrying"))
-  )(downloadIfNotCached(config, (_, _) => {}, dep))
-})
+test(
+  "downloadIfNotCached - malformed zip shape returns diagnostic",
+  (_) => {
+    dep = dependency("http://repo.com/bad-package.zip")
+
+    config = {
+      ...baseConfig,
+      readDir: (_) => good(["a", "b"]),
+      exists: (path) => {
+        cacheManifest = `.module_cache/${dep.sanitizedUrl}/madlib.json`
+        rootManifest = `.module_cache/${dep.sanitizedUrl}-tmp/madlib.json`
+
+        return path == cacheManifest || path == rootManifest
+          ? bad({})
+          : localExists(path)
+      },
+    }
+
+    return pipe(
+      map(resultLabel),
+      mapRej(always(ErrorWithMessage("download failed"))),
+      chain(assertEquals($, "invalid archive shape: expected madlib.json at archive root or in a single top-level directory — try deleting .module_cache/ and retrying"))
+    )(downloadIfNotCached(config, (_, _) => {}, dep))
+  }
+)

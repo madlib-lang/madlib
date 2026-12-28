@@ -2,10 +2,9 @@ import IO from "IO"
 import type { Maybe } from "Maybe"
 import { Just, Nothing, fromMaybe } from "Maybe"
 
-
 // Safe lookup
 safeLookup :: Integer -> List Integer -> Maybe Integer
-safeLookup = (i, list) => where(list) {
+safeLookup = (i, list) => where (list) {
   [x, ...rest] =>
     i == 0 ? Just(x) : safeLookup(i - 1, rest)
 

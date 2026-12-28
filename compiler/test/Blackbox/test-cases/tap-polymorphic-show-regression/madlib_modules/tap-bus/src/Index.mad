@@ -1,7 +1,6 @@
 import { identity } from "Function"
 import IO from "IO"
 
-
 alias SideEffect b = String -> b -> b
 
 alias Config = {
@@ -10,7 +9,7 @@ alias Config = {
 }
 
 signalWithConfig :: Config -> String -> a -> a
-signalWithConfig = (conf, msg, x) => where(conf) {
+signalWithConfig = (conf, msg, x) => where (conf) {
   { effect, change } => do {
     effect(msg, change(x))
     return x

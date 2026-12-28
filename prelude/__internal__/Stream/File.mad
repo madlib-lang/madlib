@@ -5,8 +5,6 @@ import List from "List"
 import { Data, Error, NoMessage, Stream, Talkback } from "Stream"
 import IOError from "__IOError__"
 
-
-
 #iftarget js
 
 schedule :: ({} -> {}) -> {}
@@ -27,13 +25,10 @@ schedule = (cb) => {
 
 #endif
 
-
-
 #iftarget llvm
 
-
 runTalkback :: Message e a -> Integer -> {}
-runTalkback = (msg, t) => where(msg) {
+runTalkback = (msg, t) => where (msg) {
   Talkback(cb) =>
     cb(t)
 
@@ -41,21 +36,16 @@ runTalkback = (msg, t) => where(msg) {
     {}
 }
 
-
 type Handle = Handle
-
 
 openFileForReadFFI :: String -> ({} -> {}) -> (Integer -> {}) -> Handle
 openFileForReadFFI = extern "madlib__file__openFileForBufferedRead"
 
-
 readChunkFFI :: Handle -> (ByteArray -> {}) -> (Integer -> {}) -> ({} -> {}) -> {}
 readChunkFFI = extern "madlib__file__readChunkFromFile"
 
-
 cancelBufferedRead :: Handle -> {}
 cancelBufferedRead = extern "madlib__file__cancelBufferedRead"
-
 
 readBytes :: String -> Stream Error ByteArray
 export readBytes = (path) => Stream(
@@ -120,18 +110,14 @@ export readBytes = (path) => Stream(
   },
 )
 
-
 cancelBufferedWrite :: Handle -> {}
 cancelBufferedWrite = extern "madlib__file__cancelBufferedWrite"
-
 
 openFileForWriteFFI :: String -> ({} -> {}) -> (Integer -> {}) -> Handle
 openFileForWriteFFI = extern "madlib__file__openBufferedFileForWrite"
 
-
 writeChunkFFI :: Handle -> ByteArray -> ({} -> {}) -> (Integer -> {}) -> {}
 writeChunkFFI = extern "madlib__file__writeChunkToFile"
-
 
 writeBytes :: String -> Stream e ByteArray -> Stream Error {}
 export writeBytes = (path, source) => Stream(
@@ -146,7 +132,7 @@ export writeBytes = (path, source) => Stream(
 
     writeChunks = () => {
       if (!writing && open) {
-        where(chunksToWrite) {
+        where (chunksToWrite) {
           [chunk, ...more] =>
             do {
               writing := true
@@ -181,7 +167,7 @@ export writeBytes = (path, source) => Stream(
     }
 
     if (start == 0) do {
-      where(source) {
+      where (source) {
         Stream(src) =>
           src(
             0,
@@ -194,7 +180,7 @@ export writeBytes = (path, source) => Stream(
                     open := true
                     writeChunks()
 
-                    where(d) {
+                    where (d) {
                       Talkback(_t) =>
                         sink(0, Talkback(_t))
 
@@ -211,7 +197,7 @@ export writeBytes = (path, source) => Stream(
               }
 
               if (t == 1) do {
-                where(d) {
+                where (d) {
                   Data(chunk) =>
                     do {
                       chunksToWrite := [...chunksToWrite, chunk]
@@ -224,9 +210,9 @@ export writeBytes = (path, source) => Stream(
               }
 
               if (t == 2) {
-                where(d) {
+                where (d) {
                   Error(e) =>
-                    // Source failed, we need to cancel the write
+                  // Source failed, we need to cancel the write
                     sink(2, Error(IOError.UnknownError))
 
                   _ =>
@@ -250,7 +236,6 @@ export writeBytes = (path, source) => Stream(
 #elseif js
 
 #- import prelude_stream_file_fs from "fs" -#
-
 
 _readBytes :: (e -> Message e a)
   -> (a -> Message e a)
@@ -304,7 +289,6 @@ _readBytes = (errorCtor, dataCtor, noMessage, path) => Stream(
 readBytes :: String -> Stream Error ByteArray
 export readBytes = (path) => _readBytes(Error, Data, NoMessage, path)
 
-
 _writeBytes :: (({} -> {}) -> {})
   -> (e -> Message e a)
   -> Message e a
@@ -346,7 +330,7 @@ _writeBytes = (_schedule, errorCtor, noMessage, path, source) => Stream(
     -#
 
     if (start == 0) do {
-      where(source) {
+      where (source) {
         Stream(src) =>
           src(
             0,
@@ -366,7 +350,7 @@ _writeBytes = (_schedule, errorCtor, noMessage, path, source) => Stream(
               }
 
               if (t == 1) do {
-                where(d) {
+                where (d) {
                   Data(chunk) =>
                     do {
                       chunksToWrite := [...chunksToWrite, chunk]
@@ -379,9 +363,9 @@ _writeBytes = (_schedule, errorCtor, noMessage, path, source) => Stream(
               }
 
               if (t == 2) {
-                where(d) {
+                where (d) {
                   Error(e) =>
-                    // Source failed, we need to cancel the write
+                  // Source failed, we need to cancel the write
                     sink(2, Error(IOError.UnknownError))
 
                   _ =>

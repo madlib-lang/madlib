@@ -24,7 +24,6 @@ export alias Reporter = {
   complete :: {} -> {},
 }
 
-
 line :: String -> {}
 line = IO.putLine
 
@@ -54,7 +53,6 @@ renderProgressBar = (url, bytesNow, bytesTotal) => {
     : url
   return `  ${label}  [${bar}] ${show(pct)}%`
 }
-
 
 make :: Boolean -> Integer -> Reporter
 export make = (tty, startedAt) => {
@@ -174,33 +172,33 @@ export make = (tty, startedAt) => {
   }
 
   complete = () => do {
-      if (tty) {
-        IO.put(Terminal.showCursor({}))
-      }
+    if (tty) {
+      IO.put(Terminal.showCursor({}))
+    }
 
-      elapsed = DateNow({}) - startedAt
+    elapsed = DateNow({}) - startedAt
+    line("")
+    line(Color.bold("Package install summary"))
+    line(`  total: ${show(total)}`)
+    line(`  installed: ${colorCount(Color.green, installed)}`)
+    line(`  reused from cache: ${show(cached)}`)
+    line(`  downloaded: ${show(downloaded)}`)
+    line(`  skipped: ${show(skipped)}`)
+    line(`  warnings: ${colorCount(Color.yellow, warnings)}`)
+    line(`  failures: ${colorCount(Color.red, failuresCount)}`)
+    line(`  elapsed: ${show(elapsed)}ms`)
+
+    if (warnings > 0) do {
       line("")
-      line(Color.bold("Package install summary"))
-      line(`  total: ${show(total)}`)
-      line(`  installed: ${colorCount(Color.green, installed)}`)
-      line(`  reused from cache: ${show(cached)}`)
-      line(`  downloaded: ${show(downloaded)}`)
-      line(`  skipped: ${show(skipped)}`)
-      line(`  warnings: ${colorCount(Color.yellow, warnings)}`)
-      line(`  failures: ${colorCount(Color.red, failuresCount)}`)
-      line(`  elapsed: ${show(elapsed)}ms`)
+      line(Color.yellow("Warnings:"))
+      IO.put(formatMessages(Color.yellow, warningMessages))
+    }
 
-      if (warnings > 0) do {
-        line("")
-        line(Color.yellow("Warnings:"))
-        IO.put(formatMessages(Color.yellow, warningMessages))
-      }
-
-      if (failuresCount > 0) do {
-        line("")
-        line(Color.red("Failures:"))
-        IO.put(formatMessages(Color.red, failures))
-      }
+    if (failuresCount > 0) do {
+      line("")
+      line(Color.red("Failures:"))
+      IO.put(formatMessages(Color.red, failures))
+    }
   }
 
   reportedWarning = (message) => {
@@ -211,10 +209,10 @@ export make = (tty, startedAt) => {
   }
 
   failed = (message) => do {
-      failuresCount := failuresCount + 1
-      failures := [message, ...failures]
-      log("error: " ++ message)
-      render({})
+    failuresCount := failuresCount + 1
+    failures := [message, ...failures]
+    log("error: " ++ message)
+    render({})
   }
 
   trackProgress = (url, bytesNow, bytesTotal) => {
@@ -240,7 +238,6 @@ export make = (tty, startedAt) => {
     complete: complete,
   }
 }
-
 
 #iftarget llvm
 DateNow :: {} -> Integer

@@ -6,8 +6,6 @@ import List from "List"
 import Process from "Process"
 import { Error, NoMessage, Stream, Talkback } from "Stream"
 
-
-
 export alias CommandData = { stderr :: String, stdout :: String }
 
 #iftarget llvm
@@ -26,7 +24,6 @@ execFFI :: String
   -> (Integer -> {})
   -> Handle
 execFFI = extern "madlib__process__bufferedExec"
-
 
 exec :: String -> List String -> CommandOptions -> Stream Integer CommandData
 export exec = (command, args, options) => Stream(
@@ -66,7 +63,6 @@ export exec = (command, args, options) => Stream(
 
 #- import { spawn as prelude_stream_process_spawn } from "child_process" -#
 
-
 exec :: String -> List String -> CommandOptions -> Stream Integer CommandData
 export exec = (command, args, options) => _exec(
   command,
@@ -78,7 +74,7 @@ _exec :: String -> List String -> FFICommandOptions -> Stream Integer CommandDat
 _exec = (command, args, options) => Stream(
   (start, sink) => {
     if (start == 0) do {
-        #-
+      #-
         const env = {};
         const envItems = __listToJSArray__(options.env);
         envItems.forEach(([key, value]) => { env[key] = value; })

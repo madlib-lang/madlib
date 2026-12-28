@@ -21,7 +21,6 @@ import MadlibLock from "./MadlibLock"
 import Constants from "./Constants"
 import Color from "./Color"
 
-
 alias GitHubInfo = { owner :: String, repo :: String, currentTag :: String }
 
 export alias UpgradeCandidate = {
@@ -32,11 +31,10 @@ export alias UpgradeCandidate = {
   latestTag :: String,
 }
 
-
 // ---- URL helpers ------------------------------------------------------------
 
 parseGitHubTagUrl :: String -> Maybe GitHubInfo
-export parseGitHubTagUrl = (url) => where(String.split("/", url)) {
+export parseGitHubTagUrl = (url) => where (String.split("/", url)) {
   ["https:", "", "github.com", owner, repo, "archive", "refs", "tags", tagZip] =>
     Just({ owner, repo, currentTag: String.dropLast(4, tagZip) })
 
@@ -44,11 +42,9 @@ export parseGitHubTagUrl = (url) => where(String.split("/", url)) {
     Nothing
 }
 
-
 buildNewUrl :: GitHubInfo -> String -> String
 export buildNewUrl = (info, tag) =>
   `https://github.com/${info.owner}/${info.repo}/archive/refs/tags/${tag}.zip`
-
 
 // ---- GitHub API -------------------------------------------------------------
 
@@ -72,39 +68,39 @@ checkLatestRelease = (config, info) => pipe(
   discardError(always(Nothing))
 )(`https://api.github.com/repos/${info.owner}/${info.repo}/releases/latest`)
 
-
 // ---- Candidate building -----------------------------------------------------
 
 buildCandidate :: Config -> String -> MadlibLock.LockEntry -> Wish {} (Maybe UpgradeCandidate)
-buildCandidate = (config, url, entry) => where(parseGitHubTagUrl(url)) {
+buildCandidate = (config, url, entry) => where (parseGitHubTagUrl(url)) {
   Nothing =>
     of(Nothing)
 
   Just(info) =>
     map(
-      (maybeTag) => where(maybeTag) {
+      (maybeTag) => where (maybeTag) {
         Nothing =>
           Nothing
 
         Just(tag) =>
-          Just({
-            packageName: entry.name,
-            currentVersion: entry.version,
-            currentUrl: url,
-            newUrl: buildNewUrl(info, tag),
-            latestTag: tag,
-          })
+          Just(
+            {
+              packageName: entry.name,
+              currentVersion: entry.version,
+              currentUrl: url,
+              newUrl: buildNewUrl(info, tag),
+              latestTag: tag,
+            }
+          )
       },
       checkLatestRelease(config, info)
     )
 }
 
-
 buildCandidates :: Config -> MadlibLock.MadlibLock -> Wish {} (List UpgradeCandidate)
 buildCandidates = (config, lock) => pipe(
   Dictionary.toList,
   map(
-    (pair) => where(pair) {
+    (pair) => where (pair) {
       #[url, entry] =>
         buildCandidate(config, url, entry)
     }
@@ -113,17 +109,17 @@ buildCandidates = (config, lock) => pipe(
   map(List.mapMaybe(identity))
 )(lock.packages)
 
-
 filterRootCandidates :: Config -> List UpgradeCandidate -> Wish {} (List UpgradeCandidate)
 filterRootCandidates = (config, candidates) => pipe(
   MadlibDotJson.load(config),
-  map((mdj) => {
-    rootUrls = pipe(fromMaybe([]), map(.url))(mdj.dependencies)
-    return List.filter((candidate) => List.includes(candidate.currentUrl, rootUrls), candidates)
-  }),
+  map(
+    (mdj) => {
+      rootUrls = pipe(fromMaybe([]), map(.url))(mdj.dependencies)
+      return List.filter((candidate) => List.includes(candidate.currentUrl, rootUrls), candidates)
+    }
+  ),
   discardError(always(candidates))
 )("madlib.json")
-
 
 // ---- Rendering helpers ------------------------------------------------------
 
@@ -135,111 +131,111 @@ renderCandidateLine = (cursorPos, isSelected, idx, cand) => {
   IO.putLine(`${check}${arrow}${Color.bold(cand.packageName)}  ${Color.yellow(cand.currentVersion)} → ${Color.green(cand.latestTag)}`)
 }
 
-
 // ---- Interactive picker (TTY) -----------------------------------------------
 
 interactivePicker :: List UpgradeCandidate -> Wish {} (List UpgradeCandidate)
-interactivePicker = (candidates) => Wish((reject, resolve) => {
-  count = List.length(candidates)
-  cursor = 0
-  selected :: List Boolean
-  selected = List.repeat(true, count)
-  renderedLines = 0
-  handlerCell :: List Terminal.HandlerId
-  handlerCell = []
+interactivePicker = (candidates) => Wish(
+  (reject, resolve) => {
+    count = List.length(candidates)
+    cursor = 0
+    selected :: List Boolean
+    selected = List.repeat(true, count)
+    renderedLines = 0
+    handlerCell :: List Terminal.HandlerId
+    handlerCell = []
 
-  renderMenu = () => {
-    if (renderedLines > 0) {
-      IO.put(Terminal.moveCursorUp(renderedLines))
-    } else {
-      {}
+    renderMenu = () => {
+      if (renderedLines > 0) {
+        IO.put(Terminal.moveCursorUp(renderedLines))
+      } else {
+        {}
+      }
+      IO.put(Terminal.clearLine({}))
+      IO.putLine(Color.bold("Select upgrades: ") ++ "↑↓ move  space toggle  enter confirm  q quit")
+      IO.put(Terminal.clearLine({}))
+      IO.putLine("")
+      indices = List.range(0, count)
+      List.forEach(
+        (triple) => where (triple) {
+          #[#[cand, isSelected], idx] =>
+            renderCandidateLine(cursor, isSelected, idx, cand)
+        },
+        List.zip(List.zip(candidates, selected), indices)
+      )
+      renderedLines := 2 + count
     }
-    IO.put(Terminal.clearLine({}))
-    IO.putLine(Color.bold("Select upgrades: ") ++ "↑↓ move  space toggle  enter confirm  q quit")
-    IO.put(Terminal.clearLine({}))
-    IO.putLine("")
-    indices = List.range(0, count)
-    List.forEach(
-      (triple) => where(triple) {
-        #[#[cand, isSelected], idx] =>
-          renderCandidateLine(cursor, isSelected, idx, cand)
-      },
-      List.zip(List.zip(candidates, selected), indices)
-    )
-    renderedLines := 2 + count
-  }
 
-  clearHandler = () => {
-    List.forEach(Terminal.clearKeyPressedHandler, handlerCell)
-    handlerCell := []
-  }
+    clearHandler = () => {
+      List.forEach(Terminal.clearKeyPressedHandler, handlerCell)
+      handlerCell := []
+    }
 
-  cleanup = () => {
-    Terminal.disableTTYRawMode({})
-    IO.put(Terminal.showCursor({}))
-  }
+    cleanup = () => {
+      Terminal.disableTTYRawMode({})
+      IO.put(Terminal.showCursor({}))
+    }
 
-  confirmSelection = () => {
-    clearHandler({})
-    cleanup({})
-    IO.putLine("")
-    selectedCandidates = List.mapMaybe(
-      (pair) => where(pair) {
-        #[cand, true] => Just(cand)
-        _ => Nothing
-      },
-      List.zip(candidates, selected)
-    )
-    resolve(selectedCandidates)
-  }
+    confirmSelection = () => {
+      clearHandler({})
+      cleanup({})
+      IO.putLine("")
+      selectedCandidates = List.mapMaybe(
+        (pair) => where (pair) {
+          #[cand, true] => Just(cand)
+          _ => Nothing
+        },
+        List.zip(candidates, selected)
+      )
+      resolve(selectedCandidates)
+    }
 
-  cancelSelection = () => {
-    clearHandler({})
-    cleanup({})
-    IO.putLine("")
-    reject({})
-  }
+    cancelSelection = () => {
+      clearHandler({})
+      cleanup({})
+      IO.putLine("")
+      reject({})
+    }
 
-  doMoveUp = () => {
-    cursor := cursor > 0 ? cursor - 1 : count - 1
+    doMoveUp = () => {
+      cursor := cursor > 0 ? cursor - 1 : count - 1
+      renderMenu({})
+    }
+
+    doMoveDown = () => {
+      cursor := cursor < count - 1 ? cursor + 1 : 0
+      renderMenu({})
+    }
+
+    doToggle = () => {
+      selected := List.mapWithIndex(
+        (v, i) => i == cursor ? !v : v,
+        selected
+      )
+      renderMenu({})
+    }
+
+    handleKey = (key) => where (key) {
+      "\x1b[A" => doMoveUp({})
+      "\x1b[B" => doMoveDown({})
+      " " => doToggle({})
+      "\r" => confirmSelection({})
+      "q" => cancelSelection({})
+      "\x03" => cancelSelection({})
+      _ => {}
+    }
+
+    Terminal.enableTTYRawMode({})
+    IO.put(Terminal.hideCursor({}))
     renderMenu({})
+    hid = Terminal.onKeyPressed(handleKey)
+    handlerCell := [hid]
+
+    return () => {
+      clearHandler({})
+      cleanup({})
+    }
   }
-
-  doMoveDown = () => {
-    cursor := cursor < count - 1 ? cursor + 1 : 0
-    renderMenu({})
-  }
-
-  doToggle = () => {
-    selected := List.mapWithIndex(
-      (v, i) => i == cursor ? !v : v,
-      selected
-    )
-    renderMenu({})
-  }
-
-  handleKey = (key) => where(key) {
-    "\x1b[A" => doMoveUp({})
-    "\x1b[B" => doMoveDown({})
-    " " => doToggle({})
-    "\r" => confirmSelection({})
-    "q" => cancelSelection({})
-    "\x03" => cancelSelection({})
-    _ => {}
-  }
-
-  Terminal.enableTTYRawMode({})
-  IO.put(Terminal.hideCursor({}))
-  renderMenu({})
-  hid = Terminal.onKeyPressed(handleKey)
-  handlerCell := [hid]
-
-  return () => {
-    clearHandler({})
-    cleanup({})
-  }
-})
-
+)
 
 // ---- Non-TTY fallback: auto-select all --------------------------------------
 
@@ -256,21 +252,20 @@ selectAll = (candidates) => {
   return of(candidates)
 }
 
-
 // ---- Apply selected upgrades ------------------------------------------------
 
 applyUpgrades :: Config -> List UpgradeCandidate -> Wish {} {}
 export applyUpgrades = (config, selected) => {
-  updateJson =
-    pipe(
-      MadlibDotJson.load(config),
-      mapRej(always({})),
-      map(
-        (mdj) => ({
+  updateJson = pipe(
+    MadlibDotJson.load(config),
+    mapRej(always({})),
+    map(
+      (mdj) => (
+        {
           ...mdj,
           dependencies: map(
             (deps) => map(
-              (dep) => where(List.find((c) => c.currentUrl == dep.url, selected)) {
+              (dep) => where (List.find((c) => c.currentUrl == dep.url, selected)) {
                 Just(cand) => { ...dep, url: cand.newUrl }
                 Nothing => dep
               },
@@ -278,41 +273,42 @@ export applyUpgrades = (config, selected) => {
             ),
             mdj.dependencies
           ),
-        })
-      ),
-      chain(
-        (mdj) => pipe(
-          config.writeFile("madlib.json"),
-          mapRej(always({}))
-        )(MadlibDotJson.serialize(mdj))
+        }
       )
-    )("madlib.json")
+    ),
+    chain(
+      (mdj) => pipe(
+        config.writeFile("madlib.json"),
+        mapRej(always({}))
+      )(MadlibDotJson.serialize(mdj))
+    )
+  )("madlib.json")
 
-  updateLock =
-    pipe(
-      MadlibLock.load(config),
-      discardError(always(MadlibLock.empty)),
-      map(
-        (lock) => ({
+  updateLock = pipe(
+    MadlibLock.load(config),
+    discardError(always(MadlibLock.empty)),
+    map(
+      (lock) => (
+        {
           ...lock,
           packages: List.reduce(
             (dict, cand) => Dictionary.remove(cand.currentUrl, dict),
             lock.packages,
             selected
           ),
-        })
-      ),
-      chain(
-        (lock) => pipe(
-          MadlibLock.write(config, Constants.LOCK_FILE_PATH),
-          discardError(always({}))
-        )(lock)
+        }
       )
-    )(Constants.LOCK_FILE_PATH)
+    ),
+    chain(
+      (lock) => pipe(
+        MadlibLock.write(config, Constants.LOCK_FILE_PATH),
+        discardError(always({}))
+      )(lock)
+    )
+  )(Constants.LOCK_FILE_PATH)
 
   return andDo(updateLock, updateJson)
 }
-
 
 // ---- Orchestration ----------------------------------------------------------
 
@@ -343,7 +339,6 @@ applySelected = (config, selectedCandidates) =>
     ? noUpgradesSelected({})
     : runApplyUpgrades(config, selectedCandidates)
 
-
 noUpgradesAvailable :: {} -> Wish {} {}
 noUpgradesAvailable = (_) => {
   IO.putLine(Color.green("All packages are up to date."))
@@ -363,7 +358,6 @@ processCandidates = (config, candidates) =>
   List.isEmpty(candidates)
     ? noUpgradesAvailable({})
     : runPicker(config, candidates)
-
 
 noLockFile :: {} -> Wish {} {}
 noLockFile = (_) => {

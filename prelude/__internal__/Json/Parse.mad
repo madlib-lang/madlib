@@ -22,19 +22,18 @@ import Parse from "Parse"
 import { char, choice, digit, many, notChar, runParser, sepBy, some, spaces, symbol, token } from "Parse"
 import String from "String"
 
-
-
 // Parser
 // ------
 
 stringCharacter :: Parse.Parser Char
-stringCharacter = choice([
-  map(always('"'), Parse.string("\\\"")),
-  map(always('\n'), Parse.string("\\n")),
-  map(always('\t'), Parse.string("\\t")),
-  notChar('"'),
-])
-
+stringCharacter = choice(
+  [
+    map(always('"'), Parse.string("\\\"")),
+    map(always('\n'), Parse.string("\\n")),
+    map(always('\t'), Parse.string("\\t")),
+    notChar('"'),
+  ]
+)
 
 jsonString :: Parse.Parser Value
 jsonString = do {
@@ -49,13 +48,12 @@ jsonString = do {
   )(cs)
 }
 
-
 jsonInteger :: Parse.Parser Value
 jsonInteger = do {
   negSignChar <- map(Just, char('-')) <|> of(Nothing)
   digitChars <- Parse.some(digit)
 
-  allChars = where(negSignChar) {
+  allChars = where (negSignChar) {
     Just(s) =>
       [s, ...digitChars]
 
@@ -76,7 +74,6 @@ jsonInteger = do {
   )(allChars)
 }
 
-
 jsonFloat :: Parse.Parser Value
 jsonFloat = do {
   negSignChar <- map(Just, char('-')) <|> of(Nothing)
@@ -84,7 +81,7 @@ jsonFloat = do {
   dot <- char('.')
   afterDot <- some(digit)
 
-  start = where(negSignChar) {
+  start = where (negSignChar) {
     Just(s) =>
       [s, ...beforeDot]
 
@@ -106,20 +103,17 @@ jsonFloat = do {
   )(List.append(dot, start))
 }
 
-
 jsonNull :: Parse.Parser Value
 jsonNull = pipe(
   symbol,
   map((_) => JsonNull),
 )("null")
 
-
 jsonBoolean :: Parse.Parser Value
 jsonBoolean = pipe(
   choice,
   map((b) => b == "true" ? JsonBoolean(true) : JsonBoolean(false)),
 )([symbol("true"), symbol("false")])
-
 
 jsonArray :: Parse.Parser Value
 jsonArray = do {
@@ -130,7 +124,6 @@ jsonArray = do {
 
   return of(JsonArray(items))
 }
-
 
 objectField :: Parse.Parser #[String, Value]
 objectField = do {
@@ -143,7 +136,6 @@ objectField = do {
   return of(#[String.fromList(fieldName), fieldValue])
 }
 
-
 jsonObject :: Parse.Parser Value
 jsonObject = do {
   _ <- symbol("{")
@@ -154,15 +146,12 @@ jsonObject = do {
   return of(JsonObject(Dictionary.fromList(fields)))
 }
 
-
 jsonValue :: Parse.Parser Value
 export jsonValue = do {
   _ <- alt(spaces, pure([]))
 
   return choice([jsonFloat, jsonInteger, jsonNull, jsonBoolean, jsonString, jsonArray, jsonObject])
 }
-
-
 
 // Parser Public API
 // ----------
@@ -175,11 +164,10 @@ export jsonValue = do {
 export type Parser r = Parser(Value -> Either String r)
 
 getParserFn :: Parser a -> Value -> Either String a
-getParserFn = (parser) => where(parser) {
+getParserFn = (parser) => where (parser) {
   Parser(fn) =>
     fn
 }
-
 
 /**
  * Runs the given parser on a string input and returns and Either
@@ -198,20 +186,18 @@ export parse = (parser, input) => pipe(
       Left("Invalid json: " ++ show(e))
 
     Right(parsed) =>
-      where(parser) {
+      where (parser) {
         Parser(parserFn) =>
           parserFn(parsed)
       }
   },
 )(input)
 
-
 parseValue :: Parser a -> Value -> Either String a
-export parseValue = (parser, input) => where(parser) {
+export parseValue = (parser, input) => where (parser) {
   Parser(parserFn) =>
     parserFn(input)
 }
-
 
 /**
  * Parser constructor function
@@ -223,7 +209,6 @@ export parseValue = (parser, input) => where(parser) {
 succeed :: a -> Parser a
 export succeed = (a) => Parser(() => Right(a))
 
-
 /**
  * Creates a failing parser from an error string
  *
@@ -233,7 +218,6 @@ export succeed = (a) => Parser(() => Right(a))
  */
 fail :: String -> Parser a
 export fail = (err) => Parser(() => Left(err))
-
 
 /**
  * Functor instance of the json parser. It maps over the value contained
@@ -245,13 +229,12 @@ export fail = (err) => Parser(() => Left(err))
  */
 instance Functor Parser {
   map = (f, parser) => Parser(
-    (input) => where(parser) {
+    (input) => where (parser) {
       Parser(parserFn) =>
         map(f, parserFn(input))
     },
   )
 }
-
 
 /**
  * Applicative instance of the json parser.
@@ -262,9 +245,9 @@ instance Functor Parser {
  */
 instance Applicative Parser {
   ap = (mf, parser) => Parser(
-    (input) => where(mf) {
+    (input) => where (mf) {
       Parser(f) =>
-        where(parser) {
+        where (parser) {
           Parser(parserFn) =>
             ap(f(input), parserFn(input))
         }
@@ -273,7 +256,6 @@ instance Applicative Parser {
 
   pure = succeed
 }
-
 
 /**
  * Monad instance of the json parser.
@@ -284,11 +266,11 @@ instance Applicative Parser {
  */
 instance Monad Parser {
   chain = (fn, parser) => Parser(
-    (input) => where(parser) {
+    (input) => where (parser) {
       Parser(parserFn) =>
-        where(parserFn(input)) {
+        where (parserFn(input)) {
           Right(a) =>
-            where(fn(a)) {
+            where (fn(a)) {
               Parser(parserFn_) =>
                 parserFn_(input)
             }
@@ -302,12 +284,11 @@ instance Monad Parser {
   of = succeed
 }
 
-
 instance Alternative Parser {
   aempty = fail("Error")
 
   alt = (ma, mb) => Parser(
-    (input) => where(getParserFn(ma, input)) {
+    (input) => where (getParserFn(ma, input)) {
       Right(a) =>
         Right(a)
 
@@ -316,7 +297,6 @@ instance Alternative Parser {
     },
   )
 }
-
 
 /**
  * String parser, it parses a json string of the form "string content"
@@ -327,7 +307,7 @@ instance Alternative Parser {
  */
 string :: Parser String
 export string = Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonString(s) =>
       Right(s)
 
@@ -335,7 +315,6 @@ export string = Parser(
       Left("Error parsing string")
   },
 )
-
 
 /**
  * Integer parser, it parses an integer of the form 33
@@ -346,7 +325,7 @@ export string = Parser(
  */
 integer :: Parser Integer
 export integer = Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonInteger(i) =>
       Right(i)
 
@@ -354,7 +333,6 @@ export integer = Parser(
       Left("Error parsing integer")
   },
 )
-
 
 /**
  * Float parser, it parses an integer of the form 33.3
@@ -365,7 +343,7 @@ export integer = Parser(
  */
 float :: Parser Float
 export float = Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonFloat(f) =>
       Right(f)
 
@@ -376,7 +354,6 @@ export float = Parser(
       Left("Error parsing float")
   },
 )
-
 
 /**
  * Boolean parser, it parses the value true or false
@@ -389,7 +366,7 @@ export float = Parser(
  */
 boolean :: Parser Boolean
 export boolean = Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonBoolean(b) =>
       Right(b)
 
@@ -397,7 +374,6 @@ export boolean = Parser(
       Left("Error parsing boolean")
   },
 )
-
 
 /**
  * List parser, it parses a json list of the form [value1, value2].
@@ -410,9 +386,9 @@ export boolean = Parser(
  */
 list :: Parser a -> Parser (List a)
 export list = (parser) => Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonArray(arr) =>
-      where(parser) {
+      where (parser) {
         Parser(parserFn) =>
           List.mapM(parserFn, arr)
       }
@@ -422,10 +398,9 @@ export list = (parser) => Parser(
   },
 )
 
-
 dict :: Parser b -> Parser (Dictionary String b)
 export dict = (parser) => Parser(
-  (input) => where(#[input, parser]) {
+  (input) => where (#[input, parser]) {
     #[JsonObject(d), Parser(parserFn)] =>
       Dictionary.mapM(parserFn, d)
 
@@ -434,10 +409,9 @@ export dict = (parser) => Parser(
   },
 )
 
-
 maybe :: Parser a -> Parser (Maybe a)
 export maybe = (parser) => Parser(
-  (input) => where(getParserFn(parser, input)) {
+  (input) => where (getParserFn(parser, input)) {
     Right(a) =>
       Right(Just(a))
 
@@ -446,19 +420,17 @@ export maybe = (parser) => Parser(
   },
 )
 
-
 lazy :: ({} -> Parser a) -> Parser a
 export lazy = (wrapped) => Parser(
-  (input) => where(wrapped({})) {
+  (input) => where (wrapped({})) {
     Parser(parserFn) =>
       parserFn(input)
   },
 )
 
-
 field :: String -> Parser b -> Parser b
 export field = (fieldName, parser) => Parser(
-  (input) => where(input) {
+  (input) => where (input) {
     JsonObject(d) =>
       pipe(
         Dictionary.get(fieldName),
@@ -476,12 +448,11 @@ export field = (fieldName, parser) => Parser(
   },
 )
 
-
 path :: List String -> Parser b -> Parser b
 export path = (pathParts, parser) => Parser(
   (input) => pipe(
     List.reduce(
-      (val, fieldName) => where(val) {
+      (val, fieldName) => where (val) {
         Right(JsonObject(d)) =>
           pipe(
             Dictionary.get(fieldName),
@@ -503,14 +474,12 @@ export path = (pathParts, parser) => Parser(
   )(pathParts),
 )
 
-
 chain1 :: (a -> Parser b) -> Parser a -> Parser b
 export chain1 = chain
 
-
 chain2 :: (a -> b -> Parser c) -> Parser a -> Parser b -> Parser c
 export chain2 = (fn, parserA, parserB) => Parser(
-  (input) => where(#[getParserFn(parserA, input), getParserFn(parserB, input)]) {
+  (input) => where (#[getParserFn(parserA, input), getParserFn(parserB, input)]) {
     #[Right(a), Right(b)] =>
       getParserFn(fn(a, b), input)
 
@@ -522,14 +491,15 @@ export chain2 = (fn, parserA, parserB) => Parser(
   },
 )
 
-
 chain3 :: (a -> b -> c -> Parser d) -> Parser a -> Parser b -> Parser c -> Parser d
 export chain3 = (fn, parserA, parserB, parserC) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c)] =>
       getParserFn(fn(a, b, c), input)
 
@@ -544,15 +514,16 @@ export chain3 = (fn, parserA, parserB, parserC) => Parser(
   },
 )
 
-
 chain4 :: (a -> b -> c -> d -> Parser e) -> Parser a -> Parser b -> Parser c -> Parser d -> Parser e
 export chain4 = (fn, parserA, parserB, parserC, parserD) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d)] =>
       getParserFn(fn(a, b, c, d), input)
 
@@ -570,7 +541,6 @@ export chain4 = (fn, parserA, parserB, parserC, parserD) => Parser(
   },
 )
 
-
 chain5 :: (a -> b -> c -> d -> e -> Parser f)
   -> Parser a
   -> Parser b
@@ -579,13 +549,15 @@ chain5 :: (a -> b -> c -> d -> e -> Parser f)
   -> Parser e
   -> Parser f
 export chain5 = (fn, parserA, parserB, parserC, parserD, parserE) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e)] =>
       getParserFn(fn(a, b, c, d, e), input)
 
@@ -606,7 +578,6 @@ export chain5 = (fn, parserA, parserB, parserC, parserD, parserE) => Parser(
   },
 )
 
-
 chain6 :: (a -> b -> c -> d -> e -> f -> Parser g)
   -> Parser a
   -> Parser b
@@ -616,14 +587,16 @@ chain6 :: (a -> b -> c -> d -> e -> f -> Parser g)
   -> Parser f
   -> Parser g
 export chain6 = (fn, parserA, parserB, parserC, parserD, parserE, parserF) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f)] =>
       getParserFn(fn(a, b, c, d, e, f), input)
 
@@ -647,7 +620,6 @@ export chain6 = (fn, parserA, parserB, parserC, parserD, parserE, parserF) => Pa
   },
 )
 
-
 chain7 :: (a -> b -> c -> d -> e -> f -> g -> Parser h)
   -> Parser a
   -> Parser b
@@ -658,15 +630,17 @@ chain7 :: (a -> b -> c -> d -> e -> f -> g -> Parser h)
   -> Parser g
   -> Parser h
 export chain7 = (fn, parserA, parserB, parserC, parserD, parserE, parserF, parserG) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-    getParserFn(parserG, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+      getParserFn(parserG, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f), Right(g)] =>
       getParserFn(fn(a, b, c, d, e, f, g), input)
 
@@ -693,7 +667,6 @@ export chain7 = (fn, parserA, parserB, parserC, parserD, parserE, parserF, parse
   },
 )
 
-
 chain8 :: (a -> b -> c -> d -> e -> f -> g -> h -> Parser i)
   -> Parser a
   -> Parser b
@@ -704,27 +677,27 @@ chain8 :: (a -> b -> c -> d -> e -> f -> g -> h -> Parser i)
   -> Parser g
   -> Parser h
   -> Parser i
-export chain8 = (
-  fn,
-  parserA,
-  parserB,
-  parserC,
-  parserD,
-  parserE,
-  parserF,
-  parserG,
-  parserH
-) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-    getParserFn(parserG, input),
-    getParserFn(parserH, input),
-  ]) {
+export chain8 = (fn,
+parserA,
+parserB,
+parserC,
+parserD,
+parserE,
+parserF,
+parserG,
+parserH) => Parser(
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+      getParserFn(parserG, input),
+      getParserFn(parserH, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f), Right(g), Right(h)] =>
       getParserFn(fn(a, b, c, d, e, f, g, h), input)
 
@@ -754,14 +727,12 @@ export chain8 = (
   },
 )
 
-
 map1 :: (a -> b) -> Parser a -> Parser b
 export map1 = map
 
-
 map2 :: (a -> b -> c) -> Parser a -> Parser b -> Parser c
 export map2 = (fn, parserA, parserB) => Parser(
-  (input) => where(#[getParserFn(parserA, input), getParserFn(parserB, input)]) {
+  (input) => where (#[getParserFn(parserA, input), getParserFn(parserB, input)]) {
     #[Right(a), Right(b)] =>
       Right(fn(a, b))
 
@@ -773,14 +744,15 @@ export map2 = (fn, parserA, parserB) => Parser(
   },
 )
 
-
 map3 :: (a -> b -> c -> d) -> Parser a -> Parser b -> Parser c -> Parser d
 export map3 = (fn, parserA, parserB, parserC) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c)] =>
       Right(fn(a, b, c))
 
@@ -795,15 +767,16 @@ export map3 = (fn, parserA, parserB, parserC) => Parser(
   },
 )
 
-
 map4 :: (a -> b -> c -> d -> e) -> Parser a -> Parser b -> Parser c -> Parser d -> Parser e
 export map4 = (fn, parserA, parserB, parserC, parserD) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d)] =>
       Right(fn(a, b, c, d))
 
@@ -821,7 +794,6 @@ export map4 = (fn, parserA, parserB, parserC, parserD) => Parser(
   },
 )
 
-
 map5 :: (a -> b -> c -> d -> e -> f)
   -> Parser a
   -> Parser b
@@ -830,13 +802,15 @@ map5 :: (a -> b -> c -> d -> e -> f)
   -> Parser e
   -> Parser f
 export map5 = (fn, parserA, parserB, parserC, parserD, parserE) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e)] =>
       Right(fn(a, b, c, d, e))
 
@@ -857,7 +831,6 @@ export map5 = (fn, parserA, parserB, parserC, parserD, parserE) => Parser(
   },
 )
 
-
 map6 :: (a -> b -> c -> d -> e -> f -> g)
   -> Parser a
   -> Parser b
@@ -867,14 +840,16 @@ map6 :: (a -> b -> c -> d -> e -> f -> g)
   -> Parser f
   -> Parser g
 export map6 = (fn, parserA, parserB, parserC, parserD, parserE, parserF) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f)] =>
       Right(fn(a, b, c, d, e, f))
 
@@ -898,7 +873,6 @@ export map6 = (fn, parserA, parserB, parserC, parserD, parserE, parserF) => Pars
   },
 )
 
-
 map7 :: (a -> b -> c -> d -> e -> f -> g -> h)
   -> Parser a
   -> Parser b
@@ -909,15 +883,17 @@ map7 :: (a -> b -> c -> d -> e -> f -> g -> h)
   -> Parser g
   -> Parser h
 export map7 = (fn, parserA, parserB, parserC, parserD, parserE, parserF, parserG) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-    getParserFn(parserG, input),
-  ]) {
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+      getParserFn(parserG, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f), Right(g)] =>
       Right(fn(a, b, c, d, e, f, g))
 
@@ -954,27 +930,27 @@ map8 :: (a -> b -> c -> d -> e -> f -> g -> h -> i)
   -> Parser g
   -> Parser h
   -> Parser i
-export map8 = (
-  fn,
-  parserA,
-  parserB,
-  parserC,
-  parserD,
-  parserE,
-  parserF,
-  parserG,
-  parserH
-) => Parser(
-  (input) => where(#[
-    getParserFn(parserA, input),
-    getParserFn(parserB, input),
-    getParserFn(parserC, input),
-    getParserFn(parserD, input),
-    getParserFn(parserE, input),
-    getParserFn(parserF, input),
-    getParserFn(parserG, input),
-    getParserFn(parserH, input),
-  ]) {
+export map8 = (fn,
+parserA,
+parserB,
+parserC,
+parserD,
+parserE,
+parserF,
+parserG,
+parserH) => Parser(
+  (input) => where (
+    #[
+      getParserFn(parserA, input),
+      getParserFn(parserB, input),
+      getParserFn(parserC, input),
+      getParserFn(parserD, input),
+      getParserFn(parserE, input),
+      getParserFn(parserF, input),
+      getParserFn(parserG, input),
+      getParserFn(parserH, input),
+    ]
+  ) {
     #[Right(a), Right(b), Right(c), Right(d), Right(e), Right(f), Right(g), Right(h)] =>
       Right(fn(a, b, c, d, e, f, g, h))
 

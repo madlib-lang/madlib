@@ -12,7 +12,6 @@ import { OK } from "Http"
 import type { Config } from "./Config"
 import { load, write, empty, normalizeDependencies, Exact } from "./MadlibLock"
 
-
 VALID_LOCK_JSON = `{
   "lockfileVersion": 1,
   "packages": {
@@ -45,279 +44,360 @@ baseConfig = {
   now: (_) => 0,
 }
 
-
-test("empty - lockfileVersion is 2", (_) =>
-  assertEquals(empty.lockfileVersion, 2)
+test(
+  "empty - lockfileVersion is 2",
+  (_) =>
+    assertEquals(empty.lockfileVersion, 2)
 )
 
-test("empty - packages dictionary is empty", (_) =>
-  assertEquals(Dictionary.length(empty.packages), 0)
+test(
+  "empty - packages dictionary is empty",
+  (_) =>
+    assertEquals(Dictionary.length(empty.packages), 0)
 )
 
-test("load - parses lockfileVersion from valid JSON", (_) => {
-  config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
-  return pipe(
-    mapRej(always(ErrorWithMessage("load failed"))),
-    chain((lock) => assertEquals(lock.lockfileVersion, 1))
-  )(load(config, "./madlib.lock"))
-})
+test(
+  "load - parses lockfileVersion from valid JSON",
+  (_) => {
+    config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
+    return pipe(
+      mapRej(always(ErrorWithMessage("load failed"))),
+      chain((lock) => assertEquals(lock.lockfileVersion, 1))
+    )(load(config, "./madlib.lock"))
+  }
+)
 
-test("load - treats a v1 lock as having no saved resolutions", (_) => {
-  config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
-  return pipe(
-    mapRej(always(ErrorWithMessage("load failed"))),
-    chain((lock) => assertEquals(Dictionary.length(lock.resolutions), 0))
-  )(load(config, "./madlib.lock"))
-})
+test(
+  "load - treats a v1 lock as having no saved resolutions",
+  (_) => {
+    config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
+    return pipe(
+      mapRej(always(ErrorWithMessage("load failed"))),
+      chain((lock) => assertEquals(Dictionary.length(lock.resolutions), 0))
+    )(load(config, "./madlib.lock"))
+  }
+)
 
-test("load - rejects malformed v2 resolutions instead of discarding them", (_) => {
-  malformed = `{"lockfileVersion":2,"resolutions":{"study":{"strategy":"wrong","version":"1.0.0","url":"x"}},"packages":{}}`
-  config = { ...baseConfig, readFile: (_) => good(malformed) }
-  return pipe(
-    bichain(
-      (_) => good({}),
-      (_) => bad(ErrorWithMessage("expected malformed resolutions to fail"))
-    )
-  )(load(config, "./madlib.lock"))
-})
+test(
+  "load - rejects malformed v2 resolutions instead of discarding them",
+  (_) => {
+    malformed = `{"lockfileVersion":2,"resolutions":{"study":{"strategy":"wrong","version":"1.0.0","url":"x"}},"packages":{}}`
+    config = { ...baseConfig, readFile: (_) => good(malformed) }
+    return pipe(
+      bichain(
+        (_) => good({}),
+        (_) => bad(ErrorWithMessage("expected malformed resolutions to fail"))
+      )
+    )(load(config, "./madlib.lock"))
+  }
+)
 
-test("load - parses package entry from valid JSON", (_) => {
-  config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
-  return pipe(
-    mapRej(always(ErrorWithMessage("load failed"))),
-    chain((lock) =>
-        assertEquals(
-          Dictionary.get("https://example.com/foo.zip", lock.packages),
-          Just({ name: "foo", version: "1.2.3", buildHash: "abc", versionHash: "def", dependencies: [] })
+test(
+  "load - parses package entry from valid JSON",
+  (_) => {
+    config = { ...baseConfig, readFile: (_) => good(VALID_LOCK_JSON) }
+    return pipe(
+      mapRej(always(ErrorWithMessage("load failed"))),
+      chain(
+        (lock) =>
+          assertEquals(
+            Dictionary.get("https://example.com/foo.zip", lock.packages),
+            Just({ name: "foo", version: "1.2.3", buildHash: "abc", versionHash: "def", dependencies: [] })
+          )
+      )
+    )(load(config, "./madlib.lock"))
+  }
+)
+
+test(
+  "load - fails when file is not found",
+  (_) => {
+    config = { ...baseConfig, readFile: (_) => bad(IO.UnknownError) }
+    return pipe(
+      bichain(
+        (err) => assertEquals(String.contains("not found", err), true),
+        (_) => bad(ErrorWithMessage("expected load to fail but it succeeded"))
+      )
+    )(load(config, "./madlib.lock"))
+  }
+)
+
+test(
+  "load - fails with diagnostic for malformed JSON",
+  (_) => {
+    config = { ...baseConfig, readFile: (_) => good("not valid json at all") }
+    return pipe(
+      bichain(
+        (err) => assertEquals(String.contains("malformed", err), true),
+        (_) => bad(ErrorWithMessage("expected load to fail but it succeeded"))
+      )
+    )(load(config, "./madlib.lock"))
+  }
+)
+
+test(
+  "write - invokes writeFile with content containing the package name",
+  (_) => {
+    written = ""
+    lock = {
+      lockfileVersion: 1,
+      resolutions: Dictionary.empty,
+      packages: Dictionary.fromList(
+        [
+          #[
+            "https://example.com/mypkg.zip",
+            {
+              name: "mypkg",
+              version: "1.0.0",
+              buildHash: "aaa",
+              versionHash: "bbb",
+              dependencies: [],
+            }
+          ],
+        ]
+      ),
+    }
+    config = {
+      ...baseConfig,
+      writeFile: (_, content) => {
+        written := content
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("write failed"))),
+      chain((_) => assertEquals(String.contains(`"mypkg"`, written), true))
+    )(write(config, "./madlib.lock", lock))
+  }
+)
+
+test(
+  "write - serialized content includes lockfileVersion",
+  (_) => {
+    written = ""
+    config = {
+      ...baseConfig,
+      writeFile: (_, content) => {
+        written := content
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("write failed"))),
+      chain((_) => assertEquals(String.contains(`"lockfileVersion"`, written), true))
+    )(write(config, "./madlib.lock", empty))
+  }
+)
+
+test(
+  "round-trip: write then load upgrades lockfileVersion",
+  (_) => {
+    stored = ""
+    lock = {
+      lockfileVersion: 1,
+      resolutions: Dictionary.empty,
+      packages: Dictionary.fromList(
+        [
+          #[
+            "https://example.com/roundtrip.zip",
+            {
+              name: "roundtrip",
+              version: "2.0.0",
+              buildHash: "hash1",
+              versionHash: "hash2",
+              dependencies: ["https://example.com/dep.zip"],
+            }
+          ],
+        ]
+      ),
+    }
+    config = {
+      ...baseConfig,
+      readFile: (_) => good(stored),
+      writeFile: (_, content) => {
+        stored := content
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always("write failed")),
+      chain((_) => load(config, "./madlib.lock")),
+      mapRej(always(ErrorWithMessage("round-trip failed"))),
+      chain((reloaded) => assertEquals(reloaded.lockfileVersion, 2))
+    )(write(config, "./madlib.lock", lock))
+  }
+)
+
+test(
+  "round-trip: exact resolutions retain strategy, version and URL",
+  (_) => {
+    stored = ""
+    config = {
+      ...baseConfig,
+      writeFile: (_, content) => {
+        stored := content
+        return good({})
+      },
+      readFile: (_) => good(stored),
+    }
+    lock = {
+      lockfileVersion: 2,
+      resolutions: Dictionary.fromList(
+        [
+          #["study", { strategy: Exact, version: "0.0.6", url: "https://example.com/study.zip" }],
+        ]
+      ),
+      packages: Dictionary.empty,
+    }
+    return pipe(
+      mapRej(always("write failed")),
+      chain((_) => load(config, "./madlib.lock")),
+      mapRej(always(ErrorWithMessage("resolution round-trip failed"))),
+      chain(
+        (reloaded) => assertEquals(
+          Dictionary.get("study", reloaded.resolutions),
+          Just({ strategy: Exact, version: "0.0.6", url: "https://example.com/study.zip" })
         )
-       )
-  )(load(config, "./madlib.lock"))
-})
-
-test("load - fails when file is not found", (_) => {
-  config = { ...baseConfig, readFile: (_) => bad(IO.UnknownError) }
-  return pipe(
-    bichain(
-      (err) => assertEquals(String.contains("not found", err), true),
-      (_) => bad(ErrorWithMessage("expected load to fail but it succeeded"))
-    )
-  )(load(config, "./madlib.lock"))
-})
-
-test("load - fails with diagnostic for malformed JSON", (_) => {
-  config = { ...baseConfig, readFile: (_) => good("not valid json at all") }
-  return pipe(
-    bichain(
-      (err) => assertEquals(String.contains("malformed", err), true),
-      (_) => bad(ErrorWithMessage("expected load to fail but it succeeded"))
-    )
-  )(load(config, "./madlib.lock"))
-})
-
-test("write - invokes writeFile with content containing the package name", (_) => {
-  written = ""
-  lock = {
-    lockfileVersion: 1,
-    resolutions: Dictionary.empty,
-    packages: Dictionary.fromList([
-      #["https://example.com/mypkg.zip", {
-        name: "mypkg",
-        version: "1.0.0",
-        buildHash: "aaa",
-        versionHash: "bbb",
-        dependencies: [],
-      }],
-    ]),
+      )
+    )(write(config, "./madlib.lock", lock))
   }
-  config = {
-    ...baseConfig,
-    writeFile: (_, content) => {
-      written := content
-      return good({})
-    },
-  }
-  return pipe(
-    mapRej(always(ErrorWithMessage("write failed"))),
-    chain((_) => assertEquals(String.contains(`"mypkg"`, written), true))
-  )(write(config, "./madlib.lock", lock))
-})
-
-test("write - serialized content includes lockfileVersion", (_) => {
-  written = ""
-  config = {
-    ...baseConfig,
-    writeFile: (_, content) => {
-      written := content
-      return good({})
-    },
-  }
-  return pipe(
-    mapRej(always(ErrorWithMessage("write failed"))),
-    chain((_) => assertEquals(String.contains(`"lockfileVersion"`, written), true))
-  )(write(config, "./madlib.lock", empty))
-})
-
-test("round-trip: write then load upgrades lockfileVersion", (_) => {
-  stored = ""
-  lock = {
-    lockfileVersion: 1,
-    resolutions: Dictionary.empty,
-    packages: Dictionary.fromList([
-      #["https://example.com/roundtrip.zip", {
-        name: "roundtrip",
-        version: "2.0.0",
-        buildHash: "hash1",
-        versionHash: "hash2",
-        dependencies: ["https://example.com/dep.zip"],
-      }],
-    ]),
-  }
-  config = {
-    ...baseConfig,
-    readFile: (_) => good(stored),
-    writeFile: (_, content) => {
-      stored := content
-      return good({})
-    },
-  }
-  return pipe(
-    mapRej(always("write failed")),
-    chain((_) => load(config, "./madlib.lock")),
-    mapRej(always(ErrorWithMessage("round-trip failed"))),
-    chain((reloaded) => assertEquals(reloaded.lockfileVersion, 2))
-  )(write(config, "./madlib.lock", lock))
-})
-
-test("round-trip: exact resolutions retain strategy, version and URL", (_) => {
-  stored = ""
-  config = {
-    ...baseConfig,
-    writeFile: (_, content) => {
-      stored := content
-      return good({})
-    },
-    readFile: (_) => good(stored),
-  }
-  lock = {
-    lockfileVersion: 2,
-    resolutions: Dictionary.fromList([
-      #["study", { strategy: Exact, version: "0.0.6", url: "https://example.com/study.zip" }],
-    ]),
-    packages: Dictionary.empty,
-  }
-  return pipe(
-    mapRej(always("write failed")),
-    chain((_) => load(config, "./madlib.lock")),
-    mapRej(always(ErrorWithMessage("resolution round-trip failed"))),
-    chain((reloaded) => assertEquals(
-      Dictionary.get("study", reloaded.resolutions),
-      Just({ strategy: Exact, version: "0.0.6", url: "https://example.com/study.zip" })
-    ))
-  )(write(config, "./madlib.lock", lock))
-})
+)
 
 // ---- normalizeDependencies ---------------------------------------------------
 
 STUDY_V1_URL = "https://example.com/study-v1.zip"
 STUDY_V3_URL = "https://example.com/study-v3.zip"
-DYE_URL      = "https://example.com/dye.zip"
+DYE_URL = "https://example.com/dye.zip"
 
-ALL_PACKAGES = Dictionary.fromList([
-  #[STUDY_V1_URL, { name: "study", version: "0.0.1", buildHash: "aaa", versionHash: "bbb", dependencies: [] }],
-  #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
-  #[DYE_URL,      { name: "dye",   version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V1_URL] }],
-])
+ALL_PACKAGES = Dictionary.fromList(
+  [
+    #[STUDY_V1_URL, { name: "study", version: "0.0.1", buildHash: "aaa", versionHash: "bbb", dependencies: [] }],
+    #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
+    #[DYE_URL, { name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V1_URL] }],
+  ]
+)
 
 RESOLVED_LOCK = {
   lockfileVersion: 1,
   resolutions: Dictionary.empty,
-  packages: Dictionary.fromList([
-    #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
-    #[DYE_URL,      { name: "dye",   version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V1_URL] }],
-  ]),
+  packages: Dictionary.fromList(
+    [
+      #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
+      #[DYE_URL, { name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V1_URL] }],
+    ]
+  ),
 }
 
-test("normalizeDependencies - replaces pruned dep URL with surviving URL in dependents", (_) => {
-  result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
-  dyeEntry = Dictionary.get(DYE_URL, result.packages)
-  return assertEquals(dyeEntry, Just({ name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V3_URL] }))
-})
+test(
+  "normalizeDependencies - replaces pruned dep URL with surviving URL in dependents",
+  (_) => {
+    result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
+    dyeEntry = Dictionary.get(DYE_URL, result.packages)
+    return assertEquals(dyeEntry, Just({ name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [STUDY_V3_URL] }))
+  }
+)
 
-test("normalizeDependencies - pruned URL does not appear in any dependencies list", (_) => {
-  result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
-  allDeps = Dictionary.reduce(
-    (_, entry, acc) => [...acc, ...entry.dependencies],
-    [],
-    result.packages
-  )
-  return assertEquals(List.any((u) => u == STUDY_V1_URL, allDeps), false)
-})
+test(
+  "normalizeDependencies - pruned URL does not appear in any dependencies list",
+  (_) => {
+    result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
+    allDeps = Dictionary.reduce(
+      (_, entry, acc) => [...acc, ...entry.dependencies],
+      [],
+      result.packages
+    )
+    return assertEquals(List.any((u) => u == STUDY_V1_URL, allDeps), false)
+  }
+)
 
-test("normalizeDependencies - surviving entry is untouched when no conflicts", (_) => {
-  noConflict = Dictionary.fromList([
-    #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
-  ])
-  lock = { lockfileVersion: 1, resolutions: Dictionary.empty, packages: noConflict }
-  result = normalizeDependencies(noConflict, lock)
-  return assertEquals(Dictionary.length(result.packages), 1)
-})
+test(
+  "normalizeDependencies - surviving entry is untouched when no conflicts",
+  (_) => {
+    noConflict = Dictionary.fromList(
+      [
+        #[STUDY_V3_URL, { name: "study", version: "0.0.3", buildHash: "ccc", versionHash: "ddd", dependencies: [] }],
+      ]
+    )
+    lock = { lockfileVersion: 1, resolutions: Dictionary.empty, packages: noConflict }
+    result = normalizeDependencies(noConflict, lock)
+    return assertEquals(Dictionary.length(result.packages), 1)
+  }
+)
 
-test("normalizeDependencies - lockfileVersion is upgraded", (_) => {
-  result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
-  return assertEquals(result.lockfileVersion, 2)
-})
+test(
+  "normalizeDependencies - lockfileVersion is upgraded",
+  (_) => {
+    result = normalizeDependencies(ALL_PACKAGES, RESOLVED_LOCK)
+    return assertEquals(result.lockfileVersion, 2)
+  }
+)
 
-test("normalizeDependencies - keeps dep URL unchanged when no survivor found", (_) => {
-  // DYE depends on a URL that never had a surviving counterpart
-  orphanUrl = "https://example.com/gone.zip"
-  pkgs = Dictionary.fromList([
-    #[DYE_URL, { name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }],
-  ])
-  lock = { lockfileVersion: 1, resolutions: Dictionary.empty, packages: pkgs }
-  result = normalizeDependencies(Dictionary.fromList([
-    #[orphanUrl, { name: "gone", version: "1.0.0", buildHash: "g", versionHash: "h", dependencies: [] }],
-    #[DYE_URL,   { name: "dye",  version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }],
-  ]), lock)
-  dyeEntry = Dictionary.get(DYE_URL, result.packages)
-  return assertEquals(dyeEntry, Just({ name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }))
-})
-
+test(
+  "normalizeDependencies - keeps dep URL unchanged when no survivor found",
+  (_) => {
+    // DYE depends on a URL that never had a surviving counterpart
+    orphanUrl = "https://example.com/gone.zip"
+    pkgs = Dictionary.fromList(
+      [
+        #[DYE_URL, { name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }],
+      ]
+    )
+    lock = { lockfileVersion: 1, resolutions: Dictionary.empty, packages: pkgs }
+    result = normalizeDependencies(
+      Dictionary.fromList(
+        [
+          #[orphanUrl, { name: "gone", version: "1.0.0", buildHash: "g", versionHash: "h", dependencies: [] }],
+          #[DYE_URL, { name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }],
+        ]
+      ),
+      lock
+    )
+    dyeEntry = Dictionary.get(DYE_URL, result.packages)
+    return assertEquals(dyeEntry, Just({ name: "dye", version: "1.0.0", buildHash: "eee", versionHash: "fff", dependencies: [orphanUrl] }))
+  }
+)
 
 // ---- round-trip --------------------------------------------------------------
 
-test("round-trip: write then load recovers package entry", (_) => {
-  stored = ""
-  originalEntry = {
-    name: "roundtrip",
-    version: "2.0.0",
-    buildHash: "hash1",
-    versionHash: "hash2",
-    dependencies: ["https://example.com/dep.zip"],
+test(
+  "round-trip: write then load recovers package entry",
+  (_) => {
+    stored = ""
+    originalEntry = {
+      name: "roundtrip",
+      version: "2.0.0",
+      buildHash: "hash1",
+      versionHash: "hash2",
+      dependencies: ["https://example.com/dep.zip"],
+    }
+    lock = {
+      lockfileVersion: 1,
+      resolutions: Dictionary.empty,
+      packages: Dictionary.fromList(
+        [
+          #["https://example.com/roundtrip.zip", originalEntry],
+        ]
+      ),
+    }
+    config = {
+      ...baseConfig,
+      readFile: (_) => good(stored),
+      writeFile: (_, content) => {
+        stored := content
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always("write failed")),
+      chain((_) => load(config, "./madlib.lock")),
+      mapRej(always(ErrorWithMessage("round-trip failed"))),
+      chain(
+        (reloaded) =>
+          assertEquals(
+            Dictionary.get("https://example.com/roundtrip.zip", reloaded.packages),
+            Just(originalEntry)
+          )
+      )
+    )(write(config, "./madlib.lock", lock))
   }
-  lock = {
-    lockfileVersion: 1,
-    resolutions: Dictionary.empty,
-    packages: Dictionary.fromList([
-      #["https://example.com/roundtrip.zip", originalEntry],
-    ]),
-  }
-  config = {
-    ...baseConfig,
-    readFile: (_) => good(stored),
-    writeFile: (_, content) => {
-      stored := content
-      return good({})
-    },
-  }
-  return pipe(
-    mapRej(always("write failed")),
-    chain((_) => load(config, "./madlib.lock")),
-    mapRej(always(ErrorWithMessage("round-trip failed"))),
-    chain((reloaded) =>
-        assertEquals(
-          Dictionary.get("https://example.com/roundtrip.zip", reloaded.packages),
-          Just(originalEntry)
-        )
-       )
-  )(write(config, "./madlib.lock", lock))
-})
+)

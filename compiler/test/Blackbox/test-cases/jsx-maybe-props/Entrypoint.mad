@@ -12,17 +12,17 @@ AllOptional = (props) => {
 
 main = () => {
   // Only required prop — optionals auto-filled with Nothing
-  IO.log(<MyComponent required="hello" />)
+  IO.log(<MyComponent required = "hello" />)
 
   // All props explicitly provided
-  IO.log(<MyComponent required="hi" optional={Just(" world")} optional2={Just(42)} />)
+  IO.log(<MyComponent required = "hi" optional = {Just(" world")} optional2 = {Just(42)} />)
 
   // Some optional provided
-  IO.log(<MyComponent required="hey" optional={Just("!")} />)
+  IO.log(<MyComponent required = "hey" optional = {Just("!")} />)
 
   // No props at all (all are Maybe)
   IO.log(<AllOptional />)
 
   // All optional props provided
-  IO.log(<AllOptional a={Just("yes")} b={Just(99)} />)
+  IO.log(<AllOptional a = {Just("yes")} b = {Just(99)} />)
 }

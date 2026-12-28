@@ -1,7 +1,6 @@
 import IO from "IO"
 import Tuple from "Tuple"
 
-
 main = () => {
   // Create tuples
   t1 = #[1, "hello"]
@@ -12,7 +11,7 @@ main = () => {
   IO.log(Tuple.snd(t1))
 
   // Pattern match on tuples
-  result = where(#[10, 20]) {
+  result = where (#[10, 20]) {
     #[a, b] =>
       a + b
   }
@@ -23,7 +22,7 @@ main = () => {
   IO.log(t3)
 
   // Tuple in function argument
-  swap = (t) => where(t) {
+  swap = (t) => where (t) {
     #[a, b] =>
       #[b, a]
   }
@@ -33,7 +32,7 @@ main = () => {
   nested = #[#[1, 2], #[3, 4]]
   IO.log(nested)
 
-  inner = where(nested) {
+  inner = where (nested) {
     #[#[a, _], #[_, d]] =>
       a + d
   }

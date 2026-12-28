@@ -2,13 +2,12 @@ import IO from "IO"
 import type { Maybe } from "Maybe"
 import { Just } from "Maybe"
 
-
 // {} stored in a tuple, then extracted — the unit value flows through memory
 makeUnitTuple :: {} -> #[{}, Integer]
 makeUnitTuple = (u) => #[u, 42]
 
 extractUnit :: #[{}, Integer] -> {}
-extractUnit = (t) => where(t) {
+extractUnit = (t) => where (t) {
   #[u, _] => u
 }
 

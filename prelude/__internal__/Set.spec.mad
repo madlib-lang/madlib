@@ -3,8 +3,6 @@ import { assertEquals, test } from "Test"
 
 import Set from "./Set"
 
-
-
 test("fromList", () => assertEquals(show(Set.fromList([2, 1, 1])), "Set([1, 2])"))
 
 test("toList", () => assertEquals(Set.toList(Set.fromList([2, 1, 1])), [1, 2]))

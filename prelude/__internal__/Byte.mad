@@ -6,18 +6,19 @@ import {} from "Scan"
 import { Just, Nothing } from "Maybe"
 
 _scanByte :: (Byte -> Maybe Byte) -> Maybe Byte -> String -> Maybe Byte
-_scanByte = (just, nothing, str) => (#- {
+_scanByte = (just, nothing, str) => (
+  #- {
   if (!/^[0-9a-fA-F]+$/.test(str)) {
     return nothing
   }
   const n = parseInt(str, 16)
   return Number.isNaN(n) || n < 0 || n > 255 ? nothing : just(n)
-} -#)
+} -#
+)
 
 scanByte = _scanByte(Just, Nothing)
 
 #elseif llvm
-
 
 scanByte :: String -> Maybe Byte
 scanByte = extern "madlib__number__scanByte"
@@ -39,7 +40,6 @@ export toShort = (a) => #- { return a } -#
 toFloat :: Byte -> Float
 export toFloat = (a) => #- { return a } -#
 
-
 fromInteger :: Integer -> Byte
 export fromInteger = (a) => #- { return Uint8Array.from([a])[0] } -#
 
@@ -60,7 +60,6 @@ export toShort = extern "madlib__number__byteToShort"
 toFloat :: Byte -> Float
 export toFloat = extern "madlib__number__byteToFloat"
 
-
 fromInteger :: Integer -> Byte
 export fromInteger = extern "madlib__number__intToByte"
 
@@ -71,4 +70,3 @@ fromFloat :: Float -> Byte
 export fromFloat = extern "madlib__number__floatToByte"
 
 #endif
-

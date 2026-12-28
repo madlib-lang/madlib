@@ -1,5 +1,4 @@
 import { hashString } from "./Hash"
 
-
 sanitizeUrl :: String -> String
 export sanitizeUrl = (url) => `u_${hashString(url)}`

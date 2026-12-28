@@ -7,7 +7,6 @@ import { always } from "Function"
 
 import type { Config } from "./Config"
 
-
 export alias PublicAPI = {
   apiNames :: Dictionary String String,
   apiInstances :: List String,
@@ -16,14 +15,12 @@ export alias PublicAPI = {
   apiInterfaces :: Dictionary String (Dictionary String String)
 }
 
-
 export alias VersionDotLock = {
   buildHash :: String,
   versionHash :: String,
   jsApi :: PublicAPI,
   llvmApi :: PublicAPI
 }
-
 
 apiParser :: J.Parser PublicAPI
 apiParser = J.map5(
@@ -36,7 +33,6 @@ apiParser = J.map5(
   J.field("apiInterfaces", J.dict(J.dict(J.string)))
 )
 
-
 parser :: J.Parser VersionDotLock
 parser = J.map4(
   (buildHash, versionHash, jsApi, llvmApi) => ({ buildHash, versionHash, jsApi, llvmApi }),
@@ -45,7 +41,6 @@ parser = J.map4(
   J.field("jsApi", apiParser),
   J.field("llvmApi", apiParser)
 )
-
 
 parse :: String -> Wish String VersionDotLock
 export parse = pipe(
@@ -56,7 +51,6 @@ export parse = pipe(
     Right(a) => of(a)
   }
 )
-
 
 load :: Config -> String -> Wish String VersionDotLock
 export load = (config, path) => pipe(

@@ -4,10 +4,7 @@ import { drop, dropLast, filter, first, last } from "List"
 import { Just, Nothing, fromMaybe } from "Maybe"
 import String from "String"
 
-
-
 export alias FilePath = String
-
 
 /**
  * Drops the trailing slash of a path.
@@ -23,8 +20,7 @@ export dropTrailingPathSeparator = ifElse(
   identity,
 )
 
-
-performSplitPath = (buffer, foundSlash, path) => where(String.firstChar(path)) {
+performSplitPath = (buffer, foundSlash, path) => where (String.firstChar(path)) {
   Nothing =>
     [buffer]
 
@@ -40,7 +36,6 @@ performSplitPath = (buffer, foundSlash, path) => where(String.firstChar(path)) {
       : performSplitPath(buffer ++ String.prependChar(char, ""), false, String.drop(1, path))
 }
 
-
 /**
  * Splits all segments of a path in a list.
  *
@@ -50,7 +45,6 @@ performSplitPath = (buffer, foundSlash, path) => where(String.firstChar(path)) {
  */
 splitPath :: FilePath -> List FilePath
 export splitPath = performSplitPath("", false)
-
 
 /**
  * Joins a list of path segments.
@@ -79,7 +73,6 @@ export joinPath = pipe(
     ),
   ),
 )
-
 
 /**
  * Removes all extra slashes from a path.
@@ -114,7 +107,6 @@ export canonicalizePath = pipe(
   joinPath,
 )
 
-
 /**
  * Drops the given amount of segments from the beginning of the path.
  * Note that a leading / is considered as a path segment.
@@ -130,7 +122,6 @@ export dropPathSegments = (howMany) => pipe(
   joinPath,
 )
 
-
 /**
  * Returns the parent path of the given path.
  *
@@ -144,7 +135,6 @@ export parentPath = pipe(
   dropLast(1),
   joinPath,
 )
-
 
 /**
  * Returns true if the first path is a parent path of the second path.
@@ -167,7 +157,6 @@ export isRootPathOf = (root, path) => {
     : false
 }
 
-
 /**
  * Extracts the filename part of a path if there is one, returns an empty string otherwise.
  *
@@ -188,7 +177,6 @@ export takeFileName = pipe(
       ""
   },
 )
-
 
 /**
  * Extracts the extension of a path if there's one, returns an empty string otherwise.

@@ -9,8 +9,8 @@ productAbs :: Integer -> Integer
 productAbs = (n) => n == 0 ? 1 : n < 0 ? productAbs(0 - n) : n * productAbs(n - 1)
 
 main = () => {
-  IO.log(productAbs(5))       // 120
-  IO.log(productAbs(0 - 5))   // 120
-  IO.log(productAbs(0))       // 1
-  IO.log(productAbs(1))       // 1
+  IO.log(productAbs(5)) // 120
+  IO.log(productAbs(0 - 5)) // 120
+  IO.log(productAbs(0)) // 1
+  IO.log(productAbs(1)) // 1
 }

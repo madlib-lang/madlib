@@ -15,7 +15,6 @@ import Upgrade from "./Upgrade"
 import Why from "./Why"
 import Version from "./Version"
 
-
 type Mode
   = Install(Options)
   | ShowGraph
@@ -24,8 +23,8 @@ type Mode
   | Invalid(String)
 
 parseResolution :: String -> Maybe ResolutionOverride
-parseResolution = (raw) => where(String.split("@", raw)) {
-  [name, version] => where(Version.parse(version)) {
+parseResolution = (raw) => where (String.split("@", raw)) {
+  [name, version] => where (Version.parse(version)) {
     Just(_) => name == "" ? Nothing : Just({ name, version })
     Nothing => Nothing
   }
@@ -33,19 +32,18 @@ parseResolution = (raw) => where(String.split("@", raw)) {
 }
 
 parseInstallOptions :: List String -> Boolean -> List ResolutionOverride -> Mode
-parseInstallOptions = (args, interactive, overrides) => where(args) {
+parseInstallOptions = (args, interactive, overrides) => where (args) {
   [] => Install({ interactive, overrides })
   ["--interactive", ...rest] => parseInstallOptions(rest, true, overrides)
-  ["--resolve", raw, ...rest] => where(parseResolution(raw)) {
+  ["--resolve", raw, ...rest] => where (parseResolution(raw)) {
     Just(resolution) => parseInstallOptions(rest, interactive, [...overrides, resolution])
     Nothing => Invalid(`Invalid resolution '${raw}'; expected PACKAGE@x.y.z`)
   }
   [arg, ..._] => Invalid(`Unknown install option '${arg}'`)
 }
 
-
 parseMode :: List String -> Mode
-parseMode = (args) => where(List.drop(1, args)) {
+parseMode = (args) => where (List.drop(1, args)) {
   ["--graph", ..._] =>
     ShowGraph
 
@@ -59,7 +57,6 @@ parseMode = (args) => where(List.drop(1, args)) {
     parseInstallOptions(remainingArgs, false, [])
 }
 
-
 main = () => {
   mode = parseMode(Process.Argv)
   config = defaultConfig
@@ -68,7 +65,7 @@ main = () => {
     return Process.exit(1)
   }
 
-  where(mode) {
+  where (mode) {
     ShowGraph =>
       pipe(
         Graph.render,
@@ -82,10 +79,12 @@ main = () => {
       )(config)
 
     Invalid(message) =>
-      always(do {
-        IO.putLine(`error: ${message}`)
-        return Process.exit(1)
-      })
+      always(
+        do {
+          IO.putLine(`error: ${message}`)
+          return Process.exit(1)
+        }
+      )
 
     ShowWhy(pkg) =>
       fulfill(exitWithError, identity, Why.render(config, pkg))

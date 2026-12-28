@@ -1,8 +1,6 @@
 import Array from "Array"
 import IO from "IO"
 
-
-
 deepArray = () => {
   record = {
     users: Array.fromList([{ name: "John", friends: Array.fromList([{ name: "Carla" }]) }]),
@@ -12,7 +10,6 @@ deepArray = () => {
   record.users[0].friends[0] := { name: "Mike" }
   IO.log(record)
 }
-
 
 main = () => {
   deepArray()

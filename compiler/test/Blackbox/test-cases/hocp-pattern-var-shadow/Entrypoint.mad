@@ -9,9 +9,9 @@ import { Just, Nothing } from "Maybe"
 // HOCP may try to substitute the known function for 'fn' everywhere,
 // including inside the Is branch where 'fn' is pattern-bound.
 collectJusts :: (a -> Maybe b) -> List a -> List b
-collectJusts = (fn, list) => where(list) {
+collectJusts = (fn, list) => where (list) {
   [x, ...rest] =>
-    where(fn(x)) {
+    where (fn(x)) {
       Just(v) =>
         [v, ...collectJusts(fn, rest)]
 

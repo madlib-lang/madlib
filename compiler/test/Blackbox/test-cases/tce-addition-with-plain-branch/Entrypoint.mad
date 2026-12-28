@@ -19,8 +19,8 @@ sumOnlyPositive :: Integer -> Integer -> Integer
 sumOnlyPositive = (n, acc) => n == 0 ? acc : n > 0 ? sumOnlyPositive(n - 1, acc + n) : sumOnlyPositive(n + 1, acc)
 
 main = () => {
-  IO.log(sumAbs2(5))         // 15
-  IO.log(sumAbs2(0 - 5))     // 15
-  IO.log(sumOnlyPositive(5, 0))    // 15
-  IO.log(sumOnlyPositive(0 - 5, 0))  // 0
+  IO.log(sumAbs2(5)) // 15
+  IO.log(sumAbs2(0 - 5)) // 15
+  IO.log(sumOnlyPositive(5, 0)) // 15
+  IO.log(sumOnlyPositive(0 - 5, 0)) // 0
 }

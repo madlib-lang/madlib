@@ -1,19 +1,19 @@
 import IO from "IO"
 
 // Test 1: Simple rest pattern
-extractRest = (record) => where(record) {
+extractRest = (record) => where (record) {
   { x, y, ...rest } =>
     rest
 }
 
 // Test 2: Nested rest pattern
-extractNested = (record) => where(record) {
+extractNested = (record) => where (record) {
   { a, b: { c, ...nested }, ...outer } =>
     { nested, outer }
 }
 
 // Test 3: Multiple fields with rest
-getOther = (record) => where(record) {
+getOther = (record) => where (record) {
   { x, y, z, ...rest } =>
     rest
 }

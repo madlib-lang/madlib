@@ -20,8 +20,6 @@ import {
   values,
 } from "./Dictionary"
 
-
-
 test(
   "fromList",
   () => assertEquals(
@@ -87,13 +85,15 @@ test(
     dictLeft = fromList([#["Sidney", 3], #["New York", 18], #["London", 2]])
     dictRight = fromList([#["Paris", 13], #["Berlin", 5], #["London", 17]])
 
-    expected = fromList([
-      #["Sidney", 3],
-      #["New York", 18],
-      #["London", 17],
-      #["Paris", 13],
-      #["Berlin", 5],
-    ])
+    expected = fromList(
+      [
+        #["Sidney", 3],
+        #["New York", 18],
+        #["London", 17],
+        #["Paris", 13],
+        #["Berlin", 5],
+      ]
+    )
 
     return assertEquals(merge(dictLeft, dictRight), expected)
   },

@@ -6,7 +6,6 @@ import { fst, snd } from "./Tuple"
 
 q = String.singleton('"')
 
-
 test("fst", () => assertEquals(fst(#["a", 200]), "a"))
 test("snd", () => assertEquals(snd(#["a", 200]), 200))
 

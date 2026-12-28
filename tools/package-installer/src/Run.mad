@@ -47,8 +47,6 @@ import ConflictResolver from "./ConflictResolver"
 import { AnyVersion } from "./Version"
 import { sanitizeUrl } from "./URL"
 
-
-
 installNodeModules :: Config -> String -> Wish String String
 installNodeModules = (config, pkgName) => {
   path = `${Constants.MADLIB_MODULES_PATH}${pkgName}/`
@@ -62,10 +60,8 @@ installNodeModules = (config, pkgName) => {
   )(config.exists(`${path}package.json`))
 }
 
-
 projectBaseUrl :: Dependency -> String
 projectBaseUrl = (dependency) => `${Constants.TEMPORARY_MODULES_PATH}${dependency.sanitizedUrl}`
-
 
 readMadlibDotJson :: Config -> Dependency -> Wish {} (Validate MadlibDotJson)
 readMadlibDotJson = (config, dependency) => pipe(
@@ -79,7 +75,6 @@ readMadlibDotJson = (config, dependency) => pipe(
   )
 )(`${projectBaseUrl(dependency)}/madlib.json`)
 
-
 readVersionDotLock :: Config -> Dependency -> Wish {} (Validate (Maybe VersionDotLock))
 readVersionDotLock = (config, dependency) => pipe(
   (d) => VersionDotLock.load(config, `${projectBaseUrl(d)}/version.lock`),
@@ -89,47 +84,45 @@ readVersionDotLock = (config, dependency) => pipe(
       Valid
     )
   ),
-  discardError(always(NotValid([VersionDotLockMissing,], Nothing)))
+  discardError(always(NotValid([VersionDotLockMissing, ], Nothing)))
 )(dependency)
-
 
 computeBuildHash :: Config -> Dependency -> Wish {} (Validate String)
 computeBuildHash = (config, dependency) => pipe(
   (d) => config.exec(
     "madlib",
-    ["package", "generate-hash", "-i", projectBaseUrl(d),],
+    ["package", "generate-hash", "-i", projectBaseUrl(d), ],
     Process.DEFAULT_COMMAND_OPTIONS
   ),
   map(.stdout),
   map(Valid),
-  discardError(always(NotValid([BuildHashCouldNotBeGenerated,], "")))
+  discardError(always(NotValid([BuildHashCouldNotBeGenerated, ], "")))
 )(dependency)
-
 
 prepareValidationInput :: Config -> Dependency -> Wish {} (Validate ValidationInput)
 prepareValidationInput = (config, dependency) => pipe(
   readVersionDotLock(config),
   map(
     liftA3(
-      (versionDotLock, computedBuildHash, madlibDotJson) => ({
-        madlibDotJson,
-        versionDotLock,
-        computedVersionHash: hashVersion(madlibDotJson.version),
-        computedBuildHash,
-      })
+      (versionDotLock, computedBuildHash, madlibDotJson) => (
+        {
+          madlibDotJson,
+          versionDotLock,
+          computedVersionHash: hashVersion(madlibDotJson.version),
+          computedBuildHash,
+        }
+      )
     )
   ),
   ap($, computeBuildHash(config, dependency)),
   ap($, readMadlibDotJson(config, dependency))
 )(dependency)
 
-
 tryRecovery :: Validate a -> Validate a
 tryRecovery = (validation) => where (validation) {
   _ =>
     validation
 }
-
 
 runPostInstallHook :: Boolean -> MadlibDotJson -> a -> Wish {} a
 runPostInstallHook = (isMainPackage, madlibDotJson, passThrough) => pipe(
@@ -142,7 +135,7 @@ runPostInstallHook = (isMainPackage, madlibDotJson, passThrough) => pipe(
         IO.putLine(
           `Executing postInstall script for package '${madlibDotJson.name}', it may take a while.`
         )
-        _ <- Process.exec("sh", ["-c", script,], { ...Process.DEFAULT_COMMAND_OPTIONS, cwd, })
+        _ <- Process.exec("sh", ["-c", script, ], { ...Process.DEFAULT_COMMAND_OPTIONS, cwd, })
         IO.putLine(`postInstall script executed for package '${madlibDotJson.name}'`)
         return of({})
       }
@@ -160,7 +153,6 @@ runPostInstallHook = (isMainPackage, madlibDotJson, passThrough) => pipe(
   andDo(of(passThrough))
 )(madlibDotJson)
 
-
 postProcess :: #[Context, List Dependency] -> Dependency -> Validate ValidationOutput -> Wish {} #[Context, List Dependency]
 postProcess = (previousContextAndDeps, processedDependency, validation) => where (validation) {
   ValidationError(_, _, _) =>
@@ -177,22 +169,26 @@ postProcess = (previousContextAndDeps, processedDependency, validation) => where
         dependencies: pipe(fromMaybe([]), map(.url))(result.madlibDotJson.dependencies),
       }
       return pipe(
-        (validationResult) => ({
-          ...validationResult,
-          context: pipe(
-            addInstalledPackage(processedDependency.sanitizedUrl),
-            addLockEntry(processedDependency.url, lockEntry)
-          )(validationResult.context),
-        }),
-        (validationResult) => of(#[
+        (validationResult) => (
+          {
+            ...validationResult,
+            context: pipe(
+              addInstalledPackage(processedDependency.sanitizedUrl),
+              addLockEntry(processedDependency.url, lockEntry)
+            )(validationResult.context),
+          }
+        ),
+        (validationResult) => of(
+          #[
             validationResult.context,
             mappend(
               Tuple.snd(previousContextAndDeps),
               fromMaybe([], validationResult.madlibDotJson.dependencies)
             )
-          ])
+          ]
+        )
       )(result)
-  }
+    }
 }
 
 lookupSourceLockEntry :: Context -> Dependency -> Maybe LockEntry
@@ -201,17 +197,19 @@ lookupSourceLockEntry = (context, dependency) => Dictionary.get(dependency.url, 
 installedDependencyChildren :: Context -> List Dependency -> List Dependency
 installedDependencyChildren = (context, dependencies) => pipe(
   List.mapMaybe(
-    (dependency) => where(lookupSourceLockEntry(context, dependency)) {
+    (dependency) => where (lookupSourceLockEntry(context, dependency)) {
       Just(entry) =>
         Just(
           map(
-            (url) => ({
-              url,
-              sanitizedUrl: sanitizeUrl(url),
-              versionRange: AnyVersion,
-              description: Nothing,
-              name: Nothing,
-            }),
+            (url) => (
+              {
+                url,
+                sanitizedUrl: sanitizeUrl(url),
+                versionRange: AnyVersion,
+                description: Nothing,
+                name: Nothing,
+              }
+            ),
             entry.dependencies
           )
         )
@@ -226,7 +224,7 @@ installedDependencyChildren = (context, dependencies) => pipe(
 recordInstalledDependencies :: Context -> List Dependency -> Context
 recordInstalledDependencies = (context, installedDependencies) =>
   List.reduce(
-    (acc, dependency) => where(lookupSourceLockEntry(acc, dependency)) {
+    (acc, dependency) => where (lookupSourceLockEntry(acc, dependency)) {
       Just(entry) =>
         pipe(
           addInstalledPackage(dependency.sanitizedUrl),
@@ -239,7 +237,6 @@ recordInstalledDependencies = (context, installedDependencies) =>
     context,
     installedDependencies
   )
-
 
 isDownloadError :: DownloadResult -> Boolean
 isDownloadError = where {
@@ -259,7 +256,6 @@ downloadedDependency = where {
     Just(a)
 }
 
-
 processDependency :: Config -> Reporter -> #[Context, List Dependency] -> Dependency -> Wish {} #[Context, List Dependency]
 processDependency = (config, reporter, contextAndNextDeps, dependency) => pipe(
   (d) => {
@@ -270,7 +266,7 @@ processDependency = (config, reporter, contextAndNextDeps, dependency) => pipe(
   map(chain(validate(Tuple.fst(contextAndNextDeps), dependency))),
   map(
     (validation) => {
-      where(validation) {
+      where (validation) {
         Valid(a) =>
           reporter.installing(a.madlibDotJson.name)
 
@@ -282,7 +278,7 @@ processDependency = (config, reporter, contextAndNextDeps, dependency) => pipe(
 
         ValidationError(warnings, err, maybeA) =>
           do {
-            where(maybeA) {
+            where (maybeA) {
               Just(a) =>
                 reporter.installing(a.madlibDotJson.name)
 
@@ -297,21 +293,22 @@ processDependency = (config, reporter, contextAndNextDeps, dependency) => pipe(
       return tryRecovery(validation)
     }
   ),
-  chain((validation) => where(validation) {
-    ValidationError(_, _, _) =>
-      where(validation) {
-        ValidationError(_, err, _) =>
-          bad({})
+  chain(
+    (validation) => where (validation) {
+      ValidationError(_, _, _) =>
+        where (validation) {
+          ValidationError(_, err, _) =>
+            bad({})
 
-        _ =>
-          bad({})
-      }
+          _ =>
+            bad({})
+        }
 
-    _ =>
-      postProcess(contextAndNextDeps, dependency, validation)
-  })
+      _ =>
+        postProcess(contextAndNextDeps, dependency, validation)
+    }
+  )
 )(dependency)
-
 
 filterAlreadyInstalledDependencies :: Context -> List Dependency -> List Dependency
 filterAlreadyInstalledDependencies = (context, dependencies) => List.filter(
@@ -321,7 +318,6 @@ filterAlreadyInstalledDependencies = (context, dependencies) => List.filter(
     not
   )
 )(dependencies)
-
 
 processDependencies :: Config -> Reporter -> Context -> List Dependency -> Wish {} #[Context, List Dependency]
 processDependencies = (config, reporter, context, dependencies) => {
@@ -337,50 +333,54 @@ processDependencies = (config, reporter, context, dependencies) => {
       ? of(#[contextWithInstalled, installedChildren])
       : processDependencies(config, reporter, contextWithInstalled, installedChildren)
     : pipe(
-    map((dependency) => {
-      reporter.downloading(dependency.url)
-      return pipe(
-        downloadIfNotCached(config, reporter.progress(dependency.url)),
-        map((result) => {
-          where(result) {
-            Downloaded(d, FromCache) =>
-              reporter.cached(d.url)
+      map(
+        (dependency) => {
+          reporter.downloading(dependency.url)
+          return pipe(
+            downloadIfNotCached(config, reporter.progress(dependency.url)),
+            map(
+              (result) => {
+                where (result) {
+                  Downloaded(d, FromCache) =>
+                    reporter.cached(d.url)
 
-            Downloaded(d, FromRemote) =>
-              reporter.downloaded(d.url)
+                  Downloaded(d, FromRemote) =>
+                    reporter.downloaded(d.url)
 
-            DownloadError(d, failure) =>
-              do {
-              reporter.downloadFinished(d.url)
-              reporter.failed(downloadErrorMessage(d, failure))
-            }
-          }
-          return result
-        })
-      )(dependency)
-    }),
-    parallelN(8),
-    chain((results) => List.any(isDownloadError, results)
-      ? bad({})
-      : (
-        chain(
-          List.reduceM(processDependency(config, reporter), #[contextWithInstalled, []]),
-          good(List.mapMaybe(downloadedDependency, results))
-        )
+                  DownloadError(d, failure) =>
+                    do {
+                      reporter.downloadFinished(d.url)
+                      reporter.failed(downloadErrorMessage(d, failure))
+                    }
+                }
+                return result
+              }
+            )
+          )(dependency)
+        }
+      ),
+      parallelN(8),
+      chain(
+        (results) => List.any(isDownloadError, results)
+          ? bad({})
+          : (
+            chain(
+              List.reduceM(processDependency(config, reporter), #[contextWithInstalled, []]),
+              good(List.mapMaybe(downloadedDependency, results))
+            )
+          )
+      ),
+      chain(
+        where {
+          #[_context, [, ]] =>
+            of(#[_context, []])
+
+          #[_context, nextDependencies] =>
+            processDependencies(config, reporter, _context, mappend(nextDependencies, installedDependencyChildren(_context, installed)))
+        }
       )
-    ),
-    chain(
-      where {
-        #[_context, [,]] =>
-          of(#[_context, []])
-
-        #[_context, nextDependencies] =>
-          processDependencies(config, reporter, _context, mappend(nextDependencies, installedDependencyChildren(_context, installed)))
-      }
-    )
-  )(pending)
+    )(pending)
 }
-
 
 installedDependencyFolders :: Config -> Wish {} (List String)
 installedDependencyFolders = (config) => pipe(
@@ -388,82 +388,85 @@ installedDependencyFolders = (config) => pipe(
   discardError(always([]))
 )(Constants.MADLIB_MODULES_PATH)
 
-
 sameLockEntry :: LockEntry -> LockEntry -> Boolean
 sameLockEntry = (a, b) =>
-  a.name == b.name
-  && a.version == b.version
-  && a.buildHash == b.buildHash
-  && a.versionHash == b.versionHash
-
+      a.name == b.name
+      && a.version == b.version
+      && a.buildHash == b.buildHash
+      && a.versionHash == b.versionHash
 
 canReusePackage :: Config -> MadlibLock -> String -> LockEntry -> Wish {} Boolean
-canReusePackage = (config, previousLock, url, entry) => where(Dictionary.get(url, previousLock.packages)) {
+canReusePackage = (config, previousLock, url, entry) => where (Dictionary.get(url, previousLock.packages)) {
   Just(previous) => sameLockEntry(previous, entry)
     ? pipe(
-        map((installed) =>
-          installed.name == entry.name
-          && Version.showVersion(installed.version) == entry.version
-        ),
-        discardError(always(false))
-      )(MadlibDotJson.load(
+      map(
+          (installed) =>
+              installed.name == entry.name
+              && Version.showVersion(installed.version) == entry.version
+      ),
+      discardError(always(false))
+    )(
+      MadlibDotJson.load(
         config,
         `${Constants.MADLIB_MODULES_PATH}${entry.name}/madlib.json`
-      ))
+      )
+    )
     : of(false)
   Nothing => of(false)
 }
 
-
 swapStagedPackage :: Config -> String -> String -> String -> Wish {} {}
 swapStagedPackage = (config, destination, staging, backup) => pipe(
   discardError(always(false)),
-  chain((destinationExists) => !destinationExists
-    ? pipe(mapRej(always({})))(config.rename(staging, destination))
-    : do {
+  chain(
+    (destinationExists) => !destinationExists
+      ? pipe(mapRej(always({})))(config.rename(staging, destination))
+      : do {
         _ <- pipe(discardError(always({})))(config.remove(backup, { recursive: true }))
         _ <- pipe(mapRej(always({})))(config.rename(destination, backup))
         _ <- pipe(
           mapRej(always({})),
-          chainRej((err) => pipe(
-            discardError(always({})),
-            andDo(bad(err))
-          )(config.rename(backup, destination)))
+          chainRej(
+            (err) => pipe(
+              discardError(always({})),
+              andDo(bad(err))
+            )(config.rename(backup, destination))
+          )
         )(config.rename(staging, destination))
         return pipe(discardError(always({})))(config.remove(backup, { recursive: true }))
       }
   )
 )(config.exists(destination))
 
-
 materializePackage :: Config -> MadlibLock -> #[String, LockEntry] -> Wish {} {}
-materializePackage = (config, previousLock, pair) => where(pair) {
+materializePackage = (config, previousLock, pair) => where (pair) {
   #[url, entry] => chain(
     (reuse) => reuse
       ? of({})
       : do {
-          destination = `${Constants.MADLIB_MODULES_PATH}${entry.name}/`
-          staging = `${Constants.MADLIB_MODULES_PATH}.${entry.name}.madlib-stage/`
-          backup = `${Constants.MADLIB_MODULES_PATH}.${entry.name}.madlib-backup/`
-          _ <- pipe(discardError(always({})))(config.remove(staging, { recursive: true }))
-          _ <- pipe(mapRej(always({})))(config.copy(
+        destination = `${Constants.MADLIB_MODULES_PATH}${entry.name}/`
+        staging = `${Constants.MADLIB_MODULES_PATH}.${entry.name}.madlib-stage/`
+        backup = `${Constants.MADLIB_MODULES_PATH}.${entry.name}.madlib-backup/`
+        _ <- pipe(discardError(always({})))(config.remove(staging, { recursive: true }))
+        _ <- pipe(mapRej(always({})))(
+          config.copy(
             `${Constants.TEMPORARY_MODULES_PATH}${sanitizeUrl(url)}/`,
             staging,
             { recursive: true, overwrite: true, exclude: [] }
-          ))
-          _ <- swapStagedPackage(config, destination, staging, backup)
-          madlibDotJson <- pipe(mapRej(always({})))(
-            MadlibDotJson.load(
-              config,
-              `${Constants.TEMPORARY_MODULES_PATH}${sanitizeUrl(url)}/madlib.json`
-            )
           )
-          return runPostInstallHook(false, madlibDotJson, {})
-        },
+        )
+        _ <- swapStagedPackage(config, destination, staging, backup)
+        madlibDotJson <- pipe(mapRej(always({})))(
+          MadlibDotJson.load(
+            config,
+            `${Constants.TEMPORARY_MODULES_PATH}${sanitizeUrl(url)}/madlib.json`
+          )
+        )
+        return runPostInstallHook(false, madlibDotJson, {})
+      },
     canReusePackage(config, previousLock, url, entry)
   )
 }
-
 
 materializeResolved :: Config -> MadlibLock -> MadlibDotJson -> MadlibLock -> Wish {} MadlibLock
 materializeResolved = (config, previousLock, rootMadlibDotJson, resolvedLock) => do {
@@ -481,15 +484,16 @@ materializeResolved = (config, previousLock, rootMadlibDotJson, resolvedLock) =>
   return runPostInstallHook(true, rootMadlibDotJson, resolvedLock)
 }
 
-
 installPackages :: Config -> Reporter -> Options -> MadlibLock -> Context -> String -> Wish {} MadlibLock
 installPackages = (config, reporter, options, previousLock, context, madlibDotJsonPath) => pipe(
   config.readFile,
   mapRej(always(Constants.MADLIB_NOT_FOUND)),
-  chain((content) => pipe(
-    mapRej(always(Constants.MADLIB_NOT_FOUND)),
-    andDo(of(content))
-  )(config.createDir(Constants.MADLIB_MODULES_PATH, { recursive: true }))),
+  chain(
+    (content) => pipe(
+      mapRej(always(Constants.MADLIB_NOT_FOUND)),
+      andDo(of(content))
+    )(config.createDir(Constants.MADLIB_MODULES_PATH, { recursive: true }))
+  ),
   discardError(identity),
   chain(
     pipe(
@@ -509,11 +513,18 @@ installPackages = (config, reporter, options, previousLock, context, madlibDotJs
                 pipe(
                   mapRej(always({})),
                   chain(materializeResolved(config, previousLock, madlibDotJson))
-                )(ConflictResolver.run(config, options, madlibDotJson, {
-                  lockfileVersion: 2,
-                  resolutions: previousLock.resolutions,
-                  packages: finalContext.lockEntries,
-                }))
+                )(
+                  ConflictResolver.run(
+                    config,
+                    options,
+                    madlibDotJson,
+                    {
+                      lockfileVersion: 2,
+                      resolutions: previousLock.resolutions,
+                      packages: finalContext.lockEntries,
+                    }
+                  )
+                )
             }
           )
         )(madlibDotJson)
@@ -521,7 +532,6 @@ installPackages = (config, reporter, options, previousLock, context, madlibDotJs
     )
   )
 )(madlibDotJsonPath)
-
 
 /**
  * prepare runs before everything and takes care of creating a temporary folder
@@ -543,7 +553,7 @@ prepare = (config, packageDotJsonPath) => pipe(
   ),
   chain(
     (path) => pipe(
-      config.exec($, ["i",], Process.DEFAULT_COMMAND_OPTIONS),
+      config.exec($, ["i", ], Process.DEFAULT_COMMAND_OPTIONS),
       mapRej(.stderr),
       andDo(of(path))
     )("npm")
@@ -556,13 +566,11 @@ prepare = (config, packageDotJsonPath) => pipe(
   )
 )(packageDotJsonPath)
 
-
 restorePackageDotJson :: Config -> String -> Wish {} {}
 restorePackageDotJson = (config, content) => pipe(
   config.writeFile("package.json"),
   mapRej(always({}))
 )(content)
-
 
 writeLockFile :: Config -> MadlibLock -> Wish {} {}
 writeLockFile = (config, lock) => {
@@ -573,17 +581,17 @@ writeLockFile = (config, lock) => {
   )(MadlibLock.write(config, temporaryPath, lock))
 }
 
-
 // Build a minimal Dependency for prefetch-only use (versionRange is unused by download logic).
 makePrefetchDep :: String -> Dependency
-makePrefetchDep = (url) => ({
-  url,
-  sanitizedUrl: sanitizeUrl(url),
-  versionRange: AnyVersion,
-  description: Nothing,
-  name: Nothing,
-})
-
+makePrefetchDep = (url) => (
+  {
+    url,
+    sanitizedUrl: sanitizeUrl(url),
+    versionRange: AnyVersion,
+    description: Nothing,
+    name: Nothing,
+  }
+)
 
 // Pre-download every package in the lock file in parallel so the project-local
 // and global caches are warm before the main install loop starts.  This turns
@@ -597,7 +605,6 @@ prefetchFromLock = (config, lock) => pipe(
   map(always({}))
 )(lock.packages)
 
-
 // Build a starting Context from the previous lock file. For each locked
 // package, we check whether it is already present in madlib_modules/.
 // Packages found on disk are marked as installed so the main loop skips
@@ -607,7 +614,7 @@ buildDeltaContext :: Config -> MadlibLock.MadlibLock -> Wish {} Context
 buildDeltaContext = (config, lock) => pipe(
   Dictionary.toList,
   map(
-    (pair) => where(pair) {
+    (pair) => where (pair) {
       #[url, entry] =>
         pipe(
           map((_) => Just(sanitizeUrl(url))),
@@ -617,15 +624,16 @@ buildDeltaContext = (config, lock) => pipe(
   ),
   parallelN(16),
   map(
-    (results) => ({
-      versions: Dictionary.empty,
-      installedPackages: List.mapMaybe(identity, results),
-      lockEntries: Dictionary.empty,
-      sourceLockEntries: lock.packages,
-    })
+    (results) => (
+      {
+        versions: Dictionary.empty,
+        installedPackages: List.mapMaybe(identity, results),
+        lockEntries: Dictionary.empty,
+        sourceLockEntries: lock.packages,
+      }
+    )
   )
 )(lock.packages)
-
 
 run :: Options -> Config -> Wish {} {}
 export run = (options, config) => {
@@ -641,30 +649,36 @@ export run = (options, config) => {
       )
     ),
     chain(
-      (lockAndContext) => where(lockAndContext) { #[lock, ctx] => pipe(
-        prepare(config),
-        bichain(
-          pipe(
-            always("madlib.json"),
-            installPackages(config, reporter, options, lock, ctx),
-            mapRej(IO.trace("it failed!"))
+      (lockAndContext) => where (lockAndContext) {
+        #[lock, ctx] => pipe(
+          prepare(config),
+          bichain(
+            pipe(
+              always("madlib.json"),
+              installPackages(config, reporter, options, lock, ctx),
+              mapRej(IO.trace("it failed!"))
+            ),
+            (packageDotJsonContent) => pipe(
+              installPackages(config, reporter, options, lock, ctx),
+              chain((finalLock) => andDo(of(finalLock), restorePackageDotJson(config, packageDotJsonContent))),
+              chainRej((x) => andDo(bad(x), restorePackageDotJson(config, packageDotJsonContent)))
+            )("madlib.json")
           ),
-          (packageDotJsonContent) => pipe(
-            installPackages(config, reporter, options, lock, ctx),
-            chain((finalLock) => andDo(of(finalLock), restorePackageDotJson(config, packageDotJsonContent))),
-            chainRej((x) => andDo(bad(x), restorePackageDotJson(config, packageDotJsonContent)))
-          )("madlib.json")
-        ),
-        chain((finalLock) => {
-          reporter.complete({})
-          return writeLockFile(config, finalLock)
-        }),
-        chainRej((x) => {
-          reporter.complete({})
-          return bad(x)
-        }),
-        andDo(of({}))
-      )("package.json") }
+          chain(
+            (finalLock) => {
+              reporter.complete({})
+              return writeLockFile(config, finalLock)
+            }
+          ),
+          chainRej(
+            (x) => {
+              reporter.complete({})
+              return bad(x)
+            }
+          ),
+          andDo(of({}))
+        )("package.json")
+      }
     )
   )(MadlibLock.load(config, Constants.LOCK_FILE_PATH))
 }

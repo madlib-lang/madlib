@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Regression test: HOCP must NOT specialize a function when the
 // higher-order parameter is modified in the recursive call.
 //
@@ -13,7 +12,7 @@ compose :: (b -> c) -> (a -> b) -> a -> c
 compose = (f, g, x) => f(g(x))
 
 weirdMap :: (Integer -> Integer) -> List Integer -> List Integer
-weirdMap = (f, list) => where(list) {
+weirdMap = (f, list) => where (list) {
   [x, ...rest] =>
     [f(x), ...weirdMap(compose(f, f), rest)]
 

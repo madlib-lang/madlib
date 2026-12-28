@@ -2,7 +2,6 @@ import IO from "IO"
 import type { Maybe } from "Maybe"
 import { Just, Nothing } from "Maybe"
 
-
 // ADT with multiple constructors
 type Shape
   = Circle(Float)
@@ -10,7 +9,7 @@ type Shape
   | Point
 
 area :: Shape -> Float
-area = (shape) => where(shape) {
+area = (shape) => where (shape) {
   Circle(r) =>
     3.14159 * r * r
 
@@ -23,7 +22,7 @@ area = (shape) => where(shape) {
 
 // Nested constructor patterns
 unwrapNested :: Maybe (Maybe Integer) -> Integer
-unwrapNested = (m) => where(m) {
+unwrapNested = (m) => where (m) {
   Just(Just(x)) =>
     x
 
@@ -36,7 +35,7 @@ unwrapNested = (m) => where(m) {
 
 // List patterns
 describeList :: List Integer -> String
-describeList = (list) => where(list) {
+describeList = (list) => where (list) {
   [] =>
     "empty"
 
@@ -52,7 +51,7 @@ describeList = (list) => where(list) {
 
 // Literal patterns
 classify :: Integer -> String
-classify = (n) => where(n) {
+classify = (n) => where (n) {
   0 =>
     "zero"
 
@@ -86,7 +85,7 @@ main = () => {
   IO.log(classify(99))
 
   // Boolean pattern
-  boolToStr = (b) => where(b) {
+  boolToStr = (b) => where (b) {
     true =>
       "yes"
 
@@ -97,7 +96,7 @@ main = () => {
   IO.log(boolToStr(false))
 
   // Wildcard in different positions
-  getFirst = (list) => where(list) {
+  getFirst = (list) => where (list) {
     [x, ..._] =>
       Just(x)
 

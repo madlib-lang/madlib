@@ -3,7 +3,6 @@ import { EQ, LT, GT } from "Compare"
 import Byte from "./Byte"
 import { Just } from "Maybe"
 
-
 // Conversion round-trips
 test("toInteger", () => assertEquals(Byte.toInteger(42), 42))
 test("toInteger - zero", () => assertEquals(Byte.toInteger(0), 0))

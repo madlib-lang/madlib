@@ -3,10 +3,13 @@ import { Just, Nothing } from "Maybe"
 import { Right, Left } from "Either"
 import { mapL } from "./Functor"
 
-test("mapL - Maybe", () => pipe(
-  mapL(3),
-  assertEquals($, Just(3)),
-)(Just(1)))
+test(
+  "mapL - Maybe",
+  () => pipe(
+    mapL(3),
+    assertEquals($, Just(3)),
+  )(Just(1))
+)
 
 test("mapL - Nothing", () => assertEquals(mapL(3, Nothing), Nothing))
 
@@ -20,19 +23,25 @@ test("map identity - Maybe", () => assertEquals(map((x) => x, Just(3)), Just(3))
 test("map identity - List", () => assertEquals(map((x) => x, [1, 2, 3]), [1, 2, 3]))
 
 // Functor laws: composition
-test("map composition - Maybe", () => {
-  f = (x) => x + 1
-  g = (x) => x * 2
-  return assertEquals(
-    map((x) => f(g(x)), Just(3)),
-    map(f, map(g, Just(3))),
-  )
-})
-test("map composition - List", () => {
-  f = (x) => x + 1
-  g = (x) => x * 2
-  return assertEquals(
-    map((x) => f(g(x)), [1, 2, 3]),
-    map(f, map(g, [1, 2, 3])),
-  )
-})
+test(
+  "map composition - Maybe",
+  () => {
+    f = (x) => x + 1
+    g = (x) => x * 2
+    return assertEquals(
+      map((x) => f(g(x)), Just(3)),
+      map(f, map(g, Just(3))),
+    )
+  }
+)
+test(
+  "map composition - List",
+  () => {
+    f = (x) => x + 1
+    g = (x) => x * 2
+    return assertEquals(
+      map((x) => f(g(x)), [1, 2, 3]),
+      map(f, map(g, [1, 2, 3])),
+    )
+  }
+)

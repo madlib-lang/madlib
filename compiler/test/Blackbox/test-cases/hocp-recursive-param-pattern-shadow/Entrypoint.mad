@@ -7,7 +7,7 @@ import IO from "IO"
 // Simple map-like: HOF 'fn' parameter, recursive calls in both branches,
 // neither branch pattern shadows 'fn'.
 mapWith :: (Integer -> Integer) -> List Integer -> List Integer
-mapWith = (fn, list) => where(list) {
+mapWith = (fn, list) => where (list) {
   [x, ...rest] =>
     [fn(x), ...mapWith(fn, rest)]
 
@@ -18,9 +18,9 @@ mapWith = (fn, list) => where(list) {
 // Multi-branch where: one branch short-circuits, other recurses.
 // The HOF 'fn' param must be correctly specialized for the recursive branch.
 filterMap :: (Integer -> Integer) -> List Integer -> List Integer
-filterMap = (fn, list) => where(list) {
+filterMap = (fn, list) => where (list) {
   [x, ...rest] =>
-    where(x > 0) {
+    where (x > 0) {
       true =>
         [fn(x), ...filterMap(fn, rest)]
 
@@ -39,8 +39,8 @@ addFive :: Integer -> Integer
 addFive = (x) => x + 5
 
 main = () => {
-  IO.log(mapWith(double, [1, 2, 3, 4]))       // [2, 4, 6, 8]
-  IO.log(mapWith(addFive, [1, 2, 3, 4]))      // [6, 7, 8, 9]
-  IO.log(filterMap(double, [-1, 2, -3, 4]))   // [4, 8]
-  IO.log(filterMap(addFive, [-1, 2, -3, 4]))  // [7, 9]
+  IO.log(mapWith(double, [1, 2, 3, 4])) // [2, 4, 6, 8]
+  IO.log(mapWith(addFive, [1, 2, 3, 4])) // [6, 7, 8, 9]
+  IO.log(filterMap(double, [-1, 2, -3, 4])) // [4, 8]
+  IO.log(filterMap(addFive, [-1, 2, -3, 4])) // [7, 9]
 }

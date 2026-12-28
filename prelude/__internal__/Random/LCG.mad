@@ -7,8 +7,6 @@ import List from "List"
 import { floor } from "Math"
 import Tuple from "Tuple"
 
-
-
 // This code partially based upon: https://github.com/purescript/purescript-lcg/blob/master/src/LCG/LCG.purs
 // which has a BSD-3 License - https://github.com/purescript/purescript-lcg/blob/master/LICENSE
 
@@ -17,13 +15,11 @@ import Tuple from "Tuple"
 // seed for the generator.
 export type Seed = Seed(Integer)
 
-
 /**
  * A SeededTuple is used to encapsulate a value relative to a seed
  * @since 0.23.0
  */
 export alias SeededTuple a = #[Seed, a]
-
 
 /**
  * The *modulus*: a magic constant for the linear congruential generator.
@@ -70,10 +66,9 @@ export LCG_C = 0
  */
 perturbation :: Integer -> Integer -> Integer -> Integer -> Integer
 export perturbation = (n, b, a, d) => Float.toInteger(
-    Integer.toFloat(b) * Integer.toFloat(n) + Integer.toFloat(a),
-  )
+      Integer.toFloat(b) * Integer.toFloat(n) + Integer.toFloat(a),
+    )
     % d
-
 
 /**
  * Clamp a number between two boundaries, modularly
@@ -160,7 +155,6 @@ export apply = (fn, seed) => pipe(
 perturb :: Integer -> Seed -> Seed
 export perturb = (d, seed) => apply(perturbation($, LCG_A, d, LCG_M))(seed)
 
-
 /**
  * Move the internal seed value forward by one perturbation
  * @since 0.23.0
@@ -193,7 +187,6 @@ export accumulate = (fn, steps, initial) => pipe(
  */
 stepN :: Integer -> Seed -> Seed
 export stepN = accumulate(next)
-
 
 /**
  * Simple wrapper function to create a SeededTuple
@@ -266,7 +259,6 @@ export iterateBinaryWithProof = (steps, fn, active, seed) => pipe(
   ),
   .stack,
 )(steps + 1)
-
 
 /**
  * Apply a transformation function to a seed multiple times and return the result
@@ -348,7 +340,6 @@ pickFrom :: List a -> Seed -> Maybe a
 export pickFrom = (list, seed) => pipe(
   List.nth(seedToInteger(0, List.length(list) - 1, seed)),
 )(list)
-
 
 /**
  * Swap the value of two indices in a list, relative to a seed

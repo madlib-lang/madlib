@@ -5,7 +5,7 @@
  * fst(#["a", "b"]) // "a"
  */
 fst :: #[a, b] -> a
-export fst = (tuple) => where(tuple) {
+export fst = (tuple) => where (tuple) {
   #[a, _] =>
     a
 }
@@ -17,7 +17,7 @@ export fst = (tuple) => where(tuple) {
  * snd(#["a", "b"]) // "b"
  */
 snd :: #[a, b] -> b
-export snd = (tuple) => where(tuple) {
+export snd = (tuple) => where (tuple) {
   #[_, b] =>
     b
 }

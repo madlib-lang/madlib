@@ -7,30 +7,28 @@ import type { VersionRange } from "./Version"
 import Version from "./Version"
 import { sanitizeUrl } from "./URL"
 
-
-
 export alias Dependency = {
-  description  :: Maybe String,
+  description :: Maybe String,
   url :: String,
   sanitizedUrl :: String,
   versionRange :: VersionRange,
   name :: Maybe String
 }
 
-
-
 dependencyParser :: J.Parser (List Dependency)
 export dependencyParser = J.field(
   "dependencies",
   J.list(
     J.map4(
-      (url, description, maybeMinVersion, maybeMaxVersion) => ({
-        url,
-        description,
-        versionRange: Version.createRange(maybeMinVersion, maybeMaxVersion),
-        name: Nothing,
-        sanitizedUrl: sanitizeUrl(url)
-      }),
+      (url, description, maybeMinVersion, maybeMaxVersion) => (
+        {
+          url,
+          description,
+          versionRange: Version.createRange(maybeMinVersion, maybeMaxVersion),
+          name: Nothing,
+          sanitizedUrl: sanitizeUrl(url)
+        }
+      ),
       J.field("url", J.string),
       J.maybe(J.field("description", J.string)),
       J.map1(chain(Version.parse), J.maybe(J.field("minVersion", J.string))),

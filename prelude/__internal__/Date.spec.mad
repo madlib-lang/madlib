@@ -1,7 +1,6 @@
 import { test, assertEquals } from "Test"
 import Date from "./Date"
 
-
 BASE_DATE_INFO = {
   year: 2022,
   month: 7,
@@ -14,81 +13,99 @@ BASE_DATE_INFO = {
 
 test("compare - greater", () => assertEquals(Date.DateTime(10) > Date.DateTime(0), true))
 
-test("fromDateInfo", () =>
-  assertEquals(
-    Date.fromDateInfo(BASE_DATE_INFO),
-    Date.DateTime(1657913122363)
-  )
+test(
+  "fromDateInfo",
+  () =>
+    assertEquals(
+      Date.fromDateInfo(BASE_DATE_INFO),
+      Date.DateTime(1657913122363)
+    )
 )
 
-test("fromDateInfo - december", () =>
-  assertEquals(
-    Date.fromDateInfo({
-      year: 2022,
-      month: 12,
-      day: 31,
-      hours: 21,
-      minutes: 45,
-      seconds: 0,
-      milliseconds: 0,
-    }),
-    Date.DateTime(1672523100000)
-  )
+test(
+  "fromDateInfo - december",
+  () =>
+    assertEquals(
+      Date.fromDateInfo(
+        {
+          year: 2022,
+          month: 12,
+          day: 31,
+          hours: 21,
+          minutes: 45,
+          seconds: 0,
+          milliseconds: 0,
+        }
+      ),
+      Date.DateTime(1672523100000)
+    )
 )
 
-test("toDateInfo", () =>
-  assertEquals(
-    Date.toDateInfo(Date.DateTime(1657913122363)),
-    BASE_DATE_INFO
-  )
+test(
+  "toDateInfo",
+  () =>
+    assertEquals(
+      Date.toDateInfo(Date.DateTime(1657913122363)),
+      BASE_DATE_INFO
+    )
 )
 
-test("addMilliseconds", () =>
-  assertEquals(
-    pipe(
-      Date.DateTime,
-      Date.addMilliseconds(360)
-    )(1658085922000),
-    Date.DateTime(1658085922360)
-  )
+test(
+  "addMilliseconds",
+  () =>
+    assertEquals(
+      pipe(
+        Date.DateTime,
+        Date.addMilliseconds(360)
+      )(1658085922000),
+      Date.DateTime(1658085922360)
+    )
 )
 
-test("addSeconds", () =>
-  assertEquals(
-    pipe(
-      Date.DateTime,
-      Date.addSeconds(360)
-    )(1658085922000),
-    Date.DateTime(1658086282000)
-  )
+test(
+  "addSeconds",
+  () =>
+    assertEquals(
+      pipe(
+        Date.DateTime,
+        Date.addSeconds(360)
+      )(1658085922000),
+      Date.DateTime(1658086282000)
+    )
 )
 
-test("addMinutes", () =>
-  assertEquals(
-    pipe(
-      Date.fromDateInfo,
-      Date.addMinutes(2880)
-    )(BASE_DATE_INFO),
-    Date.DateTime(1658085922363)
-  )
+test(
+  "addMinutes",
+  () =>
+    assertEquals(
+      pipe(
+        Date.fromDateInfo,
+        Date.addMinutes(2880)
+      )(BASE_DATE_INFO),
+      Date.DateTime(1658085922363)
+    )
 )
 
-test("addHours", () =>
-  assertEquals(
-    pipe(
-      Date.fromDateInfo,
-      Date.addHours(48)
-    )(BASE_DATE_INFO),
-    Date.DateTime(1658085922363)
-  )
+test(
+  "addHours",
+  () =>
+    assertEquals(
+      pipe(
+        Date.fromDateInfo,
+        Date.addHours(48)
+      )(BASE_DATE_INFO),
+      Date.DateTime(1658085922363)
+    )
 )
 
-test("addDays", () =>
-  assertEquals(
-    pipe(
-      Date.fromDateInfo,
-      Date.addDays(2)
-    )(BASE_DATE_INFO),
-    Date.DateTime(1658085922363)
-  )
+test(
+  "addDays",
+  () =>
+    assertEquals(
+      pipe(
+        Date.fromDateInfo,
+        Date.addDays(2)
+      )(BASE_DATE_INFO),
+      Date.DateTime(1658085922363)
+    )
 )

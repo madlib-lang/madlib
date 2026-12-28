@@ -7,42 +7,40 @@ import { JsonArray, JsonBoolean, JsonFloat, JsonInteger, JsonNull, JsonObject, J
 import Print from "Json/Print"
 import { Just, Nothing } from "Maybe"
 
-
 // The Json interface is defined in the compiler (Infer.EnvUtils).
 // This file provides instances for all built-in types.
 
 // -------- Primitives --------------------------------------------------------
 
 instance Json String {
-  toJson   = JsonString
+  toJson = JsonString
   fromJson = JP.string
 }
 
 instance Json Integer {
-  toJson   = JsonInteger
+  toJson = JsonInteger
   fromJson = JP.integer
 }
 
 instance Json Float {
-  toJson   = JsonFloat
+  toJson = JsonFloat
   fromJson = JP.float
 }
 
 instance Json Boolean {
-  toJson   = JsonBoolean
+  toJson = JsonBoolean
   fromJson = JP.boolean
 }
 
 instance Json {} {
-  toJson   = (_) => JsonNull
+  toJson = (_) => JsonNull
   fromJson = JP.succeed({})
 }
-
 
 // -------- Containers --------------------------------------------------------
 
 instance Json a => Json (Maybe a) {
-  toJson = (ma) => where(ma) {
+  toJson = (ma) => where (ma) {
     Just(a) =>
       toJson(a)
 
@@ -53,35 +51,33 @@ instance Json a => Json (Maybe a) {
   fromJson = JP.maybe(fromJson)
 }
 
-
 instance Json a => Json (List a) {
-  toJson   = (xs) => JsonArray(map(toJson, xs))
+  toJson = (xs) => JsonArray(map(toJson, xs))
   fromJson = JP.list(fromJson)
 }
 
-
 instance Json a => Json (Array a) {
-  toJson   = (arr) => JsonArray(Array.toList(map(toJson, arr)))
+  toJson = (arr) => JsonArray(Array.toList(map(toJson, arr)))
   fromJson = map(Array.fromList, JP.list(fromJson))
 }
 
-
 instance Json a => Json (Dictionary String a) {
-  toJson   = (d) => JsonObject(map(toJson, d))
+  toJson = (d) => JsonObject(map(toJson, d))
   fromJson = JP.dict(fromJson)
 }
-
 
 // -------- Tuples ------------------------------------------------------------
 // Tuples are encoded as JSON objects with string keys "0", "1", etc.
 // e.g. #["hello", 42] -> { "0": "hello", "1": 42 }
 
 instance (Json a, Json b) => Json #[a, b] {
-  toJson = (t) => where(t) {
-    #[a, b] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+      ]
+    )
   }
 
   fromJson = JP.map2(
@@ -91,14 +87,15 @@ instance (Json a, Json b) => Json #[a, b] {
   )
 }
 
-
 instance (Json a, Json b, Json c) => Json #[a, b, c] {
-  toJson = (t) => where(t) {
-    #[a, b, c] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+      ]
+    )
   }
 
   fromJson = JP.map3(
@@ -109,15 +106,16 @@ instance (Json a, Json b, Json c) => Json #[a, b, c] {
   )
 }
 
-
 instance (Json a, Json b, Json c, Json d) => Json #[a, b, c, d] {
-  toJson = (t) => where(t) {
-    #[a, b, c, d] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-      #["3", toJson(d)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c, d] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+        #["3", toJson(d)],
+      ]
+    )
   }
 
   fromJson = JP.map4(
@@ -129,16 +127,17 @@ instance (Json a, Json b, Json c, Json d) => Json #[a, b, c, d] {
   )
 }
 
-
 instance (Json a, Json b, Json c, Json d, Json e) => Json #[a, b, c, d, e] {
-  toJson = (t) => where(t) {
-    #[a, b, c, d, e] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-      #["3", toJson(d)],
-      #["4", toJson(e)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c, d, e] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+        #["3", toJson(d)],
+        #["4", toJson(e)],
+      ]
+    )
   }
 
   fromJson = JP.map5(
@@ -151,17 +150,18 @@ instance (Json a, Json b, Json c, Json d, Json e) => Json #[a, b, c, d, e] {
   )
 }
 
-
 instance (Json a, Json b, Json c, Json d, Json e, Json f) => Json #[a, b, c, d, e, f] {
-  toJson = (t) => where(t) {
-    #[a, b, c, d, e, f] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-      #["3", toJson(d)],
-      #["4", toJson(e)],
-      #["5", toJson(f)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c, d, e, f] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+        #["3", toJson(d)],
+        #["4", toJson(e)],
+        #["5", toJson(f)],
+      ]
+    )
   }
 
   fromJson = JP.map6(
@@ -175,18 +175,19 @@ instance (Json a, Json b, Json c, Json d, Json e, Json f) => Json #[a, b, c, d, 
   )
 }
 
-
 instance (Json a, Json b, Json c, Json d, Json e, Json f, Json g) => Json #[a, b, c, d, e, f, g] {
-  toJson = (t) => where(t) {
-    #[a, b, c, d, e, f, g] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-      #["3", toJson(d)],
-      #["4", toJson(e)],
-      #["5", toJson(f)],
-      #["6", toJson(g)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c, d, e, f, g] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+        #["3", toJson(d)],
+        #["4", toJson(e)],
+        #["5", toJson(f)],
+        #["6", toJson(g)],
+      ]
+    )
   }
 
   fromJson = JP.map7(
@@ -201,19 +202,20 @@ instance (Json a, Json b, Json c, Json d, Json e, Json f, Json g) => Json #[a, b
   )
 }
 
-
 instance (Json a, Json b, Json c, Json d, Json e, Json f, Json g, Json h) => Json #[a, b, c, d, e, f, g, h] {
-  toJson = (t) => where(t) {
-    #[a, b, c, d, e, f, g, h] => Print.object([
-      #["0", toJson(a)],
-      #["1", toJson(b)],
-      #["2", toJson(c)],
-      #["3", toJson(d)],
-      #["4", toJson(e)],
-      #["5", toJson(f)],
-      #["6", toJson(g)],
-      #["7", toJson(h)],
-    ])
+  toJson = (t) => where (t) {
+    #[a, b, c, d, e, f, g, h] => Print.object(
+      [
+        #["0", toJson(a)],
+        #["1", toJson(b)],
+        #["2", toJson(c)],
+        #["3", toJson(d)],
+        #["4", toJson(e)],
+        #["5", toJson(f)],
+        #["6", toJson(g)],
+        #["7", toJson(h)],
+      ]
+    )
   }
 
   fromJson = JP.map8(
@@ -229,7 +231,6 @@ instance (Json a, Json b, Json c, Json d, Json e, Json f, Json g, Json h) => Jso
   )
 }
 
-
 // -------- Convenience -------------------------------------------------------
 
 /**
@@ -243,7 +244,6 @@ instance (Json a, Json b, Json c, Json d, Json e, Json f, Json g, Json h) => Jso
  */
 encode :: Json a => a -> String
 export encode = (a) => Print.print(80, toJson(a))
-
 
 /**
  * Deserialize a JSON string to a value implementing the Json interface.

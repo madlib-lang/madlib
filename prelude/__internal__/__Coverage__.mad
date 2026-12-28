@@ -14,7 +14,6 @@ import IO from "IO"
 import Terminal from "Terminal"
 import __CoverageTracking__ from "__CoverageTracking__"
 
-
 COVERAGE_TEXT :: String
 COVERAGE_TEXT = "COVERAGE_TEXT"
 
@@ -47,7 +46,6 @@ alias CoverageData = {
   coverableBranches :: Dictionary CoverableBranch HitCounter,
 }
 
-
 // ---------- LCOV ------------
 
 // TN:<test name> usually empty
@@ -77,7 +75,6 @@ type LcovLine
   | BRF(Integer)
   | BRH(Integer)
   | BRDA(Integer, Integer, Integer, Integer)
-
 
 alias LcovSection = {
   tn :: LcovLine,
@@ -113,7 +110,7 @@ emptySection = {
 }
 
 stringifyLine :: LcovLine -> String
-stringifyLine = (line) => where(line){
+stringifyLine = (line) => where (line) {
   TN(arg) =>
     "TN:" ++ arg ++ "\n"
 
@@ -153,23 +150,22 @@ stringifyLine = (line) => where(line){
 
 stringifySection :: LcovSection -> String
 stringifySection = (section) =>
-  stringifyLine(section.tn)
-  ++ stringifyLine(section.sf)
-  ++ List.reduceLeft((fns, line) => fns ++ stringifyLine(line), "", section.fns)
-  ++ List.reduceLeft((fndas, line) => fndas ++ stringifyLine(line), "", section.fndas)
-  ++ stringifyLine(section.fnf)
-  ++ stringifyLine(section.fnh)
-  ++ List.reduceLeft((das, line) => das ++ stringifyLine(line), "", section.das)
-  ++ stringifyLine(section.lf)
-  ++ stringifyLine(section.lh)
-  ++ stringifyLine(section.brf)
-  ++ stringifyLine(section.brh)
-  ++ List.reduceLeft((brdas, line) => brdas ++ stringifyLine(line), "", section.brdas)
-  ++ "end_of_record\n"
+      stringifyLine(section.tn)
+      ++ stringifyLine(section.sf)
+      ++ List.reduceLeft((fns, line) => fns ++ stringifyLine(line), "", section.fns)
+      ++ List.reduceLeft((fndas, line) => fndas ++ stringifyLine(line), "", section.fndas)
+      ++ stringifyLine(section.fnf)
+      ++ stringifyLine(section.fnh)
+      ++ List.reduceLeft((das, line) => das ++ stringifyLine(line), "", section.das)
+      ++ stringifyLine(section.lf)
+      ++ stringifyLine(section.lh)
+      ++ stringifyLine(section.brf)
+      ++ stringifyLine(section.brh)
+      ++ List.reduceLeft((brdas, line) => brdas ++ stringifyLine(line), "", section.brdas)
+      ++ "end_of_record\n"
 
 stringify :: LcovInfo -> String
 export stringify = (lcov) => List.reduceLeft((r, section) => r ++ stringifySection(section), "", lcov)
-
 
 processModuleResult :: String -> CoverageData -> LcovSection
 processModuleResult = (modulePath, coverageData) => {
@@ -181,7 +177,16 @@ processModuleResult = (modulePath, coverageData) => {
     ...emptySection,
     sf: SF(modulePath),
     lf: LF(List.length(lineResults)),
-    lh: LH(List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, lineResults))),
+    lh: LH(
+      List.length(
+        List.filter(
+          where {
+            #[_, hitCounter] => hitCounter.read() > 0
+          },
+          lineResults
+        )
+      )
+    ),
     das: map(
       where {
         #[CoverableLine(line), hitCounter] =>
@@ -190,7 +195,16 @@ processModuleResult = (modulePath, coverageData) => {
       lineResults
     ),
     fnf: FNF(List.length(functionResults)),
-    fnh: FNH(List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, functionResults))),
+    fnh: FNH(
+      List.length(
+        List.filter(
+          where {
+            #[_, hitCounter] => hitCounter.read() > 0
+          },
+          functionResults
+        )
+      )
+    ),
     fns: map(
       where {
         #[CoverableFunction(line, name), _] =>
@@ -213,10 +227,18 @@ processModuleResult = (modulePath, coverageData) => {
       branchResults
     ),
     brf: BRF(List.length(branchResults)),
-    brh: BRH(List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, branchResults))),
+    brh: BRH(
+      List.length(
+        List.filter(
+          where {
+            #[_, hitCounter] => hitCounter.read() > 0
+          },
+          branchResults
+        )
+      )
+    ),
   }
 }
-
 
 dropTestMainData :: List #[String, a] -> List #[String, a]
 dropTestMainData = List.filter(
@@ -225,7 +247,6 @@ dropTestMainData = List.filter(
       String.takeLast(16, modulePath) != "__TestMain__.mad"
   }
 )
-
 
 keepTwoDecimals :: String -> String
 keepTwoDecimals = (input) => pipe(
@@ -246,7 +267,6 @@ keepTwoDecimals = (input) => pipe(
   }
 )(input)
 
-
 type ModuleResult = ModuleResult(String, Float, Float, Float, Float)
 
 buildModuleResult :: String -> CoverageData -> ModuleResult
@@ -256,13 +276,34 @@ buildModuleResult = (modulePath, coverageData) => {
   branchResults = Dictionary.toList(coverageData.coverableBranches)
 
   linesFound = List.length(lineResults)
-  linesHit = List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, lineResults))
+  linesHit = List.length(
+    List.filter(
+      where {
+        #[_, hitCounter] => hitCounter.read() > 0
+      },
+      lineResults
+    )
+  )
 
   functionsFound = List.length(functionResults)
-  functionsHit = List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, functionResults))
+  functionsHit = List.length(
+    List.filter(
+      where {
+        #[_, hitCounter] => hitCounter.read() > 0
+      },
+      functionResults
+    )
+  )
 
   branchesFound = List.length(branchResults)
-  branchesHit = List.length(List.filter(where { #[_, hitCounter] => hitCounter.read() > 0 }, branchResults))
+  branchesHit = List.length(
+    List.filter(
+      where {
+        #[_, hitCounter] => hitCounter.read() > 0
+      },
+      branchResults
+    )
+  )
 
   lineCov = linesFound == 0 ? 100 : linesHit / linesFound * 100
   functionCov = functionsFound == 0 ? 100 : functionsHit / functionsFound * 100
@@ -271,7 +312,6 @@ buildModuleResult = (modulePath, coverageData) => {
 
   return ModuleResult(modulePath, lineCov, functionCov, branchCov, total)
 }
-
 
 buildAllResults :: Dictionary String CoverageData -> List ModuleResult
 buildAllResults = (coverageData) => {
@@ -290,7 +330,7 @@ buildAllResults = (coverageData) => {
 
   totalRow = pipe(
     List.reduce(
-      (totalResult, moduleResult) => where(#[totalResult, moduleResult]) {
+      (totalResult, moduleResult) => where (#[totalResult, moduleResult]) {
         #[ModuleResult(n, l, f, b, t), ModuleResult(m, ml, mf, mb, mt)] =>
           ModuleResult(n, l + ml, f + mf, b + mb, t + mt)
       },
@@ -305,12 +345,11 @@ buildAllResults = (coverageData) => {
   return [...moduleResults, totalRow]
 }
 
-
 printRows :: List (List String) -> {}
 printRows = (rows) => {
   finalRows = pipe(
     List.mapWithIndex(
-      (row, index) => where(row) {
+      (row, index) => where (row) {
         [module, line, fn, branch, total] =>
           if (index == 0) {
             `${module}  ${line}  ${fn}  ${branch}  ${total}`
@@ -368,23 +407,24 @@ formatRows = (rows) =>
       )(List.range(0, columnCount))
 
       return map(
-        List.mapWithIndex((colContent, colIndex) => pipe(
-          List.nth($, colMaxWidths),
-          fromMaybe(0),
-          Math.substract($, String.length(colContent)),
-          List.repeat(' '),
-          String.fromList,
-          (spaces) => colIndex == 0 ? colContent ++ spaces : spaces ++ colContent
-        )(colIndex))
+        List.mapWithIndex(
+          (colContent, colIndex) => pipe(
+            List.nth($, colMaxWidths),
+            fromMaybe(0),
+            Math.substract($, String.length(colContent)),
+            List.repeat(' '),
+            String.fromList,
+            (spaces) => colIndex == 0 ? colContent ++ spaces : spaces ++ colContent
+          )(colIndex)
+        )
       )(rows)
     }
   }
 
-
 renderPercentage :: String -> String
 renderPercentage = (input) =>
   if (IS_COLOR_ENABLED) {
-    where(scan(String.dropLast(1, String.trim(input)))) {
+    where (scan(String.dropLast(1, String.trim(input)))) {
       Just(num) =>
         if (num > 90_f) {
           Terminal.text.brightGreen(input)
@@ -400,7 +440,6 @@ renderPercentage = (input) =>
   } else {
     input
   }
-
 
 renderModulePath :: String -> String
 renderModulePath = (modulePath) => pipe(
@@ -421,7 +460,6 @@ renderModulePath = (modulePath) => pipe(
   }
 )(modulePath)
 
-
 processSuitePath :: String -> String
 processSuitePath = (suitePath) => {
   cwdParts = FilePath.splitPath(CWD)
@@ -429,21 +467,23 @@ processSuitePath = (suitePath) => {
 
   return pipe(
     FilePath.splitPath,
-    List.dropWhile((part) => {
-      justPart = pipe(
-        FilePath.dropTrailingPathSeparator,
-        Just
-      )(part)
-      justCwdPart = pipe(
-        List.nth(partIndex),
-        map(FilePath.dropTrailingPathSeparator)
-      )(cwdParts)
-      drop = justPart == justCwdPart
-      partIndex := partIndex + 1
-      return drop
-    }),
+    List.dropWhile(
+      (part) => {
+        justPart = pipe(
+          FilePath.dropTrailingPathSeparator,
+          Just
+        )(part)
+        justCwdPart = pipe(
+          List.nth(partIndex),
+          map(FilePath.dropTrailingPathSeparator)
+        )(cwdParts)
+        drop = justPart == justCwdPart
+        partIndex := partIndex + 1
+        return drop
+      }
+    ),
     FilePath.joinPath,
-    (p) => where(String.firstChar(p)) {
+    (p) => where (String.firstChar(p)) {
       Just('/') =>
         String.drop(1, p)
 
@@ -452,7 +492,6 @@ processSuitePath = (suitePath) => {
     }
   )(suitePath)
 }
-
 
 displayCoverageResults :: Dictionary String CoverageData -> {}
 displayCoverageResults = (coverageData) => pipe(
@@ -474,7 +513,6 @@ displayCoverageResults = (coverageData) => pipe(
   printRows
 )(coverageData)
 
-
 generateLcov :: Dictionary String CoverageData -> String
 generateLcov = (coverageData) => pipe(
   Dictionary.toList,
@@ -488,22 +526,18 @@ generateLcov = (coverageData) => pipe(
   stringify
 )(coverageData)
 
-
-
 // ---------- Coverage Reporter ------------
 
 emptyModuleData :: CoverageData
 emptyModuleData = { coverableLines: {{}}, coverableFunctions: {{}}, coverableBranches: {{}} }
 
-
 ensureModule :: String -> Dictionary String CoverageData -> CoverageData
 ensureModule = (path, acc) => fromMaybe(emptyModuleData, Dictionary.get(path, acc))
-
 
 collectCoverageData :: {} -> Dictionary String CoverageData
 collectCoverageData = () => do {
   withLines = List.reduce(
-    (acc, tracker) => where(tracker) {
+    (acc, tracker) => where (tracker) {
       #[path, line, hc] =>
         do {
           existing = ensureModule(path, acc)
@@ -519,7 +553,7 @@ collectCoverageData = () => do {
   )
 
   withFunctions = List.reduce(
-    (acc, tracker) => where(tracker) {
+    (acc, tracker) => where (tracker) {
       #[path, line, name, hc] =>
         do {
           existing = ensureModule(path, acc)
@@ -535,7 +569,7 @@ collectCoverageData = () => do {
   )
 
   return List.reduce(
-    (acc, tracker) => where(tracker) {
+    (acc, tracker) => where (tracker) {
       #[path, line, blockIndex, branchIndex, hc] =>
         do {
           existing = ensureModule(path, acc)
@@ -550,7 +584,6 @@ collectCoverageData = () => do {
     __CoverageTracking__.Tracking.getBranchTrackers()
   )
 }
-
 
 generateReport :: {} -> {}
 export generateReport = () => {

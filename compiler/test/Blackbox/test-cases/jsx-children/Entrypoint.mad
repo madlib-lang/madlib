@@ -19,18 +19,18 @@ Badge = (props) => {
 
 main = () => {
   // Children as text
-  IO.log(<Wrapper>{"hello"}{"world"}</Wrapper>)
+  IO.log(<Wrapper>{"hello"}{"world"}< /Wrapper>)
 
   // Children with expressions
   x = "dynamic"
-  IO.log(<Wrapper>{x}{"static"}</Wrapper>)
+  IO.log(<Wrapper>{x}{"static"}< /Wrapper>)
 
   // Props + children together
-  IO.log(<Card title="MyCard">{"item1"}{"item2"}{"item3"}</Card>)
+  IO.log(<Card title = "MyCard">{"item1"}{"item2"}{"item3"}< /Card>)
 
   // Self-closing tag (children = [])
-  IO.log(<Badge label="new" />)
+  IO.log(<Badge label = "new" />)
 
   // Empty children with opening/closing tags
-  IO.log(<Wrapper></Wrapper>)
+  IO.log(<Wrapper>< /Wrapper>)
 }

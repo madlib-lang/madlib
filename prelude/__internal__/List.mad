@@ -7,13 +7,10 @@ import { Just, Nothing } from "Maybe"
 import {} from "Monad"
 import { reduceLeft } from "__BUILTINS__"
 
-
-
 /**
  * List utility functions.
  * In this module you'll find everything that is related to List and make working with lists convenient.
  */
-
 
 /**
  * As with all implementations of `map`, transform each value contained in the List.
@@ -23,7 +20,7 @@ import { reduceLeft } from "__BUILTINS__"
  * map((x) => x * 2, [1, 2, 3]) // [2, 4, 6]
  */
 instance Functor List {
-  map = (f, list) => where(list) {
+  map = (f, list) => where (list) {
     [a, ...xs] =>
       [f(a), ...map(f, xs)]
 
@@ -31,7 +28,6 @@ instance Functor List {
       []
   }
 }
-
 
 instance Applicative List {
   ap = (mf, ma) => pipe(
@@ -51,13 +47,11 @@ instance Monad List {
   of = pure
 }
 
-
 instance Alternative List {
   aempty = []
 
   alt = mappend
 }
-
 
 /**
  * Given a mapping function that returns a Maybe, returns a list of mapped
@@ -68,9 +62,9 @@ instance Alternative List {
  * mapMaybe((i) => i % 2 == 0 ? Just(i) : Nothing, [1, 2, 3, 4]) // [2, 4]
  */
 mapMaybe :: (a -> Maybe b) -> List a -> List b
-export mapMaybe = (f, list) => where(list) {
+export mapMaybe = (f, list) => where (list) {
   [a, ...xs] =>
-    where(f(a)) {
+    where (f(a)) {
       Just(mapped) =>
         [mapped, ...mapMaybe(f, xs)]
 
@@ -82,9 +76,8 @@ export mapMaybe = (f, list) => where(list) {
     []
 }
 
-
 forEach :: (a -> {}) -> List a -> {}
-export forEach = (f, list) => where(list) {
+export forEach = (f, list) => where (list) {
   [a, ...xs] =>
     do {
       f(a)
@@ -94,7 +87,6 @@ export forEach = (f, list) => where(list) {
   [] =>
     {}
 }
-
 
 /**
  * Creates a list containing a value n times.
@@ -122,7 +114,6 @@ export repeat = (a, count) => count <= 0 ? [] : [a, ...repeat(a, count - 1)]
 
 #endif
 
-
 /**
  * Creates a list containing n times the value returned by the mapping function,
  * which takes the index of the current element as parameter
@@ -140,7 +131,6 @@ export repeatWith = (f, count) => {
   return helper(0)
 }
 
-
 /**
  * Return a list of numbers within the given range. The start
  * parameter is inclusive and the end parameter is exclusive.
@@ -152,7 +142,6 @@ export repeatWith = (f, count) => {
  */
 range :: (Comparable n, Number n) => n -> n -> List n
 export range = (start, end) => repeatWith((i) => i + start, end - start)
-
 
 /**
  * Maps a list with a function returning an Applicative and returns an
@@ -170,7 +159,6 @@ export mapM = (f, list) => {
   return reduceRight(helper, pure([]), list)
 }
 
-
 /**
  * Constructor function that creates a list with length 1. It takes an item of any type, and returns a List of that type.
  *
@@ -181,7 +169,6 @@ export mapM = (f, list) => {
  */
 singleton :: a -> List a
 export singleton = pure
-
 
 /**
  * Inserts the given list between all the lists contained in the second
@@ -194,7 +181,7 @@ export singleton = pure
  */
 intercalate :: List a -> List (List a) -> List a
 export intercalate = (sep, list) => {
-  helper = (acc, l) => where(l) {
+  helper = (acc, l) => where (l) {
     [a] =>
       concat(acc, a)
 
@@ -208,7 +195,6 @@ export intercalate = (sep, list) => {
   return helper([], list)
 }
 
-
 /**
  * Inserts a value between all elements of a list.
  *
@@ -217,7 +203,7 @@ export intercalate = (sep, list) => {
  * intercalate("and", ["cats", "dogs"]) // ["cats", "and", "dogs"]
  */
 intersperse :: a -> List a -> List a
-export intersperse = (a, xs) => where(xs) {
+export intersperse = (a, xs) => where (xs) {
   [] =>
     []
 
@@ -231,7 +217,6 @@ export intersperse = (a, xs) => where(xs) {
     [one, a, ...intersperse(a, rest)]
 }
 
-
 /**
  * Inserts the result of the given function applied to the current element's index
  * between each element of the given list.
@@ -243,7 +228,7 @@ export intersperse = (a, xs) => where(xs) {
 intersperseWithIndex :: (Integer -> a) -> List a -> List a
 export intersperseWithIndex = (f, list) => {
   go :: Integer -> List a -> List a
-  go = (i, xs) => where(xs) {
+  go = (i, xs) => where (xs) {
     [] =>
       []
 
@@ -260,7 +245,6 @@ export intersperseWithIndex = (f, list) => {
   return go(0, list)
 }
 
-
 /**
  * Applies a function to each item of a list. This function receives both the current element
  * and its index as parameters, and whatever is returned is used as the new element's value.
@@ -271,7 +255,7 @@ export intersperseWithIndex = (f, list) => {
  */
 mapWithIndex :: (a -> Integer -> b) -> List a -> List b
 export mapWithIndex = (f, list) => {
-  helper = (list_, index) => where(list_) {
+  helper = (list_, index) => where (list_) {
     [] =>
       []
 
@@ -281,7 +265,6 @@ export mapWithIndex = (f, list) => {
 
   return helper(list, 0)
 }
-
 
 /**
  * Merge two Lists together.
@@ -293,7 +276,6 @@ export mapWithIndex = (f, list) => {
 concat :: List a -> List a -> List a
 export concat = assoc
 
-
 /**
  * Add an item to the end of a List.
  *
@@ -302,14 +284,13 @@ export concat = assoc
  * append(2, [1]) // [1, 2]
  */
 append :: a -> List a -> List a
-export append = (item, list) => where(list) {
+export append = (item, list) => where (list) {
   [] =>
     [item]
 
   [a, ...xs] =>
     [a, ...append(item, xs)]
 }
-
 
 /**
  * Safely access the last value in a List (wrapped in Just), or Nothing if the array is empty.
@@ -320,7 +301,7 @@ export append = (item, list) => where(list) {
  * last([])        // Nothing
  */
 last :: List a -> Maybe a
-export last = (list) => where(list) {
+export last = (list) => where (list) {
   [item] =>
     Just(item)
 
@@ -340,7 +321,7 @@ export last = (list) => where(list) {
  * first([])        // Nothing
  */
 first :: List a -> Maybe a
-export first = (list) => where(list) {
+export first = (list) => where (list) {
   [] =>
     Nothing
 
@@ -357,7 +338,7 @@ export first = (list) => where(list) {
  * init([])        // []
  */
 init :: List a -> List a
-export init = (list) => where(list) {
+export init = (list) => where (list) {
   [item] =>
     []
 
@@ -376,14 +357,13 @@ export init = (list) => where(list) {
  * tail([])        // []
  */
 tail :: List a -> List a
-export tail = (list) => where(list) {
+export tail = (list) => where (list) {
   [] =>
     []
 
   [a, ...xs] =>
     xs
 }
-
 
 /**
  * Safely access a value at a given index in a List (wrapped in Just), or Nothing.
@@ -394,7 +374,7 @@ export tail = (list) => where(list) {
  * nth(3, [1, 2, 3]) // Nothing
  */
 nth :: Integer -> List a -> Maybe a
-export nth = (i, list) => where(list) {
+export nth = (i, list) => where (list) {
   [] =>
     Nothing
 
@@ -407,7 +387,7 @@ export nth = (i, list) => where(list) {
  */
 set :: Integer -> a -> List a -> List a
 export set = (n, x, list) => {
-  _set = (j, l2) => where(l2) {
+  _set = (j, l2) => where (l2) {
     [] =>
       []
 
@@ -421,7 +401,7 @@ export set = (n, x, list) => {
  * Set a value at a specific index, maybe
  */
 setMaybe :: Integer -> Maybe a -> List a -> List a
-export setMaybe = (n, m, list) => where(m) {
+export setMaybe = (n, m, list) => where (m) {
   Nothing =>
     list
 
@@ -444,7 +424,6 @@ export reduceRight = (f, acc, list) => pipe(
   reduceLeft((a, b) => f(b, a), acc),
 )(list)
 
-
 /**
  * Aggregate a single value by iterating over a list, from left-to-right.
  * Takes three parameters:
@@ -455,7 +434,6 @@ export reduceRight = (f, acc, list) => pipe(
  * @since 0.0.5
  */
 export reduceLeft
-
 
 /**
  * Alias of [reduceL](/List/reduceL).
@@ -473,7 +451,6 @@ export reduceLeft
 reduce :: (a -> b -> a) -> a -> List b -> a
 export reduce = reduceLeft
 
-
 /**
  * Reduces a list of values with a reducer function that returns a
  * Monad, and returns a Monad of that value.
@@ -481,14 +458,13 @@ export reduce = reduceLeft
  * @since 0.11.0
  */
 reduceM :: Monad m => (b -> a -> m b) -> b -> List a -> m b
-export reduceM = (f, acc, list) => where(list) {
+export reduceM = (f, acc, list) => where (list) {
   [] =>
     of(acc)
 
   [a, ...xs] =>
     chain((v) => reduceM(f, v, xs), f(acc, a))
 }
-
 
 /**
  * Iterate over a List, selecting only values which are matched by predicate function.
@@ -498,14 +474,13 @@ export reduceM = (f, acc, list) => where(list) {
  * filter((a) => a % 2 == 0, [1, 2, 3, 4, 5, 6]) // [2, 4, 6]
  */
 filter :: (a -> Boolean) -> List a -> List a
-export filter = (predicate, list) => where(list) {
+export filter = (predicate, list) => where (list) {
   [] =>
     []
 
   [a, ...xs] =>
     predicate(a) ? [a, ...filter(predicate, xs)] : filter(predicate, xs)
 }
-
 
 /**
  * Iterate over a List, selecting only values which are not matched by a predicate function.
@@ -518,7 +493,6 @@ export filter = (predicate, list) => where(list) {
 reject :: (a -> Boolean) -> List a -> List a
 export reject = (predicate, list) => filter(Function.complement(predicate), list)
 
-
 /**
  * Safely access the first element in a List for which a given
  * predicate function returns true; returning Just the found value or Nothing.
@@ -529,14 +503,13 @@ export reject = (predicate, list) => filter(Function.complement(predicate), list
  * find((a) => a == 0, [1, 2, 3, 4, 5, 6])     // Nothing
  */
 find :: (a -> Boolean) -> List a -> Maybe a
-export find = (predicate, list) => where(list) {
+export find = (predicate, list) => where (list) {
   [] =>
     Nothing
 
   [a, ...xs] =>
     predicate(a) ? Just(a) : find(predicate, xs)
 }
-
 
 /**
  * Get the length of a List.
@@ -547,7 +520,7 @@ export find = (predicate, list) => where(list) {
  */
 length :: List a -> Integer
 export length = (list) => {
-  helper = (list_, count) => where(list_) {
+  helper = (list_, count) => where (list_) {
     [] =>
       count
 
@@ -558,7 +531,6 @@ export length = (list) => {
   return helper(list, 0)
 }
 
-
 /**
  * Cut a contiguous segment from a List, from start index to end index.
  * @since 0.0.5
@@ -566,7 +538,7 @@ export length = (list) => {
 slice :: Integer -> Integer -> List a -> List a
 export slice = (start, end, list) => {
   len = length(list)
-  helper = (start_, end_, list_) => where(list_) {
+  helper = (start_, end_, list_) => where (list_) {
     [] =>
       []
 
@@ -587,21 +559,19 @@ export slice = (start, end, list) => {
   return helper(realStart, realEnd, list)
 }
 
-
 /**
  * Test whether a given List has no elements.
  *
  * @since 0.0.5
  */
 isEmpty :: List a -> Boolean
-export isEmpty = (xs) => where(xs) {
+export isEmpty = (xs) => where (xs) {
   [] =>
     true
 
   _ =>
     false
 }
-
 
 /**
  * Using a comparison function, select values which are distinct. 
@@ -621,7 +591,7 @@ export isEmpty = (xs) => where(xs) {
  */
 uniqueBy :: (a -> a -> Boolean) -> List a -> List a
 export uniqueBy = (f) => reduce(
-  (result, elem) => where(find(f(elem), result)) {
+  (result, elem) => where (find(f(elem), result)) {
     Just(_) =>
       result
 
@@ -631,9 +601,8 @@ export uniqueBy = (f) => reduce(
   [],
 )
 
-
 descending :: (a -> a -> Comparison) -> a -> List a -> List a -> List (List a)
-descending = (compareFn, a, as, xs) => where(xs) {
+descending = (compareFn, a, as, xs) => where (xs) {
   [b, ...bs] =>
     compareFn(a, b) == GT
       ? descending(compareFn, b, [a, ...as], bs)
@@ -643,9 +612,8 @@ descending = (compareFn, a, as, xs) => where(xs) {
     [[a, ...as], ...sequences(compareFn, xs)]
 }
 
-
 ascending :: (a -> a -> Comparison) -> a -> (List a -> List a) -> List a -> List (List a)
-ascending = (compareFn, a, as, xs) => where(xs) {
+ascending = (compareFn, a, as, xs) => where (xs) {
   [b, ...bs] =>
     compareFn(a, b) != GT
       ? ascending(compareFn, b, (ys) => as([a, ...ys]), bs)
@@ -655,9 +623,8 @@ ascending = (compareFn, a, as, xs) => where(xs) {
     [as([a]), ...sequences(compareFn, xs)]
 }
 
-
 sequences :: (a -> a -> Comparison) -> List a -> List (List a)
-sequences = (compareFn, list) => where(list) {
+sequences = (compareFn, list) => where (list) {
   [a, b, ...xs] =>
     compareFn(a, b) == GT
       ? descending(compareFn, b, [a], xs)
@@ -667,7 +634,6 @@ sequences = (compareFn, list) => where(list) {
     [xs]
 }
 
-
 /**
  * Sorts a list based on a comparison function.
  *
@@ -676,7 +642,7 @@ sequences = (compareFn, list) => where(list) {
 sortBy :: (a -> a -> Comparison) -> List a -> List a
 export sortBy = (compareFn, list) => {
   merge :: List a -> List a -> List a
-  merge = (listA, listB) => where(#[listA, listB]) {
+  merge = (listA, listB) => where (#[listA, listB]) {
     #[[a, ...as], [b, ...bs]] =>
       compareFn(a, b) == GT ? [b, ...merge(listA, bs)] : [a, ...merge(as, listB)]
 
@@ -688,7 +654,7 @@ export sortBy = (compareFn, list) => {
   }
 
   mergePairs :: List (List a) -> List (List a)
-  mergePairs = (l) => where(l) {
+  mergePairs = (l) => where (l) {
     [a, b, ...xs] =>
       [merge(a, b), ...mergePairs(xs)]
 
@@ -697,7 +663,7 @@ export sortBy = (compareFn, list) => {
   }
 
   mergeAll :: List (List a) -> List a
-  mergeAll = (l) => where(l) {
+  mergeAll = (l) => where (l) {
     [x] =>
       x
 
@@ -711,7 +677,6 @@ export sortBy = (compareFn, list) => {
   )(list)
 }
 
-
 /**
  * Sorts a list of Comparable values in ascendant order.
  *
@@ -721,7 +686,6 @@ export sortBy = (compareFn, list) => {
  */
 sort :: Comparable a => List a -> List a
 export sort = sortBy(compare)
-
 
 /**
  * Sorts a list of Comparable values in ascendant order.
@@ -733,9 +697,8 @@ export sort = sortBy(compare)
 sortAsc :: Comparable a => List a -> List a
 export sortAsc = sort
 
-
 reverseCmp :: Comparison -> Comparison
-reverseCmp = (cmp) => where(cmp) {
+reverseCmp = (cmp) => where (cmp) {
   LT =>
     GT
 
@@ -756,14 +719,13 @@ reverseCmp = (cmp) => where(cmp) {
 sortDesc :: Comparable a => List a -> List a
 export sortDesc = sortBy((a, b) => reverseCmp(compare(a, b)))
 
-
 /**
  * Remove nested Lists from a given List, one level deep. 
  *
  * @since 0.0.5
  */
 flatten :: List (List a) -> List a
-export flatten = (list) => where(list) {
+export flatten = (list) => where (list) {
   [] =>
     []
 
@@ -774,7 +736,6 @@ export flatten = (list) => where(list) {
     [x, ...flatten([xs, ...vs])]
 }
 
-
 /**
  * Take two lists and combine them pair-wise, such that the elements of List x become the first value
  * of the resulting Tuple, and the elements of List y become the the second value per element.
@@ -784,7 +745,7 @@ export flatten = (list) => where(list) {
  * zip(["a", "b", "c"], [1, 2, 3]) // [#["a", 1], #["b", 2], #["c", 3]]
  */
 zip :: List a -> List b -> List #[a, b]
-export zip = (as, bs) => where(#[as, bs]) {
+export zip = (as, bs) => where (#[as, bs]) {
   #[[a, ...aa], [b, ...bb]] =>
     [#[a, b], ...zip(aa, bb)]
 
@@ -792,14 +753,13 @@ export zip = (as, bs) => where(#[as, bs]) {
     []
 }
 
-
 /**
  * Returns true if the given list contains the given element.
  *
  * @since 0.6.0
  */
 includes :: Eq a => a -> List a -> Boolean
-export includes = (x, list) => where(list) {
+export includes = (x, list) => where (list) {
   [] =>
     false
 
@@ -817,7 +777,6 @@ export includes = (x, list) => where(list) {
 drop :: Integer -> List a -> List a
 export drop = (n, list) => slice(n, 0, list)
 
-
 /**
  * Drops n last items from the given list.
  *
@@ -827,7 +786,6 @@ export drop = (n, list) => slice(n, 0, list)
  */
 dropLast :: Integer -> List a -> List a
 export dropLast = (n, list) => slice(0, -n, list)
-
 
 /**
  * Takes n items from the given list.
@@ -839,7 +797,6 @@ export dropLast = (n, list) => slice(0, -n, list)
 take :: Integer -> List a -> List a
 export take = (n, list) => slice(0, n - 1, list)
 
-
 /**
  * Takes n last items from the given list.
  *
@@ -850,7 +807,6 @@ export take = (n, list) => slice(0, n - 1, list)
 takeLast :: Integer -> List a -> List a
 export takeLast = (n, list) => slice(-n, 0, list)
 
-
 /**
  * Returns a list without all items from the start of the given list
  * for which the predicate evaluates to true until it returns false.
@@ -860,14 +816,13 @@ export takeLast = (n, list) => slice(-n, 0, list)
  * dropWhile((x) => x < 5, [1, 2, 3, 4, 5, 6]), [5, 6])
  */
 dropWhile :: (a -> Boolean) -> List a -> List a
-export dropWhile = (predicate, list) => where(list) {
+export dropWhile = (predicate, list) => where (list) {
   [] =>
     []
 
   [a, ...xs] =>
     predicate(a) ? dropWhile(predicate, xs) : [a, ...xs]
 }
-
 
 /**
  * Returns a list containing all items from the start of the given list
@@ -879,14 +834,13 @@ export dropWhile = (predicate, list) => where(list) {
  * takeWhile((x) => x < 5, [1, 2, 3, 4, 5, 6]) // [1, 2, 3, 4]
  */
 takeWhile :: (a -> Boolean) -> List a -> List a
-export takeWhile = (predicate, list) => where(list) {
+export takeWhile = (predicate, list) => where (list) {
   [] =>
     []
 
   [a, ...xs] =>
     predicate(a) ? [a, ...takeWhile(predicate, xs)] : []
 }
-
 
 /**
  * Reverses the given list.
@@ -899,7 +853,7 @@ export takeWhile = (predicate, list) => where(list) {
 reverse :: List a -> List a
 export reverse = (list) => {
   helper :: List a -> List a -> List a
-  helper = (acc, l) => where(l) {
+  helper = (acc, l) => where (l) {
     [h, ...xs] =>
       helper([h, ...acc], xs)
 
@@ -910,7 +864,6 @@ export reverse = (list) => {
   return helper([], list)
 }
 
-
 /**
  * Returns a list of all the tails for the given list
  *
@@ -919,14 +872,13 @@ export reverse = (list) => {
  * tails([1, 2, 3]) // [[1, 2, 3], [2, 3], [3], []]
  */
 tails :: List a -> List (List a)
-export tails = (list) => where(list) {
+export tails = (list) => where (list) {
   [] =>
     [[]]
 
   [x, ...xs] =>
     [list, ...tails(xs)]
 }
-
 
 /**
  * Returns true if the second list starts with the first one.
@@ -937,7 +889,7 @@ export tails = (list) => where(list) {
  * startsWith([2, 3, 4], [1, 2, 3, 4, 5, 6]) // false
  */
 startsWith :: Eq a => List a -> List a -> Boolean
-export startsWith = (subset, list) => where(#[subset, list]) {
+export startsWith = (subset, list) => where (#[subset, list]) {
   #[[], _] =>
     true
 
@@ -947,7 +899,6 @@ export startsWith = (subset, list) => where(#[subset, list]) {
   #[[x, ...xs], [y, ...ys]] =>
     x == y && startsWith(xs, ys)
 }
-
 
 /**
  * Returns true if the first list is contained in the second one.
@@ -960,9 +911,8 @@ export startsWith = (subset, list) => where(#[subset, list]) {
 contains :: Eq a => List a -> List a -> Boolean
 export contains = (needle, haystack) => any(startsWith(needle), tails(haystack))
 
-
 dropLength :: List a -> List b -> List b
-dropLength = (listA, listB) => where(#[listA, listB]) {
+dropLength = (listA, listB) => where (#[listA, listB]) {
   #[[], ys] =>
     ys
 
@@ -973,7 +923,6 @@ dropLength = (listA, listB) => where(#[listA, listB]) {
     dropLength(xs, ys)
 }
 
-
 /**
  * A version of dropLength that returns Nothing if the second list runs out of
  * elements before the first.
@@ -982,7 +931,7 @@ dropLength = (listA, listB) => where(#[listA, listB]) {
  * Nothing
  */
 dropLengthMaybe :: List a -> List b -> Maybe (List b)
-dropLengthMaybe = (listA, listB) => where(#[listA, listB]) {
+dropLengthMaybe = (listA, listB) => where (#[listA, listB]) {
   #[[], ys] =>
     Just(ys)
 
@@ -993,7 +942,6 @@ dropLengthMaybe = (listA, listB) => where(#[listA, listB]) {
     dropLengthMaybe(xs, ys)
 }
 
-
 /**
  * Returns true if the second list ends with the first one.
  *
@@ -1003,7 +951,7 @@ dropLengthMaybe = (listA, listB) => where(#[listA, listB]) {
  * endsWith([4, 5], [1, 2, 3, 4, 5, 6])    // false
  */
 endsWith :: Eq a => List a -> List a -> Boolean
-export endsWith = (subset, list) => where(dropLengthMaybe(subset, list)) {
+export endsWith = (subset, list) => where (dropLengthMaybe(subset, list)) {
   Just(delta) =>
     subset == dropLength(delta, list)
 
@@ -1011,13 +959,12 @@ export endsWith = (subset, list) => where(dropLengthMaybe(subset, list)) {
     false
 }
 
-
 groupBy :: (a -> a -> Boolean) -> List a -> List (List a)
 export groupBy = (_eq, list) => {
   go = (p, z, l) => do {
-    return where(l) {
+    return where (l) {
       [x, ...xs] =>
-        where(go(p, x, xs)) {
+        where (go(p, x, xs)) {
           #[ys, zs] =>
             p(z, x) ? #[[x, ...ys], zs] : #[[], [[x, ...ys], ...zs]]
         }
@@ -1027,21 +974,20 @@ export groupBy = (_eq, list) => {
     }
   }
 
-  return where(list) {
+  return where (list) {
     [] =>
       []
 
     [x, ...xs] =>
-      where(go(_eq, x, xs)) {
+      where (go(_eq, x, xs)) {
         #[_ys, _zs] =>
           [[x, ..._ys], ..._zs]
       }
   }
 }
 
-
 upsertWith :: (a -> Boolean) -> (Maybe a -> a) -> List a -> List a
-export upsertWith = (pred, updater, list) => where(list) {
+export upsertWith = (pred, updater, list) => where (list) {
   [x, ...xs] =>
     pred(x) ? [updater(Just(x)), ...xs] : [x, ...upsertWith(pred, updater, xs)]
 
@@ -1059,7 +1005,7 @@ export upsertWith = (pred, updater, list) => where(list) {
  * any((x) => x < 10, [1, 2, 3]) // true
  */
 any :: (a -> Boolean) -> List a -> Boolean
-export any = (pred, list) => where(list) {
+export any = (pred, list) => where (list) {
   [] =>
     false
 
@@ -1077,7 +1023,7 @@ export any = (pred, list) => where(list) {
  * all((x) => x < 4, [1, 2, 3]) // true
  */
 all :: (a -> Boolean) -> List a -> Boolean
-export all = (predicate, list) => where(list) {
+export all = (predicate, list) => where (list) {
   [] =>
     true
 

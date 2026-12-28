@@ -9,8 +9,6 @@ import String from "String"
 import Terminal from "Terminal"
 import Tuple from "Tuple"
 
-
-
 type Value
   = Constructor(String, List Value)
   | Unit
@@ -27,7 +25,6 @@ type Value
   | ByteArray(List Value)
 
 derive Comparable Value
-
 
 maybeMinus :: Parser (List Char)
 maybeMinus = map(of, Parse.char('-')) <|> pure([])
@@ -46,7 +43,6 @@ _byte = do {
 byte :: Parser Value
 byte = Parse.token(_byte)
 
-
 // -------- Integer ---------------------------------------
 
 integer :: Parser Value
@@ -61,7 +57,6 @@ integer = do {
   )([...minus, ...digits])
 }
 
-
 integerOrByte :: Parser Value
 integerOrByte = do {
   minus <- maybeMinus
@@ -73,7 +68,6 @@ integerOrByte = do {
     of,
   )([...minus, ...digits])
 }
-
 
 // -------- Float -----------------------------------------
 
@@ -91,7 +85,6 @@ float = do {
   )([...minus, ...before, dot, ...after])
 }
 
-
 // -------- Boolean ---------------------------------------
 
 boolean :: Parser Value
@@ -99,7 +92,6 @@ boolean = pipe(
   alt(Parse.string("false")),
   map(Boolean),
 )(Parse.string("true"))
-
 
 escapedChar :: Parser String
 escapedChar = do {
@@ -111,7 +103,6 @@ escapedChar = do {
     of,
   )([backslash, escaped])
 }
-
 
 // -------- Char ------------------------------------------
 
@@ -130,7 +121,6 @@ char = do {
     of,
   )(c)
 }
-
 
 // -------- String ----------------------------------------
 
@@ -152,13 +142,10 @@ string = do {
   )(content)
 }
 
-
 // -------- Unit ------------------------------------------
 
 unit :: Parser Value
 unit = map(() => Unit, Parse.symbol("{}"))
-
-
 
 alphaNumericalName :: Parser String
 alphaNumericalName = do {
@@ -182,7 +169,6 @@ alphaNumericalNameWithUnderscores = do {
   )([firstChar, ...rest])
 }
 
-
 // -------- Constructor -----------------------------------
 
 constructor :: Parser Value
@@ -204,7 +190,6 @@ constructor = do {
   return nary <|> nullary
 }
 
-
 // -------- ByteArray -------------------------------------
 
 byteArray :: Parser Value
@@ -217,7 +202,6 @@ byteArray = do {
   return of(ByteArray(args))
 }
 
-
 // -------- Record ----------------------------------------
 
 recordField :: Parser #[String, Value]
@@ -228,7 +212,6 @@ recordField = do {
 
   return of(#[fieldName, fieldValue])
 }
-
 
 record :: Parser Value
 record = do {
@@ -243,7 +226,6 @@ record = do {
     of,
   )(fields)
 }
-
 
 // -------- Dictionary ------------------------------------
 
@@ -270,7 +252,6 @@ dictionary = do {
   )(fields)
 }
 
-
 // -------- List ------------------------------------------
 
 list :: Parser Value
@@ -283,7 +264,6 @@ list = do {
     of,
   )(items)
 }
-
 
 // -------- Tuple -----------------------------------------
 
@@ -298,30 +278,30 @@ tuple = do {
   )(items)
 }
 
-
 // -------- Value -----------------------------------------
 
 value :: Parser Value
-value = Parse.choice([
-  unit,
-  boolean,
-  char,
-  string,
-  byteArray,
-  constructor,
-  float,
-  integerOrByte,
-  integer,
-  byte,
-  tuple,
-  list,
-  dictionary,
-  record,
-])
-
+value = Parse.choice(
+  [
+    unit,
+    boolean,
+    char,
+    string,
+    byteArray,
+    constructor,
+    float,
+    integerOrByte,
+    integer,
+    byte,
+    tuple,
+    list,
+    dictionary,
+    record,
+  ]
+)
 
 valueToDoc :: Boolean -> Value -> PP.Doc
-valueToDoc = (colored, v) => where(v) {
+valueToDoc = (colored, v) => where (v) {
   Unit =>
     PP.text("{}")
 
@@ -348,19 +328,23 @@ valueToDoc = (colored, v) => where(v) {
       PP.text(n)
     } else {
       PP.group(
-        PP.hcat([
-          PP.text(n),
-          PP.text("("),
-          PP.nest(
-            2,
-            PP.hcat([
-              PP.linebreak,
-              PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), args)),
-            ]),
-          ),
-          PP.linebreak,
-          PP.text(")"),
-        ]),
+        PP.hcat(
+          [
+            PP.text(n),
+            PP.text("("),
+            PP.nest(
+              2,
+              PP.hcat(
+                [
+                  PP.linebreak,
+                  PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), args)),
+                ]
+              ),
+            ),
+            PP.linebreak,
+            PP.text(")"),
+          ]
+        ),
       )
     }
 
@@ -382,104 +366,125 @@ valueToDoc = (colored, v) => where(v) {
       }
 
       return PP.group(
-        PP.hcat([
-          PP.text("ByteArray"),
-          PP.text("("),
-          PP.nest(2, PP.hcat([PP.linebreak, PP.sepBy(PP.softline, groupBytes(bytes, []))])),
-          PP.linebreak,
-          PP.text(")"),
-        ]),
+        PP.hcat(
+          [
+            PP.text("ByteArray"),
+            PP.text("("),
+            PP.nest(2, PP.hcat([PP.linebreak, PP.sepBy(PP.softline, groupBytes(bytes, []))])),
+            PP.linebreak,
+            PP.text(")"),
+          ]
+        ),
       )
     }
 
   ListConstructor(items) =>
     PP.group(
-      PP.hcat([
-        PP.lbracket,
-        PP.nest(
-          2,
-          PP.hcat([
-            PP.linebreak,
-            PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), items)),
-          ]),
-        ),
-        PP.linebreak,
-        PP.rbracket,
-      ]),
+      PP.hcat(
+        [
+          PP.lbracket,
+          PP.nest(
+            2,
+            PP.hcat(
+              [
+                PP.linebreak,
+                PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), items)),
+              ]
+            ),
+          ),
+          PP.linebreak,
+          PP.rbracket,
+        ]
+      ),
     )
 
   TupleConstructor(items) =>
     PP.group(
-      PP.hcat([
-        PP.text("#"),
-        PP.lbracket,
-        PP.nest(
-          2,
-          PP.hcat([
-            PP.linebreak,
-            PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), items)),
-          ]),
-        ),
-        PP.linebreak,
-        PP.rbracket,
-      ]),
+      PP.hcat(
+        [
+          PP.text("#"),
+          PP.lbracket,
+          PP.nest(
+            2,
+            PP.hcat(
+              [
+                PP.linebreak,
+                PP.sepBy(PP.hcat([PP.comma, PP.line]), map(valueToDoc(colored), items)),
+              ]
+            ),
+          ),
+          PP.linebreak,
+          PP.rbracket,
+        ]
+      ),
     )
 
   Record(fields) =>
     PP.group(
-      PP.hcat([
-        PP.lbrace,
-        PP.nest(
-          2,
-          PP.hcat([
-            PP.line,
-            PP.sepBy(
-              PP.hcat([PP.comma, PP.line]),
-              map(
-                (f) => PP.hcat([
-                  PP.text(Tuple.fst(f)),
-                  PP.colon,
-                  PP.space,
-                  valueToDoc(colored, Tuple.snd(f)),
-                ]),
-                Dictionary.toList(fields),
-              ),
+      PP.hcat(
+        [
+          PP.lbrace,
+          PP.nest(
+            2,
+            PP.hcat(
+              [
+                PP.line,
+                PP.sepBy(
+                  PP.hcat([PP.comma, PP.line]),
+                  map(
+                    (f) => PP.hcat(
+                      [
+                        PP.text(Tuple.fst(f)),
+                        PP.colon,
+                        PP.space,
+                        valueToDoc(colored, Tuple.snd(f)),
+                      ]
+                    ),
+                    Dictionary.toList(fields),
+                  ),
+                ),
+              ]
             ),
-          ]),
-        ),
-        PP.line,
-        PP.rbrace,
-      ]),
+          ),
+          PP.line,
+          PP.rbrace,
+        ]
+      ),
     )
 
   DictionaryConstructor(fields) =>
     PP.group(
-      PP.hcat([
-        PP.text("{{"),
-        PP.nest(
-          2,
-          PP.hcat([
-            PP.line,
-            PP.sepBy(
-              PP.hcat([PP.comma, PP.line]),
-              map(
-                (f) => PP.hcat([
-                  valueToDoc(colored, Tuple.fst(f)),
-                  PP.colon,
-                  PP.space,
-                  valueToDoc(colored, Tuple.snd(f)),
-                ]),
-                Dictionary.toList(fields),
-              ),
+      PP.hcat(
+        [
+          PP.text("{{"),
+          PP.nest(
+            2,
+            PP.hcat(
+              [
+                PP.line,
+                PP.sepBy(
+                  PP.hcat([PP.comma, PP.line]),
+                  map(
+                    (f) => PP.hcat(
+                      [
+                        valueToDoc(colored, Tuple.fst(f)),
+                        PP.colon,
+                        PP.space,
+                        valueToDoc(colored, Tuple.snd(f)),
+                      ]
+                    ),
+                    Dictionary.toList(fields),
+                  ),
+                ),
+              ]
             ),
-          ]),
-        ),
-        PP.line,
-        PP.text("}}"),
-      ]),
+          ),
+          PP.line,
+          PP.text("}}"),
+        ]
+      ),
     )
 }
-
 
 printMadlibValue :: Integer -> Boolean -> String -> String
 printMadlibValue = (width, colored, madlibValue) => pipe(
@@ -496,13 +501,11 @@ printMadlibValue = (width, colored, madlibValue) => pipe(
   },
 )(madlibValue)
 
-
 pShow :: Show a => a -> String
 export pShow = (a) => pipe(
   show,
   printMadlibValue(80, false),
 )(a)
-
 
 cShow :: Show a => a -> String
 export cShow = (a) => pipe(

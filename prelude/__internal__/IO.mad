@@ -18,8 +18,6 @@ import {
   UnknownError,
 } from "__IOError__"
 
-
-
 export type Error
 export AddressAlreadyInUse
 export ArgumentListToLong
@@ -36,7 +34,6 @@ prettyCase = (color, str) => pipe(
   (x) => x ++ "\n\t",
 )(str)
 
-
 /**
  * Given a color function and a label it prints the given value with
  * a label colored by the color function.
@@ -47,7 +44,6 @@ prettyCase = (color, str) => pipe(
  */
 colortrace :: Show a => (String -> String) -> String -> a -> a
 export colortrace = (fn, v, a) => trace(prettyCase(fn, v), a)
-
 
 export red = Terminal.text.red
 export green = Terminal.text.green
@@ -61,7 +57,6 @@ export grey = Terminal.text.white
 import prelude_readline from "readline"
 {/Node}
 -#
-
 
 /**
  * Writes a string to stdout without line return.
@@ -80,7 +75,6 @@ export put = (a) => #- {
   {/Browser}
 } -#
 
-
 /**
  * Writes a string to stdout with line return.
  *
@@ -90,7 +84,6 @@ export put = (a) => #- {
  */
 putLine :: String -> {}
 export putLine = (a) => #- { console.log(a) } -#
-
 
 /**
  * Writes a string to stderr without line return.
@@ -108,7 +101,6 @@ export err = (e) => #- {
     console.error(e)
   {/Browser}
 } -#
-
 
 /**
  * A Wish reading one line from stdin
@@ -139,7 +131,6 @@ export getLine = Wish(
   }
 } -#,
 )
-
 
 /**
  * A Wish reading from stdin
@@ -189,10 +180,8 @@ type Handle = Handle(Handle)
 cancelGet :: Handle -> {}
 cancelGet = extern "madlib__stdio__cancelGet"
 
-
 getLineFFI :: (Integer -> String -> {}) -> Handle
 getLineFFI = extern "madlib__stdio__getLine"
-
 
 /**
  * A Wish reading one line from stdin
@@ -218,10 +207,8 @@ export getLine = Wish(
   },
 )
 
-
 getFFI :: (Integer -> String -> {}) -> Handle
 getFFI = extern "madlib__stdio__get"
-
 
 /**
  * A Wish reading from stdin
@@ -247,7 +234,6 @@ export get = Wish(
   },
 )
 
-
 /**
  * Writes a string to stdout with line return.
  *
@@ -257,7 +243,6 @@ export get = Wish(
  */
 putLine :: String -> {}
 export putLine = extern "madlib__stdio__putLine"
-
 
 /**
  * Writes a string to stdout without line return.
@@ -269,7 +254,6 @@ export putLine = extern "madlib__stdio__putLine"
 put :: String -> {}
 export put = extern "madlib__stdio__put"
 
-
 /**
  * Writes a string to stderr without line return.
  *
@@ -279,7 +263,6 @@ export put = extern "madlib__stdio__put"
  */
 err :: String -> {}
 export err = extern "madlib__stdio__err"
-
 
 #endif
 
@@ -296,7 +279,6 @@ export log = pipe(
   putLine,
 )
 
-
 /**
  * Writes a pretty printed Madlib value to stdout.
  *
@@ -309,7 +291,6 @@ export pLog = pipe(
   pShow,
   putLine,
 )
-
 
 /**
  * Writes a pretty printed Madlib value with ansi colors to stdout.
@@ -324,7 +305,6 @@ export cLog = pipe(
   putLine,
 )
 
-
 /**
  * Writes a string to stderr with line return.
  *
@@ -334,7 +314,6 @@ export cLog = pipe(
  */
 errLine :: String -> {}
 export errLine = (error) => err(error ++ "\n")
-
 
 /**
  * Convenient function to print something in the middle of a pipe.
@@ -351,7 +330,6 @@ export putLineAndPass = (v, a) => {
   return a
 }
 
-
 /**
  * Convenient function to print a line return.
  *
@@ -361,7 +339,6 @@ export putLineAndPass = (v, a) => {
  */
 newLine :: a -> a
 export newLine = putLineAndPass("")
-
 
 /**
  * Very useful within pipes as it allows one to quickly introspect,
@@ -384,7 +361,6 @@ export traceStr = (v, a) => {
   return a
 }
 
-
 /**
  * Very useful within pipes as it allows one to quickly introspect,
  * whatever value is currently coming through the pipe. Analog to
@@ -401,7 +377,6 @@ export pTrace = (v, a) => {
   return a
 }
 
-
 /**
  * Very useful within pipes as it allows one to quickly introspect,
  * whatever value is currently coming through the pipe. Analog to
@@ -417,7 +392,6 @@ export cTrace = (v, a) => {
   putLine(`${v} ${cShow(a)}`)
   return a
 }
-
 
 spaces = (n) => String.repeat(' ', n)
 spacesForCode = (c) => spaces(3 - String.length(c))

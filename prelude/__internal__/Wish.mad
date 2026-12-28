@@ -8,10 +8,7 @@ import {} from "Monad"
 import {} from "MonadRec"
 import Tuple from "Tuple"
 
-
-
 type TimerId = __TimerId__
-
 
 /**
  * Wish represents an async computation that needs to be fulfilled. It is
@@ -19,8 +16,6 @@ type TimerId = __TimerId__
  */
 
 export type Wish e a = Wish((e -> {}) -> (a -> {}) -> {} -> {})
-
-
 
 #iftarget js
 
@@ -40,7 +35,6 @@ clearTimeout = extern "__clearTimeout__"
 
 #endif
 
-
 /**
  * The functor instance of Wish provides a way to map over the value it contains.
  *
@@ -50,13 +44,16 @@ clearTimeout = extern "__clearTimeout__"
  * map((x) => x + 1, bad(3))  // bad(3)
  */
 instance Functor (Wish e) {
-  map = (f, m) => Wish((badCB, goodCB) => where(m) { Wish(run) => run(badCB, (x) => goodCB(f(x))) })
+  map = (f, m) => Wish(
+    (badCB, goodCB) => where (m) {
+      Wish(run) => run(badCB, (x) => goodCB(f(x)))
+    }
+  )
 }
-
 
 instance Applicative (Wish e) {
   ap = (mf, m) => Wish(
-    (badCB, goodCB) => where(#[mf, m]) {
+    (badCB, goodCB) => where (#[mf, m]) {
       #[Wish(runMF), Wish(runM)] =>
         do {
           cancel2 = { run: () => {} }
@@ -73,18 +70,17 @@ instance Applicative (Wish e) {
   pure = good
 }
 
-
 instance Monad (Wish e) {
   chain = (f, m) => Wish(
     (badCB, goodCB) => {
-      return where(m) {
+      return where (m) {
         Wish(run) =>
           do {
             cancel = Nothing
             r1 = run(
               badCB,
               (x) => {
-                r2 = where(f(x)) {
+                r2 = where (f(x)) {
                   Wish(_run) =>
                     _run(badCB, goodCB)
                 }
@@ -97,7 +93,7 @@ instance Monad (Wish e) {
             }
 
             return () => {
-              where(cancel) {
+              where (cancel) {
                 Just(c) =>
                   c()
 
@@ -113,10 +109,9 @@ instance Monad (Wish e) {
   of = pure
 }
 
-
 instance Bifunctor Wish {
   bimap = (leftF, rightF, m) => Wish(
-    (badCB, goodCB) => where(m) {
+    (badCB, goodCB) => where (m) {
       Wish(run) =>
         run(
           pipe(
@@ -136,11 +131,9 @@ instance Bifunctor Wish {
   mapSecond = map
 }
 
-
 instance Semigroup (Wish e a) {
   assoc = (a, b) => chainRej(() => b, a)
 }
-
 
 instance MonadRec (Wish e) {
   tailRecM = (f, a) => Wish(
@@ -148,14 +141,14 @@ instance MonadRec (Wish e) {
       cancel = Nothing
 
       run = (v) => {
-        where(f(v)) {
+        where (f(v)) {
           Wish(r) =>
             do {
               c = r(
                 badCB,
                 (res) => {
                   cancel := Nothing
-                  where(res) {
+                  where (res) {
                     Done(x) =>
                       do {
                         goodCB(x)
@@ -177,7 +170,7 @@ instance MonadRec (Wish e) {
       run(a)
 
       return () => {
-        where(cancel) {
+        where (cancel) {
           Just(c) =>
             c()
 
@@ -189,7 +182,6 @@ instance MonadRec (Wish e) {
   )
 }
 
-
 /**
  * Maps over the rejected value.
  *
@@ -200,12 +192,11 @@ instance MonadRec (Wish e) {
  */
 mapRej :: (e -> f) -> Wish e a -> Wish f a
 export mapRej = (f, m) => Wish(
-  (badCB, goodCB) => where(m) {
+  (badCB, goodCB) => where (m) {
     Wish(run) =>
       run((x) => badCB(f(x)), goodCB)
   },
 )
-
 
 /**
  * Chains over the rejected value.
@@ -216,13 +207,13 @@ export mapRej = (f, m) => Wish(
  */
 chainRej :: (e -> Wish f a) -> Wish e a -> Wish f a
 export chainRej = (f, m) => Wish(
-  (badCB, goodCB) => where(m) {
+  (badCB, goodCB) => where (m) {
     Wish(run) =>
       do {
         cancel = Nothing
         r1 = run(
           (err) => {
-            r2 = where(f(err)) {
+            r2 = where (f(err)) {
               Wish(_run) =>
                 _run(badCB, goodCB)
             }
@@ -238,7 +229,7 @@ export chainRej = (f, m) => Wish(
         }
 
         return () => {
-          where(cancel) {
+          where (cancel) {
             Just(c) =>
               c()
 
@@ -250,23 +241,22 @@ export chainRej = (f, m) => Wish(
   },
 )
 
-
 bichain :: (a -> Wish c d) -> (b -> Wish c d) -> Wish a b -> Wish c d
 export bichain = (badF, goodF, m) => Wish(
-  (badCB, goodCB) => where(m) {
+  (badCB, goodCB) => where (m) {
     Wish(run) =>
       do {
         cancel = Nothing
         r1 = run(
           (err) => {
-            r2 = where(badF(err)) {
+            r2 = where (badF(err)) {
               Wish(r) =>
                 r(badCB, goodCB)
             }
             cancel := Just(r2)
           },
           (x) => {
-            r2 = where(goodF(x)) {
+            r2 = where (goodF(x)) {
               Wish(r) =>
                 r(badCB, goodCB)
             }
@@ -279,7 +269,7 @@ export bichain = (badF, goodF, m) => Wish(
         }
 
         return () => {
-          where(cancel) {
+          where (cancel) {
             Just(c) =>
               c()
 
@@ -291,7 +281,6 @@ export bichain = (badF, goodF, m) => Wish(
   },
 )
 
-
 good :: a -> Wish e a
 export good = (a) => Wish(
   (_, goodCB) => {
@@ -299,7 +288,6 @@ export good = (a) => Wish(
     return () => {}
   },
 )
-
 
 bad :: e -> Wish e a
 export bad = (e) => Wish(
@@ -309,10 +297,8 @@ export bad = (e) => Wish(
   },
 )
 
-
 withRej :: f -> Wish e a -> Wish f a
 export withRej = (rej, wish) => mapRej(() => rej, wish)
-
 
 chainManyN :: Integer -> (a -> Wish e b) -> List (Wish e a) -> List (Wish e b)
 export chainManyN = (concurrent, f, wishes) => {
@@ -323,7 +309,7 @@ export chainManyN = (concurrent, f, wishes) => {
 
   next :: a -> {}
   next = () => {
-    where(runners) {
+    where (runners) {
       [run, ...rs] =>
         do {
           runners := rs
@@ -337,7 +323,7 @@ export chainManyN = (concurrent, f, wishes) => {
 
   return map(
     (wish) => Wish(
-      (badCB, goodCB) => where(wish) {
+      (badCB, goodCB) => where (wish) {
         Wish(run) =>
           do {
             cancel = Nothing
@@ -350,7 +336,7 @@ export chainManyN = (concurrent, f, wishes) => {
               (res) => {
                 runner = () => {
                   runningWishes := runningWishes + 1
-                  where(f(res)) {
+                  where (f(res)) {
                     Wish(_run) =>
                       do {
                         r2 = _run(
@@ -384,7 +370,7 @@ export chainManyN = (concurrent, f, wishes) => {
             }
 
             return () => {
-              where(cancel) {
+              where (cancel) {
                 Just(c) =>
                   c()
 
@@ -398,7 +384,6 @@ export chainManyN = (concurrent, f, wishes) => {
     wishes,
   )
 }
-
 
 parallelN :: Integer -> List (Wish e a) -> Wish e (List a)
 export parallelN = (concurrent, wishes) => Wish(
@@ -417,14 +402,14 @@ export parallelN = (concurrent, wishes) => Wish(
     cancelationFunctions = []
 
     fork :: Integer -> List (Wish e a) -> {}
-    fork = (index, ws) => where(ws) {
+    fork = (index, ws) => where (ws) {
       [wish, ...nextWishes] =>
         do {
           wishesNotStarted := nextWishes
           runningWishes := runningWishes + 1
           indexOfLastStartedWish := indexOfLastStartedWish + 1
 
-          where(wish) {
+          where (wish) {
             Wish(run) =>
               do {
                 done = false
@@ -491,10 +476,8 @@ export parallelN = (concurrent, wishes) => Wish(
   },
 )
 
-
 parallel :: List (Wish e a) -> Wish e (List a)
 export parallel = (wishes) => parallelN(-1, wishes)
-
 
 raceN :: Integer -> List (Wish e a) -> Wish {} a
 export raceN = (concurrent, wishes) => Wish(
@@ -509,13 +492,13 @@ export raceN = (concurrent, wishes) => Wish(
     cancelationFunctions = []
 
     fork :: Integer -> List (Wish e a) -> {}
-    fork = (index, ws) => where(ws) {
+    fork = (index, ws) => where (ws) {
       [wish, ...nextWishes] =>
         do {
           wishesNotStarted := nextWishes
           indexOfLastStartedWish := indexOfLastStartedWish + 1
 
-          where(wish) {
+          where (wish) {
             Wish(run) =>
               do {
                 done = false
@@ -578,14 +561,12 @@ export raceN = (concurrent, wishes) => Wish(
   },
 )
 
-
 race :: List (Wish e a) -> Wish {} a
 export race = (wishes) => raceN(-1, wishes)
 
-
 discardError :: (e -> a) -> Wish e a -> Wish {} a
 export discardError = (recover, wish) => Wish(
-  (_, goodCB) => where(wish) {
+  (_, goodCB) => where (wish) {
     Wish(run) =>
       run(
         pipe(
@@ -597,13 +578,11 @@ export discardError = (recover, wish) => Wish(
   },
 )
 
-
 fulfill :: (e -> {}) -> (a -> {}) -> Wish e a -> {} -> {}
-export fulfill = (badCB, goodCB, m) => where(m) {
+export fulfill = (badCB, goodCB, m) => where (m) {
   Wish(run) =>
     run(badCB, goodCB)
 }
-
 
 after :: Integer -> a -> Wish e a
 export after = (time, a) => Wish(
@@ -616,7 +595,6 @@ export after = (time, a) => Wish(
   },
 )
 
-
 withTimeout :: Integer -> e -> Wish e a -> Wish e a
 export withTimeout = (ms, err, wish) => Wish(
   (badCB, goodCB) => {
@@ -624,7 +602,7 @@ export withTimeout = (ms, err, wish) => Wish(
     timeoutId = __TimerId__
     cancel = { run: () => {} }
 
-    return where(wish) {
+    return where (wish) {
       Wish(run) =>
         do {
           timeoutId := setTimeout(

@@ -1,7 +1,6 @@
 import {} from "Monad"
 import {} from "Alternative"
 
-
 /**
  * Maybe is one of the major data types in functional programming and serves to
  * represent and encapsulate values which may not exist.
@@ -9,7 +8,6 @@ import {} from "Alternative"
  * Whereas other languages may use values like `null` / `nil` / `undefined`, Madlib provides this monadic
  * structure to encapsulate uncertainty in a computationally safe way.
  */
-
 
 /**
  * The Maybe type is used to model uncertain values. It is ideal for values which may not exist,
@@ -24,7 +22,6 @@ import {} from "Alternative"
 export type Maybe a
   = Just(a)
   | Nothing
-
 
 /**
  * Map over a given Maybe, returning either Just the transformed value
@@ -45,7 +42,6 @@ instance Functor Maybe {
   }
 }
 
-
 /**
  * Apply Maybe a function to Maybe a value.
  * If either value is Nothing, return Nothing.
@@ -59,7 +55,7 @@ instance Functor Maybe {
 instance Applicative Maybe {
   pure = Just
 
-  ap = (mf, mx) => where(#[mf, mx]) {
+  ap = (mf, mx) => where (#[mf, mx]) {
     #[Just(f), Just(x)] =>
       pure(f(x))
 
@@ -68,7 +64,6 @@ instance Applicative Maybe {
   }
 }
 
-
 instance Alternative Maybe {
   alt = (a, b) => isJust(a)
     ? a
@@ -76,7 +71,6 @@ instance Alternative Maybe {
 
   aempty = Nothing
 }
-
 
 /**
  * Use `chain` to avoid a double-wrapped Maybe.
@@ -89,18 +83,19 @@ instance Alternative Maybe {
 instance Monad Maybe {
   of = pure
 
-  chain = (f, m) => (where(m) {
-    Just(x) =>
-      f(x)
+  chain = (f, m) => (
+    where (m) {
+      Just(x) =>
+        f(x)
 
-    Nothing =>
-      Nothing
-  })
+      Nothing =>
+        Nothing
+    }
+  )
 }
 
-
 instance Semigroup a => Semigroup (Maybe a) {
-  assoc = (a, b) => where(#[a, b]) {
+  assoc = (a, b) => where (#[a, b]) {
     #[Just(_a), Just(_b)] =>
       Just(assoc(_a, _b))
 
@@ -118,7 +113,6 @@ instance Semigroup a => Monoid (Maybe a) {
   mconcat = __BUILTINS__.reduceLeft(mappend, mempty)
 }
 
-
 /**
  * Extricate the value contained in a Just, or the given fallback value if given a Nothing
  *
@@ -135,7 +129,6 @@ export fromMaybe = (or) => where {
   Nothing =>
     or
 }
-
 
 /**
  * Returns true if the Maybe is a Just, false otherwise.

@@ -9,8 +9,6 @@ import { Wish, after, bad } from "Wish"
 
 import Stream from "./Stream"
 
-
-
 type Event e a = Event(a) | Error(e) | Done
 alias TimedEvent e a = { event :: Event e a, millisSincePreviousEvent :: Integer }
 
@@ -18,7 +16,6 @@ TIMING_EARLY_TOLERANCE_MILLIS :: Integer
 TIMING_EARLY_TOLERANCE_MILLIS = 5
 
 currentTimestamp = () => Date.getTimestamp(Date.now())
-
 
 collectEvents :: Stream e a -> Wish c (List (TimedEvent e a))
 collectEvents = (stream) => {
@@ -62,10 +59,8 @@ collectEvents = (stream) => {
   )
 }
 
-
 stripTiming :: List (TimedEvent e a) -> List (Event e a)
 stripTiming = (events) => map((timedEvent) => timedEvent.event, events)
-
 
 compareTimedEvent :: (Eq e, Eq a) => TimedEvent e a -> TimedEvent e a -> Boolean
 compareTimedEvent = (expected, actual) => expected.event
@@ -74,9 +69,8 @@ compareTimedEvent = (expected, actual) => expected.event
     <= actual.millisSincePreviousEvent
     + TIMING_EARLY_TOLERANCE_MILLIS
 
-
 compareTimedEvents :: (Eq e, Eq a) => List (TimedEvent e a) -> List (TimedEvent e a) -> Boolean
-compareTimedEvents = (expected, actual) => where(#[expected, actual]) {
+compareTimedEvents = (expected, actual) => where (#[expected, actual]) {
   #[[], []] =>
     true
 
@@ -87,10 +81,9 @@ compareTimedEvents = (expected, actual) => where(#[expected, actual]) {
     false
 }
 
-
 assertStreamEvents :: (Eq e, Eq a, Show e, Show a) => List (Event e a)
   -> Stream e a
-  -> Wish (AssertionError ) {}
+  -> Wish (AssertionError) {}
 assertStreamEvents = (expected, stream) => pipe(
   collectEvents,
   chain(
@@ -101,17 +94,15 @@ assertStreamEvents = (expected, stream) => pipe(
   ),
 )(stream)
 
-
 assertStreamTimedEvents :: (Eq e, Eq a, Show e, Show a) => List (TimedEvent e a)
   -> Stream e a
-  -> Wish (AssertionError ) {}
+  -> Wish (AssertionError) {}
 assertStreamTimedEvents = (expected, stream) => pipe(
   collectEvents,
   chain(
     (actual) => compareTimedEvents(expected, actual) ? of({}) : bad(AssertionError(show(expected), show(actual))),
   ),
 )(stream)
-
 
 test(
   "concatMap - source faster than children",
@@ -125,31 +116,34 @@ test(
     ),
     Stream.retry(3),
     Stream.chainRej(() => pure(25)),
-    assertStreamEvents([
-      Event(0),
-      Event(1),
-      Event(0),
-      Event(1),
-      Event(0),
-      Event(1),
-      Event(25),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(1),
+        Event(0),
+        Event(1),
+        Event(0),
+        Event(1),
+        Event(25),
+        Done,
+      ]
+    ),
   )(10),
 )
-
 
 test(
   "interval",
   () => pipe(
     Stream.interval,
     Stream.take(3),
-    assertStreamTimedEvents([
-      { event: Event(0), millisSincePreviousEvent: 10 },
-      { event: Event(1), millisSincePreviousEvent: 10 },
-      { event: Event(2), millisSincePreviousEvent: 10 },
-      { event: Done, millisSincePreviousEvent: 0 },
-    ]),
+    assertStreamTimedEvents(
+      [
+        { event: Event(0), millisSincePreviousEvent: 10 },
+        { event: Event(1), millisSincePreviousEvent: 10 },
+        { event: Event(2), millisSincePreviousEvent: 10 },
+        { event: Done, millisSincePreviousEvent: 0 },
+      ]
+    ),
   )(10),
 )
 
@@ -165,19 +159,20 @@ test(
     ),
     Stream.retry(3),
     Stream.chainRej(() => pure(25)),
-    assertStreamEvents([
-      Event(0),
-      Event(1),
-      Event(0),
-      Event(1),
-      Event(0),
-      Event(1),
-      Event(25),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(1),
+        Event(0),
+        Event(1),
+        Event(0),
+        Event(1),
+        Event(25),
+        Done,
+      ]
+    ),
   )(20),
 )
-
 
 test(
   "concatMap - source rejected",
@@ -191,18 +186,19 @@ test(
   )(50),
 )
 
-
 test(
   "concatMap",
   () => pipe(
     Stream.range(0, 2),
     Stream.concatMap((i) => (of("OK" ++ show(i)) :: Stream Integer String)),
-    assertStreamEvents([
-      Event("OK0"),
-      Event("OK1"),
-      Event("OK2"),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event("OK0"),
+        Event("OK1"),
+        Event("OK2"),
+        Done,
+      ]
+    ),
   )(1),
 )
 
@@ -216,36 +212,37 @@ test(
   )(50),
 )
 
-
 test(
   "chain",
   () => pipe(
     Stream.range(0, 2),
     chain((i) => of("OK" ++ show(i))),
-    assertStreamEvents([
-      Event("OK0"),
-      Event("OK1"),
-      Event("OK2"),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event("OK0"),
+        Event("OK1"),
+        Event("OK2"),
+        Done,
+      ]
+    ),
   )(1),
 )
-
 
 test(
   "mergeMap",
   () => pipe(
     Stream.range(0, 2),
     Stream.mergeMap((i) => of("OK" ++ show(i))),
-    assertStreamEvents([
-      Event("OK0"),
-      Event("OK1"),
-      Event("OK2"),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event("OK0"),
+        Event("OK1"),
+        Event("OK2"),
+        Done,
+      ]
+    ),
   )(1),
 )
-
 
 test(
   "filter",
@@ -254,13 +251,14 @@ test(
     Stream.filter((x) => x % 7 == 0),
     Stream.take(10),
     Stream.toList,
-    assertStreamEvents([
-      Event([0, 7, 14, 21, 28, 35, 42, 49, 56, 63]),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event([0, 7, 14, 21, 28, 35, 42, 49, 56, 63]),
+        Done,
+      ]
+    ),
   )(1),
 )
-
 
 test(
   "filter - fail",
@@ -273,31 +271,32 @@ test(
   )(5),
 )
 
-
 test(
   "merge",
   () => pipe(
     Stream.merge,
-    assertStreamEvents([
-      Event(3),
-      Event(5),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(3),
+        Event(5),
+        Done,
+      ]
+    ),
   )([of(3), of(5)]),
 )
-
 
 test(
   "merge - error",
   () => pipe(
     Stream.merge,
-    assertStreamEvents([
-      Event(3),
-      Error("NOOO"),
-    ]),
+    assertStreamEvents(
+      [
+        Event(3),
+        Error("NOOO"),
+      ]
+    ),
   )([of(3), Stream.bad("NOOO"), of(5)]),
 )
-
 
 test(
   "merge - canceled",
@@ -308,31 +307,32 @@ test(
   )([of(3), Stream.bad("NOOO"), of(5)]),
 )
 
-
 test(
   "concat",
   () => pipe(
     Stream.concat,
-    assertStreamEvents([
-      Event(3),
-      Event(5),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(3),
+        Event(5),
+        Done,
+      ]
+    ),
   )(([of(3), of(5)])),
 )
-
 
 test(
   "concat - error",
   () => pipe(
     Stream.concat,
-    assertStreamEvents([
-      Event(3),
-      Error("NOOO"),
-    ]),
+    assertStreamEvents(
+      [
+        Event(3),
+        Error("NOOO"),
+      ]
+    ),
   )(([of(3), Stream.bad("NOOO"), of(5)])),
 )
-
 
 test(
   "concat - canceled",
@@ -343,32 +343,33 @@ test(
   )(([of(3), Stream.bad("NOOO"), of(5)])),
 )
 
-
 test(
   "mergeN",
   () => pipe(
     Stream.mergeN(2),
-    assertStreamEvents([
-      Event(0),
-      Event(0),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(0),
+        Done,
+      ]
+    ),
   )([Stream.take(1, Stream.interval(20)), Stream.take(1, Stream.interval(10))]),
 )
-
 
 test(
   "mergeN - sequential",
   () => pipe(
     Stream.mergeN(1),
-    assertStreamEvents([
-      Event(0),
-      Event(0),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(0),
+        Done,
+      ]
+    ),
   )([Stream.take(1, Stream.interval(20)), Stream.take(1, Stream.interval(10))]),
 )
-
 
 test(
   "mergeN - fail",
@@ -378,7 +379,6 @@ test(
     assertStreamEvents([Error("ERROR")]),
   )([Stream.interval(20), Stream.interval(10)]),
 )
-
 
 test(
   "ap",
@@ -392,19 +392,20 @@ test(
         Stream.take(3),
       )(15),
     ),
-    assertStreamEvents([
-      Event(0),
-      Event(1),
-      Event(2),
-      Event(3),
-      Event(4),
-      Event(5),
-      Event(6),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(1),
+        Event(2),
+        Event(3),
+        Event(4),
+        Event(5),
+        Event(6),
+        Done,
+      ]
+    ),
   )(10),
 )
-
 
 test(
   "ap - pullable functions",
@@ -417,32 +418,34 @@ test(
         map((i, x) => i + x),
       )(1),
     ),
-    assertStreamEvents([
-      Event(0),
-      Event(1),
-      Event(2),
-      Event(3),
-      Event(4),
-      Event(5),
-      Event(6),
-      Done,
-    ]),
+    assertStreamEvents(
+      [
+        Event(0),
+        Event(1),
+        Event(2),
+        Event(3),
+        Event(4),
+        Event(5),
+        Event(6),
+        Done,
+      ]
+    ),
   )(10),
 )
-
 
 test(
   "fromWish",
   () => pipe(
     after(200),
     Stream.fromWish,
-    assertStreamTimedEvents([
-      { event: Event(3), millisSincePreviousEvent: 200 },
-      { event: Done, millisSincePreviousEvent: 0 },
-    ]),
+    assertStreamTimedEvents(
+      [
+        { event: Event(3), millisSincePreviousEvent: 200 },
+        { event: Done, millisSincePreviousEvent: 0 },
+      ]
+    ),
   )(3),
 )
-
 
 test(
   "fromWish - canceled",

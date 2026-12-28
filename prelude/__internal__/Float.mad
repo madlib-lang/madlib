@@ -1,13 +1,9 @@
 import type { Maybe } from "Maybe"
 import {} from "Scan"
 
-
-
 #iftarget js
 
 import { Just, Nothing } from "Maybe"
-
-
 
 _scanFloat :: (Float -> Maybe Float) -> Maybe Float -> String -> Maybe Float
 _scanFloat = (just, nothing, str) => (
@@ -45,7 +41,6 @@ export fromShort = (a) => #- { return a } -#
 fromByte :: Byte -> Float
 export fromByte = (a) => #- { return a } -#
 
-
 toInteger :: Float -> Integer
 export toInteger = (a) => #- { return Math.trunc(a) } -#
 
@@ -65,7 +60,6 @@ export fromShort = extern "madlib__number__shortToFloat"
 
 fromByte :: Byte -> Float
 export fromByte = extern "madlib__number__byteToFloat"
-
 
 toInteger :: Float -> Integer
 export toInteger = extern "madlib__number__floatToInt"

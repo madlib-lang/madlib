@@ -3,7 +3,7 @@ import IO from "IO"
 
 // Test safe mutations with pattern matching
 testSafeMutation = () => {
-  where(Just(42)) {
+  where (Just(42)) {
     Just(x) => do {
       // Create a local binding from pattern variable
       y = x
@@ -19,7 +19,7 @@ testSafeMutation = () => {
 testRecordDestructuring = () => {
   person = { name: "Alice", age: 30 }
 
-  where(person) {
+  where (person) {
     { name, age } => do {
       // Create local bindings instead of mutating pattern vars
       mutableName = name
@@ -37,7 +37,7 @@ testRecordDestructuring = () => {
 testNestedPattern = () => {
   data = { id: 1, email: "alice@example.com" }
 
-  where(data) {
+  where (data) {
     { id, email } => do {
       localId = id
       localId := 2

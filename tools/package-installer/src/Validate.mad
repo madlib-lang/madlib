@@ -15,14 +15,12 @@ import { findByName, updateEntry } from "./Context"
 import { intersectRanges, isInRange } from "./Version"
 import Color from "./Color"
 
-
 export alias ValidationInput = {
   madlibDotJson :: MadlibDotJson,
   versionDotLock :: Maybe VersionDotLock,
   computedBuildHash :: String,
   computedVersionHash :: String
 }
-
 
 export alias ValidationOutput = {
   context :: Context,
@@ -33,7 +31,6 @@ export alias ValidationOutput = {
   versionHash :: String,
 }
 
-
 export type Warning
   = OutOfRangeVersion
   | InvalidVersionHash
@@ -41,26 +38,22 @@ export type Warning
   | VersionDotLockMissing
   | BuildHashCouldNotBeGenerated
 
-
 export type Error
   = CopyToMadlibModulesFailed(String)
   | MadlibDotJsonCouldNotBeLoaded(String)
-
 
 export type Validate a
   = Valid(a)
   | NotValid(List Warning, a)
   | ValidationError(List Warning, Error, Maybe a)
 
-
 alias RangeOutput = {
   versionInfo :: VersionInfo,
   shouldCopy :: Boolean
 }
 
-
 instance Functor Validate {
-  map = (fn, m) => where(m) {
+  map = (fn, m) => where (m) {
     Valid(a) =>
       Valid(fn(a))
 
@@ -72,11 +65,10 @@ instance Functor Validate {
   }
 }
 
-
 instance Applicative Validate {
   pure = (a) => Valid(a)
 
-  ap = (fn, m) => where(#[fn, m]) {
+  ap = (fn, m) => where (#[fn, m]) {
     #[Valid(f), Valid(a)] =>
       Valid(f(a))
 
@@ -106,11 +98,10 @@ instance Applicative Validate {
   }
 }
 
-
 instance Monad Validate {
   of = pure
 
-  chain = (f, m) => where(m) {
+  chain = (f, m) => where (m) {
     Valid(a) =>
       f(a)
 
@@ -124,8 +115,6 @@ instance Monad Validate {
       ValidationError(warnings, err, chain(pipe(f, getValidationValue), maybeA))
   }
 }
-
-
 
 errorMessage :: Error -> String
 export errorMessage = where {
@@ -155,7 +144,7 @@ export warningMessage = where {
 }
 
 printError :: a -> Error -> a
-export printError = (a, error) => where(error) {
+export printError = (a, error) => where (error) {
   CopyToMadlibModulesFailed(msg) =>
     IO.putLineAndPass(`  - ${Color.red(msg)}`, a)
 
@@ -164,7 +153,7 @@ export printError = (a, error) => where(error) {
 }
 
 printWarning :: a -> Warning -> a
-export printWarning = (a, warning) => where(warning) {
+export printWarning = (a, warning) => where (warning) {
   OutOfRangeVersion =>
     IO.putLineAndPass(`  - ${Color.yellow(warningMessage(warning))}`, a)
 
@@ -184,9 +173,8 @@ export printWarning = (a, warning) => where(warning) {
     IO.putLineAndPass(`  - ${Color.yellow(warningMessage(warning))}`, a)
 }
 
-
 mapError :: (Error -> Error) -> Validate a -> Validate a
-export mapError = (f, v) => where(v) {
+export mapError = (f, v) => where (v) {
   ValidationError(warnings, e, maybeA) =>
     ValidationError(warnings, f(e), maybeA)
 
@@ -194,9 +182,8 @@ export mapError = (f, v) => where(v) {
     v
 }
 
-
 combine :: Validate a -> Validate b -> Validate b
-export combine = (a, b) => where(#[a, b]) {
+export combine = (a, b) => where (#[a, b]) {
   #[Valid(_), _] =>
     b
 
@@ -227,9 +214,8 @@ export combine = (a, b) => where(#[a, b]) {
     )
 }
 
-
 addWarning :: Warning -> Validate a -> Validate a
-export addWarning = (warning, validationResult) => where(validationResult) {
+export addWarning = (warning, validationResult) => where (validationResult) {
   Valid(a) =>
     NotValid([warning], a)
 
@@ -240,9 +226,8 @@ export addWarning = (warning, validationResult) => where(validationResult) {
     ValidationError([warning, ...warnings], error, a)
 }
 
-
 getWarnings :: Validate a -> List Warning
-export getWarnings = (validation) => where(validation) {
+export getWarnings = (validation) => where (validation) {
   NotValid(ws, _) =>
     ws
 
@@ -253,14 +238,12 @@ export getWarnings = (validation) => where(validation) {
     []
 }
 
-
 fail :: Error -> Validate a -> Validate a
 export fail = (error, validation) =>
   andDo(validation, ValidationError(getWarnings(validation), error, Nothing))
 
-
 failWithRecoverable :: Error -> Validate a -> Validate a
-export failWithRecoverable = (error, validation) => where(validation) {
+export failWithRecoverable = (error, validation) => where (validation) {
   Valid(a) =>
     ValidationError([], error, Just(a))
 
@@ -271,7 +254,6 @@ export failWithRecoverable = (error, validation) => where(validation) {
     validation
 }
 
-
 hasFailed :: Validate a -> Boolean
 export hasFailed = where {
   ValidationError(_, _, _) =>
@@ -280,7 +262,6 @@ export hasFailed = where {
   _ =>
     false
 }
-
 
 setValidationResultValue :: b -> Validate a -> Validate b
 setValidationResultValue = (value) => where {
@@ -321,13 +302,13 @@ getValidationValue = where {
     maybeA
 }
 
-
 buildGoodRangeResult :: MadlibDotJson -> VersionInfo -> VersionRange -> Validate RangeOutput
-buildGoodRangeResult = (madlibDotJson, versionInfo, versionRange) => Valid({
-  versionInfo: { version: Just(madlibDotJson.version), range: versionRange },
-  shouldCopy: Just(madlibDotJson.version) != versionInfo.version
-})
-
+buildGoodRangeResult = (madlibDotJson, versionInfo, versionRange) => Valid(
+  {
+    versionInfo: { version: Just(madlibDotJson.version), range: versionRange },
+    shouldCopy: Just(madlibDotJson.version) != versionInfo.version
+  }
+)
 
 buildBadRangeResult :: MadlibDotJson -> VersionInfo -> VersionRange -> Validate RangeOutput
 buildBadRangeResult = (madlibDotJson, versionInfo, versionRange) => NotValid(
@@ -342,7 +323,6 @@ buildBadRangeResult = (madlibDotJson, versionInfo, versionRange) => NotValid(
     shouldCopy: versionInfo.version == Nothing,
   }
 )
-
 
 buildValidationOutput :: Context -> MadlibDotJson -> Dependency -> String -> String -> Validate RangeOutput -> Validate ValidationOutput
 buildValidationOutput = (context, madlibDotJson, dependency, buildHash, versionHash, rangeResult) => {
@@ -363,7 +343,6 @@ buildValidationOutput = (context, madlibDotJson, dependency, buildHash, versionH
 
   return setValidationResultValue(validationOutput, rangeResult)
 }
-
 
 validateVersion :: Context -> Dependency -> ValidationInput -> Validate ValidationOutput
 validateVersion = (context, dependency, validationInput) => {
@@ -387,10 +366,9 @@ validateVersion = (context, dependency, validationInput) => {
   )(versionInfo.range)
 }
 
-
 validateHashes :: ValidationInput -> Validate ValidationInput
 validateHashes = (validationInput) => {
-  validatedBuildHash = where(validationInput.versionDotLock) {
+  validatedBuildHash = where (validationInput.versionDotLock) {
     Just(versionDotLock) =>
       ifElse(
         pipe(equals(validationInput.computedBuildHash), not),
@@ -403,7 +381,7 @@ validateHashes = (validationInput) => {
       Valid({})
   }
 
-  validatedVersionHash = where(validationInput.versionDotLock) {
+  validatedVersionHash = where (validationInput.versionDotLock) {
     Just(versionDotLock) =>
       ifElse(
         pipe(equals(validationInput.computedVersionHash), not),
@@ -421,7 +399,6 @@ validateHashes = (validationInput) => {
     combine(validatedBuildHash, validatedVersionHash)
   )
 }
-
 
 validate :: Context -> Dependency -> ValidationInput -> Validate ValidationOutput
 export validate = (context, dependency, validationInput) => pipe(

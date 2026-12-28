@@ -16,13 +16,12 @@ import Version from "./Version"
 import Constants from "./Constants"
 import Color from "./Color"
 
-
 // Find all paths (as lists of URLs) from rootUrls to any package named targetName.
 // Guard against cycles via currentPath.
 findPaths :: String -> Dictionary String LockEntry -> List String -> List String -> List (List String)
 export findPaths = (targetName, packages, currentPath, urlsToSearch) => pipe(
   map(
-    (url) => where(Dictionary.get(url, packages)) {
+    (url) => where (Dictionary.get(url, packages)) {
       Nothing =>
         []
 
@@ -37,16 +36,14 @@ export findPaths = (targetName, packages, currentPath, urlsToSearch) => pipe(
   List.flatten
 )(urlsToSearch)
 
-
 urlToLabel :: Dictionary String LockEntry -> String -> String
-urlToLabel = (packages, url) => where(Dictionary.get(url, packages)) {
+urlToLabel = (packages, url) => where (Dictionary.get(url, packages)) {
   Just(entry) =>
     `${Color.bold(entry.name)}@${entry.version}`
 
   Nothing =>
     Color.yellow(url)
 }
-
 
 pathToString :: Dictionary String LockEntry -> String -> List String -> String
 pathToString = (packages, rootLabel, urlPath) => pipe(
@@ -55,11 +52,9 @@ pathToString = (packages, rootLabel, urlPath) => pipe(
   String.join(" → ")
 )(urlPath)
 
-
 printNotFound :: String -> {}
 printNotFound = (targetName) =>
   IO.putLine(`${Color.bold(targetName)} is not in the dependency tree`)
-
 
 printPaths :: String -> String -> List (List String) -> Dictionary String LockEntry -> {}
 printPaths = (targetName, rootLabel, paths, packages) => {
@@ -70,7 +65,6 @@ printPaths = (targetName, rootLabel, paths, packages) => {
     paths
   )
 }
-
 
 renderWhyOutput :: MadlibDotJson.MadlibDotJson -> MadlibLock.MadlibLock -> String -> {}
 renderWhyOutput = (mdj, lock, targetName) => {
@@ -87,7 +81,6 @@ renderWhyOutput = (mdj, lock, targetName) => {
   IO.putLine("")
 }
 
-
 render :: Config -> String -> Wish {} {}
 export render = (config, targetName) => {
   loadMdj = pipe(
@@ -102,7 +95,7 @@ export render = (config, targetName) => {
 
   return chain(
     (maybeMdj) => map(
-      (maybeLock) => where(#[maybeMdj, maybeLock]) {
+      (maybeLock) => where (#[maybeMdj, maybeLock]) {
         #[Nothing, _] =>
           IO.putLine(Color.red("madlib.json not found"))
 

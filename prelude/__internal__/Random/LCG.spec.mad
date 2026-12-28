@@ -21,10 +21,7 @@ import {
   unSeed,
 } from "./LCG"
 
-
-
 ALPHABET = String.split("", "abcdefghjiklmnopqrtuvwxyz")
-
 
 test("mkSeed will clamp values over the max", () => assertEquals(mkSeed(SEED_MAX + 1), Seed(2)))
 
@@ -49,7 +46,6 @@ test(
   },
 )
 
-
 test(
   "stepN",
   () => pipe(
@@ -57,7 +53,6 @@ test(
     assertEquals($, Seed(1708473988)),
   )(mkSeed(100)),
 )
-
 
 test("perturbation", () => assertEquals(perturbation(LCG_C, LCG_A, 23, LCG_M), 23))
 test("perturbation zeroes", () => assertEquals(perturbation(0, 0, 0, 1), 0))

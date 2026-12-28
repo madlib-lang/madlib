@@ -5,8 +5,6 @@ import IO from "IO"
 import J from "Json/Parse"
 import { Just } from "Maybe"
 
-
-
 type Parsed = Parsed({ field1 :: Maybe Parsed, field2 :: Boolean })
 
 input :: String
@@ -33,7 +31,7 @@ parser = J.map2(
 )
 
 main = () => {
-  where(J.parse(parser, input)) {
+  where (J.parse(parser, input)) {
     Right(Parsed({ field1: Just(Parsed(choco)) })) =>
       IO.log(choco)
 

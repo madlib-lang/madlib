@@ -1,7 +1,6 @@
 import type { Maybe } from "Maybe"
 import { Just, Nothing } from "Maybe"
 
-
 /**
  * Given a start value, a predicate function and a transformation function,
  * it applies the transformation function to the value until the predicate
@@ -16,7 +15,6 @@ export loop = (start, pred, evaluate) =>
   pred(start)
     ? loop(evaluate(start), pred, evaluate)
     : start
-
 
 /**
  * A function to perform loops. Might be useful as an alternative to recursion
@@ -36,7 +34,7 @@ export loop = (start, pred, evaluate) =>
  * // 16
  */
 maybeLoop :: a -> (a -> Maybe a) -> a
-export maybeLoop = (start, evaluate) => where(evaluate(start)) {
+export maybeLoop = (start, evaluate) => where (evaluate(start)) {
   Just(x) =>
     maybeLoop(x, evaluate)
 

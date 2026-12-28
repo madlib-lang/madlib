@@ -8,7 +8,7 @@ sumAbs :: Integer -> Integer
 sumAbs = (n) => n == 0 ? 0 : n < 0 ? sumAbs(0 - n) : n + sumAbs(n - 1)
 
 main = () => {
-  IO.log(sumAbs(5))   // 1+2+3+4+5 = 15
+  IO.log(sumAbs(5)) // 1+2+3+4+5 = 15
   IO.log(sumAbs(0 - 5)) // sumAbs(5) = 15
-  IO.log(sumAbs(0))   // 0
+  IO.log(sumAbs(0)) // 0
 }

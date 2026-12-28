@@ -1,6 +1,5 @@
 import List from "List"
 
-
 /**
  * StringBuilder is a mutable, growable string buffer.
  *
@@ -21,7 +20,6 @@ import List from "List"
  * // "Hello, world"
  */
 export type StringBuilder = StringBuilder
-
 
 // ---------------------------------------------------------------------------
 // LLVM backend — thin wrappers over C functions in string_builder.cpp
@@ -329,7 +327,6 @@ isEmpty :: StringBuilder -> Boolean
 export isEmpty = (sb) => #- (sb.len === 0) -#
 
 #endif
-
 
 // ---------------------------------------------------------------------------
 // Target-independent combinators built on the primitives above

@@ -10,8 +10,6 @@ import {
   UnknownError,
 } from "__IOError__"
 
-
-
 export type Error
 export AddressAlreadyInUse
 export ArgumentListToLong
@@ -35,7 +33,6 @@ export DEFAULT_REMOVE_OPTIONS = { recursive: false }
 DEFAULT_COPY_OPTIONS :: CopyOptions
 export DEFAULT_COPY_OPTIONS = { recursive: false, overwrite: false, exclude: [] }
 
-
 #iftarget js
 
 #-
@@ -58,7 +55,8 @@ import prelude_directory_fs from "fs"
  * // ["bin", "dev", "etc", "home", "opt", "tmp", "usr"]
  */
 read :: String -> Wish Error (List String)
-export read = (path) => Wish((bad, good) => #- {
+export read = (path) => Wish(
+  (bad, good) => #- {
   prelude_directory_fs.readdir(path, (err, files) => {
     if (err) {
       bad({ __constructor: "UnknownError", __a: 0 })
@@ -78,7 +76,8 @@ export read = (path) => Wish((bad, good) => #- {
 
   // It seems readdir currently does not work with AbortController
   return () => {}
-} -#)
+} -#
+)
 
 /**
  * Creates a directory at the provided path.
@@ -86,7 +85,8 @@ export read = (path) => Wish((bad, good) => #- {
  * @since 0.26.3
  */
 create :: String -> CreateOptions -> Wish Error {}
-export create = (path, options) => Wish((bad, good) => #- {
+export create = (path, options) => Wish(
+  (bad, good) => #- {
   let canceled = false;
 
   prelude_directory_fs.mkdir(path, { recursive: options.recursive }, (mkdirErr) => {
@@ -121,7 +121,8 @@ export create = (path, options) => Wish((bad, good) => #- {
   return () => {
     canceled = true;
   }
-} -#)
+} -#
+)
 
 /**
  * Removes a file or directory.
@@ -129,7 +130,8 @@ export create = (path, options) => Wish((bad, good) => #- {
  * @since 0.26.3
  */
 remove :: String -> RemoveOptions -> Wish Error {}
-export remove = (path, options) => Wish((bad, good) => #- {
+export remove = (path, options) => Wish(
+  (bad, good) => #- {
   let canceled = false;
 
   prelude_directory_fs.rm(path, { recursive: options.recursive, force: false }, (err) => {
@@ -145,7 +147,8 @@ export remove = (path, options) => Wish((bad, good) => #- {
   return () => {
     canceled = true;
   }
-} -#)
+} -#
+)
 
 /**
  * Copies a file or directory.
@@ -153,7 +156,8 @@ export remove = (path, options) => Wish((bad, good) => #- {
  * @since 0.26.3
  */
 copy :: String -> String -> CopyOptions -> Wish Error {}
-export copy = (sourcePath, destinationPath, options) => Wish((bad, good) => #- {
+export copy = (sourcePath, destinationPath, options) => Wish(
+  (bad, good) => #- {
   let canceled = false;
   const excluded = new Set(__listToJSArray__(options.exclude));
 
@@ -180,7 +184,8 @@ export copy = (sourcePath, destinationPath, options) => Wish((bad, good) => #- {
   return () => {
     canceled = true;
   }
-} -#)
+} -#
+)
 
 /**
  * Renames or moves a file or directory.
@@ -188,7 +193,8 @@ export copy = (sourcePath, destinationPath, options) => Wish((bad, good) => #- {
  * @since 0.26.3
  */
 rename :: String -> String -> Wish Error {}
-export rename = (sourcePath, destinationPath) => Wish((bad, good) => #- {
+export rename = (sourcePath, destinationPath) => Wish(
+  (bad, good) => #- {
   let canceled = false;
 
   prelude_directory_fs.rename(sourcePath, destinationPath, (err) => {
@@ -204,7 +210,8 @@ export rename = (sourcePath, destinationPath) => Wish((bad, good) => #- {
   return () => {
     canceled = true;
   }
-} -#)
+} -#
+)
 
 #elseif llvm
 
@@ -259,22 +266,24 @@ renameFFI = extern "madlib__directory__rename"
  * // ["bin", "dev", "etc", "home", "opt", "tmp", "usr"]
  */
 read :: String -> Wish Error (List String)
-export read = (path) => Wish((bad, good) => {
-  done = false
-  id = readFFI(
-    path,
-    (libuvError, result) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good(result)
-    }
-  )
+export read = (path) => Wish(
+  (bad, good) => {
+    done = false
+    id = readFFI(
+      path,
+      (libuvError, result) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good(result)
+      }
+    )
 
-  return () => {
-    if (!done) { cancelRead(id) }
+    return () => {
+      if (!done) { cancelRead(id) }
+    }
   }
-})
+)
 
 /**
  * Creates a directory at the provided path.
@@ -282,25 +291,27 @@ export read = (path) => Wish((bad, good) => {
  * @since 0.26.3
  */
 create :: String -> CreateOptions -> Wish Error {}
-export create = (path, options) => Wish((bad, good) => {
-  done = false
-  id = createFFI(
-    path,
-    options.recursive,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export create = (path, options) => Wish(
+  (bad, good) => {
+    done = false
+    id = createFFI(
+      path,
+      options.recursive,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelCreate(id)
+    return () => {
+      if (!done) {
+        cancelCreate(id)
+      }
     }
   }
-})
+)
 
 /**
  * Removes a file or directory.
@@ -308,25 +319,27 @@ export create = (path, options) => Wish((bad, good) => {
  * @since 0.26.3
  */
 remove :: String -> RemoveOptions -> Wish Error {}
-export remove = (path, options) => Wish((bad, good) => {
-  done = false
-  id = removeFFI(
-    path,
-    options.recursive,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export remove = (path, options) => Wish(
+  (bad, good) => {
+    done = false
+    id = removeFFI(
+      path,
+      options.recursive,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelRemove(id)
+    return () => {
+      if (!done) {
+        cancelRemove(id)
+      }
     }
   }
-})
+)
 
 /**
  * Copies a file or directory.
@@ -334,28 +347,30 @@ export remove = (path, options) => Wish((bad, good) => {
  * @since 0.26.3
  */
 copy :: String -> String -> CopyOptions -> Wish Error {}
-export copy = (sourcePath, destinationPath, options) => Wish((bad, good) => {
-  done = false
-  id = copyFFI(
-    sourcePath,
-    destinationPath,
-    options.recursive,
-    options.overwrite,
-    options.exclude,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export copy = (sourcePath, destinationPath, options) => Wish(
+  (bad, good) => {
+    done = false
+    id = copyFFI(
+      sourcePath,
+      destinationPath,
+      options.recursive,
+      options.overwrite,
+      options.exclude,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelCopy(id)
+    return () => {
+      if (!done) {
+        cancelCopy(id)
+      }
     }
   }
-})
+)
 
 /**
  * Renames or moves a file or directory.
@@ -363,24 +378,26 @@ export copy = (sourcePath, destinationPath, options) => Wish((bad, good) => {
  * @since 0.26.3
  */
 rename :: String -> String -> Wish Error {}
-export rename = (sourcePath, destinationPath) => Wish((bad, good) => {
-  done = false
-  id = renameFFI(
-    sourcePath,
-    destinationPath,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export rename = (sourcePath, destinationPath) => Wish(
+  (bad, good) => {
+    done = false
+    id = renameFFI(
+      sourcePath,
+      destinationPath,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelRename(id)
+    return () => {
+      if (!done) {
+        cancelRename(id)
+      }
     }
   }
-})
+)
 
 #endif

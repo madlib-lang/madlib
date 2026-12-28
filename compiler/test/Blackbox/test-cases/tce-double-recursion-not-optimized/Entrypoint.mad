@@ -8,9 +8,9 @@ fib :: Integer -> Integer
 fib = (n) => n <= 1 ? n : fib(n - 1) + fib(n - 2)
 
 main = () => {
-  IO.log(fib(0))   // 0
-  IO.log(fib(1))   // 1
-  IO.log(fib(5))   // 5
-  IO.log(fib(7))   // 13
-  IO.log(fib(10))  // 55
+  IO.log(fib(0)) // 0
+  IO.log(fib(1)) // 1
+  IO.log(fib(5)) // 5
+  IO.log(fib(7)) // 13
+  IO.log(fib(10)) // 55
 }
