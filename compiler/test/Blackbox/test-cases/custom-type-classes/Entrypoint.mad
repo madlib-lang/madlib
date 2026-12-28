@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Custom interface
 interface Describable a {
   describe :: a -> String
@@ -13,7 +12,7 @@ type Animal
 
 // Instance for ADT
 instance Describable Animal {
-  describe = (animal) => where(animal) {
+  describe = (animal) => where (animal) {
     Dog(name) =>
       `Dog named ${name}`
 
@@ -42,14 +41,14 @@ type Stack a = Stack(List a)
 
 instance Container Stack {
   empty = Stack([])
-  size = (stack) => where(stack) {
+  size = (stack) => where (stack) {
     Stack(items) =>
       listLength(items)
   }
 }
 
 listLength :: List a -> Integer
-listLength = (list) => where(list) {
+listLength = (list) => where (list) {
   [] =>
     0
 

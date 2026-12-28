@@ -6,7 +6,6 @@ import ByteArray from "ByteArray"
 
 import { load, parse } from "./VersionDotLock"
 
-
 VERSION_DOT_LOCK = `{
   "buildHash": "754c55d6a844efcf4e706b9fa561eb6e",
   "versionHash": "25e64aa754c310d45c1e084d574c1bb0",
@@ -67,93 +66,109 @@ DEFAULT_CONFIG = {
   now: (_) => 0,
 }
 
+test(
+  "parse - success",
+  (_) => {
+    expected = {
+      buildHash: "754c55d6a844efcf4e706b9fa561eb6e",
+      versionHash: "25e64aa754c310d45c1e084d574c1bb0",
+      jsApi: {
+        apiNames: Dict.fromList(
+          [
+            #["defaultConfig", "{ linkView :: String -> String -> Element }"],
+            #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
+            #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
+            #["renderMarkdown", "String -> Element"]
+          ]
+        ),
+        apiInstances: [],
+        apiAliases: Dict.empty,
+        apiTypes: Dict.empty,
+        apiInterfaces: Dict.empty
+      },
+      llvmApi: {
+        apiNames: Dict.fromList(
+          [
+            #["defaultConfig", "{ linkView :: String -> String -> Element }"],
+            #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
+            #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
+            #["renderMarkdown", "String -> Element"]
+          ]
+        ),
+        apiInstances: [],
+        apiAliases: Dict.empty,
+        apiTypes: Dict.empty,
+        apiInterfaces: Dict.empty
+      },
+    }
 
-test("parse - success", (_) => {
-  expected = {
-    buildHash: "754c55d6a844efcf4e706b9fa561eb6e",
-    versionHash: "25e64aa754c310d45c1e084d574c1bb0",
-    jsApi: {
-      apiNames: Dict.fromList([
-        #["defaultConfig", "{ linkView :: String -> String -> Element }"],
-        #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
-        #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
-        #["renderMarkdown", "String -> Element"]
-      ]),
-      apiInstances: [],
-      apiAliases: Dict.empty,
-      apiTypes: Dict.empty,
-      apiInterfaces: Dict.empty
-    },
-    llvmApi: {
-      apiNames: Dict.fromList([
-        #["defaultConfig", "{ linkView :: String -> String -> Element }"],
-        #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
-        #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
-        #["renderMarkdown", "String -> Element"]
-      ]),
-      apiInstances: [],
-      apiAliases: Dict.empty,
-      apiTypes: Dict.empty,
-      apiInterfaces: Dict.empty
-    },
+    return pipe(
+      parse,
+      bichain(
+        always(bad(ErrorWithMessage("Parse should be success"))),
+        assertEquals($, expected)
+      )
+    )(VERSION_DOT_LOCK)
   }
+)
 
-  return pipe(
-    parse,
-    bichain(
-      always(bad(ErrorWithMessage("Parse should be success"))),
-      assertEquals($, expected)
-    )
-  )(VERSION_DOT_LOCK)
-})
+test(
+  "parse - failure",
+  (_) => {
+    expected = "version.lock file is malformed"
 
-test("parse - failure", (_) => {
-  expected = "version.lock file is malformed"
-
-  return pipe(
-    parse,
-    bichain(
-      assertEquals($, expected),
-      always(bad(ErrorWithMessage("Parse should be failure")))
-    )
-  )(BAD_VERSION_DOT_LOCK)
-})
-
-test("load - success", (_) => {
-  expected = {
-    buildHash: "754c55d6a844efcf4e706b9fa561eb6e",
-    versionHash: "25e64aa754c310d45c1e084d574c1bb0",
-    jsApi: {
-      apiNames: Dict.fromList([
-        #["defaultConfig", "{ linkView :: String -> String -> Element }"],
-        #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
-        #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
-        #["renderMarkdown", "String -> Element"]
-      ]),
-      apiInstances: [],
-      apiAliases: Dict.empty,
-      apiTypes: Dict.empty,
-      apiInterfaces: Dict.empty
-    },
-    llvmApi: {
-      apiNames: Dict.fromList([
-        #["defaultConfig", "{ linkView :: String -> String -> Element }"],
-        #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
-        #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
-        #["renderMarkdown", "String -> Element"]
-      ]),
-      apiInstances: [],
-      apiAliases: Dict.empty,
-      apiTypes: Dict.empty,
-      apiInterfaces: Dict.empty
-    },
+    return pipe(
+      parse,
+      bichain(
+        assertEquals($, expected),
+        always(bad(ErrorWithMessage("Parse should be failure")))
+      )
+    )(BAD_VERSION_DOT_LOCK)
   }
+)
 
-  return pipe(
-    load(DEFAULT_CONFIG),
-    bichain(
-      always(bad(ErrorWithMessage("Parse should be success"))),
-      assertEquals($, expected)
-    )
-  )("version.lock")
-})
+test(
+  "load - success",
+  (_) => {
+    expected = {
+      buildHash: "754c55d6a844efcf4e706b9fa561eb6e",
+      versionHash: "25e64aa754c310d45c1e084d574c1bb0",
+      jsApi: {
+        apiNames: Dict.fromList(
+          [
+            #["defaultConfig", "{ linkView :: String -> String -> Element }"],
+            #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
+            #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
+            #["renderMarkdown", "String -> Element"]
+          ]
+        ),
+        apiInstances: [],
+        apiAliases: Dict.empty,
+        apiTypes: Dict.empty,
+        apiInterfaces: Dict.empty
+      },
+      llvmApi: {
+        apiNames: Dict.fromList(
+          [
+            #["defaultConfig", "{ linkView :: String -> String -> Element }"],
+            #["setLinkView", "(String -> String -> Element) -> { linkView :: String -> String -> Element } -> { linkView :: String -> String -> Element }"],
+            #["renderMarkdownWithConfig", "{ linkView :: String -> String -> Element } -> String -> Element"],
+            #["renderMarkdown", "String -> Element"]
+          ]
+        ),
+        apiInstances: [],
+        apiAliases: Dict.empty,
+        apiTypes: Dict.empty,
+        apiInterfaces: Dict.empty
+      },
+    }
+
+    return pipe(
+      load(DEFAULT_CONFIG),
+      bichain(
+        always(bad(ErrorWithMessage("Parse should be success"))),
+        assertEquals($, expected)
+      )
+    )("version.lock")
+  }
+)

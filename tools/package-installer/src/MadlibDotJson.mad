@@ -16,7 +16,6 @@ import Version from "./Version"
 import { FromVersion, UntilVersion } from "./Version"
 import Dependency from "./Dependency"
 
-
 export alias MadlibDotJson = {
   name :: String,
   version :: Version.Version,
@@ -28,26 +27,26 @@ export alias MadlibDotJson = {
   hooks :: Maybe (Dictionary String String),
 }
 
-
 makeMadlibDotJson :: String -> String -> Maybe String -> Maybe (List Dependency.Dependency) -> String -> Maybe String -> Maybe (Dictionary String String) -> Maybe (Dictionary String String) -> J.Parser MadlibDotJson
 makeMadlibDotJson = (name, version, madlibVersion, dependencies, main, bin, importAliases, hooks) =>
-  where(Version.parse(version)) {
+  where (Version.parse(version)) {
     Just(v) =>
-      J.succeed({
-        name,
-        version: v,
-        madlibVersion,
-        dependencies,
-        main,
-        bin,
-        importAliases,
-        hooks,
-      })
+      J.succeed(
+        {
+          name,
+          version: v,
+          madlibVersion,
+          dependencies,
+          main,
+          bin,
+          importAliases,
+          hooks,
+        }
+      )
 
     Nothing =>
       J.fail(`The version in the madlib.json file is not valid, you provided '${version}', but it should have the form x.y.z where x, y and z are numbers.`)
   }
-
 
 parser :: J.Parser MadlibDotJson
 parser = J.chain8(
@@ -62,7 +61,6 @@ parser = J.chain8(
   J.maybe(J.field("hooks", J.dict(J.string)))
 )
 
-
 parse :: String -> Wish String MadlibDotJson
 export parse = pipe(
   J.parse(parser),
@@ -75,7 +73,6 @@ export parse = pipe(
   }
 )
 
-
 load :: Config -> String -> Wish String MadlibDotJson
 export load = (config, path) => pipe(
   config.readFile,
@@ -84,14 +81,13 @@ export load = (config, path) => pipe(
   mapRej((e) => `madlib.json file at path '${path}' is malformed\nError: ${e}`)
 )(path)
 
-
 // ---- Serialization ----------------------------------------------------------
 
 serializeDependency :: Dependency.Dependency -> Value
 serializeDependency = (dep) => {
   base = [#["url", Print.string(dep.url)]]
 
-  withDesc = where(dep.description) {
+  withDesc = where (dep.description) {
     Just(desc) =>
       [...base, #["description", Print.string(desc)]]
 
@@ -99,7 +95,7 @@ serializeDependency = (dep) => {
       base
   }
 
-  withMin = where(dep.versionRange) {
+  withMin = where (dep.versionRange) {
     Version.VersionRange(minV, _) =>
       [...withDesc, #["minVersion", Print.string(Version.showVersion(minV))]]
 
@@ -110,7 +106,7 @@ serializeDependency = (dep) => {
       withDesc
   }
 
-  withMax = where(dep.versionRange) {
+  withMax = where (dep.versionRange) {
     Version.VersionRange(_, maxV) =>
       [...withMin, #["maxVersion", Print.string(Version.showVersion(maxV))]]
 
@@ -125,7 +121,7 @@ serializeDependency = (dep) => {
 }
 
 maybeField :: String -> (a -> Value) -> Maybe a -> List #[String, Value]
-maybeField = (key, fn, maybeVal) => where(maybeVal) {
+maybeField = (key, fn, maybeVal) => where (maybeVal) {
   Just(v) =>
     [#[key, fn(v)]]
 
@@ -135,17 +131,16 @@ maybeField = (key, fn, maybeVal) => where(maybeVal) {
 
 serialize :: MadlibDotJson -> String
 export serialize = (mdj) => {
-  fields =
-    [
-      #["name", Print.string(mdj.name)],
-      #["version", Print.string(Version.showVersion(mdj.version))],
-      #["main", Print.string(mdj.main)],
-    ]
-    ++ maybeField("madlibVersion", Print.string, mdj.madlibVersion)
-    ++ maybeField("bin", Print.string, mdj.bin)
-    ++ maybeField("dependencies", (deps) => Print.list(serializeDependency, deps), mdj.dependencies)
-    ++ maybeField("importAliases", Print.dict(Print.string), mdj.importAliases)
-    ++ maybeField("hooks", Print.dict(Print.string), mdj.hooks)
+  fields = [
+    #["name", Print.string(mdj.name)],
+    #["version", Print.string(Version.showVersion(mdj.version))],
+    #["main", Print.string(mdj.main)],
+  ]
+  ++ maybeField("madlibVersion", Print.string, mdj.madlibVersion)
+  ++ maybeField("bin", Print.string, mdj.bin)
+  ++ maybeField("dependencies", (deps) => Print.list(serializeDependency, deps), mdj.dependencies)
+  ++ maybeField("importAliases", Print.dict(Print.string), mdj.importAliases)
+  ++ maybeField("hooks", Print.dict(Print.string), mdj.hooks)
 
   return Print.print(80, Print.object(fields))
 }

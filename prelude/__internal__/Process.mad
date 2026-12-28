@@ -15,7 +15,7 @@ type Handle = Handle(Handle)
 export alias CommandResult = {
   exitCode :: Integer,
   stdout :: String,
-  stderr :: String  
+  stderr :: String
 }
 
 export alias CommandOptions = {
@@ -28,11 +28,9 @@ export alias FFICommandOptions = {
   env :: List #[String, String]
 }
 
-
 #iftarget js
 
 #- import { spawn as prelude_spawn } from "child_process" -#
-
 
 exec :: String -> List String -> CommandOptions -> Wish CommandResult CommandResult
 export exec = (command, args, options) => _exec(
@@ -42,7 +40,8 @@ export exec = (command, args, options) => _exec(
 )
 
 _exec :: String -> List String -> FFICommandOptions -> Wish CommandResult CommandResult
-_exec = (command, args, options) => Wish((bad, good) => #- {
+_exec = (command, args, options) => Wish(
+  (bad, good) => #- {
   let stdoutChunks = []
   let stderrChunks = []
 
@@ -89,7 +88,8 @@ _exec = (command, args, options) => Wish((bad, good) => #- {
     proc.stderr.pause();
     proc.kill();
   }
-} -#)
+} -#
+)
 
 #-
 const makeArgs = () => {
@@ -105,7 +105,6 @@ const makeArgs = () => {
 }
 -#
 
-
 Argv :: List String
 export Argv = #-
 {Node}
@@ -115,7 +114,6 @@ export Argv = #-
   null
 {/Browser}
 -#
-
 
 #-
 {Node}
@@ -141,11 +139,8 @@ envFFI = extern "buildEnvImpl"
 Env :: Dictionary String String
 export Env = envFFI(Dictionary.fromList)
 
-
-
 getCurrentWorkingDirectory :: a -> String
 export getCurrentWorkingDirectory = () => #- { return process.cwd() } -#
-
 
 exit :: Integer -> {}
 export exit = (code) => #- {
@@ -165,18 +160,14 @@ export onExit = (cb) => #- {
 
 import { canonicalizePath, joinPath } from "FilePath"
 
-
 getCurrentPathFFI :: {} -> String
 getCurrentPathFFI = extern "madlib__process__internal__getCurrentPath"
-
 
 getCurrentWorkingDirectory :: a -> String
 export getCurrentWorkingDirectory = () => getCurrentPathFFI()
 
-
 getArgsFFI :: {} -> List String
 getArgsFFI = extern "madlib__process__internal__getArgs"
-
 
 Argv :: List String
 export Argv = where (getArgsFFI()) {
@@ -189,50 +180,48 @@ export Argv = where (getArgsFFI()) {
     []
 }
 
-
 getEnvFFI :: {} -> List #[String, String]
 getEnvFFI = extern "madlib__process__internal__getEnv"
-
 
 Env :: Dictionary String String
 export Env = Dictionary.fromList(getEnvFFI({}))
 
 makeCommandResult :: Integer -> String -> String -> CommandResult
-makeCommandResult = (exitCode, stdout, stderr) => ({
-  exitCode,
-  stdout,
-  stderr,
-})
-
-
+makeCommandResult = (exitCode, stdout, stderr) => (
+  {
+    exitCode,
+    stdout,
+    stderr,
+  }
+)
 
 cancelExec :: Handle -> {}
 cancelExec = extern "madlib__process__cancelExec"
 
-
 execFFI :: String -> List String -> FFICommandOptions -> (Integer -> String -> String -> {}) -> Handle
 execFFI = extern "madlib__process__exec"
 
-
 exec :: String -> List String -> CommandOptions -> Wish CommandResult CommandResult
-export exec = (command, args, options) => Wish((bad, good) => {
-  done = false
-  handle = execFFI(
-    command,
-    args,
-    { cwd: options.cwd, env: Dictionary.toList(Dictionary.merge(Env, options.env)) },
-    (exitCode, stdout, stderr) => {
-      done := true
-      exitCode != 0
-        ? bad(makeCommandResult(exitCode, stdout, stderr))
-        : good(makeCommandResult(exitCode, stdout, stderr))
-    }
-  )
+export exec = (command, args, options) => Wish(
+  (bad, good) => {
+    done = false
+    handle = execFFI(
+      command,
+      args,
+      { cwd: options.cwd, env: Dictionary.toList(Dictionary.merge(Env, options.env)) },
+      (exitCode, stdout, stderr) => {
+        done := true
+        exitCode != 0
+          ? bad(makeCommandResult(exitCode, stdout, stderr))
+          : good(makeCommandResult(exitCode, stdout, stderr))
+      }
+    )
 
-  return () => {
-    if (!done) { cancelExec(handle) }
+    return () => {
+      if (!done) { cancelExec(handle) }
+    }
   }
-})
+)
 
 exit :: Integer -> {}
 export exit = extern "exit"

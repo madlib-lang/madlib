@@ -30,7 +30,6 @@ export multiply = (a, b) => (a * b)
 divide :: Float -> Float -> Float
 export divide = (a, b) => (a / b)
 
-
 /**
  * Return the euclidean division of one number by another
  *
@@ -38,7 +37,6 @@ export divide = (a, b) => (a / b)
  */
 mod :: Integer -> Integer -> Integer
 export mod = (a, b) => (a % b)
-
 
 #iftarget js
 
@@ -117,7 +115,6 @@ export atan2 = extern "madlib__math__atan2"
 
 #endif
 
-
 /**
  * Find the result of a number times itself
  *
@@ -125,7 +122,6 @@ export atan2 = extern "madlib__math__atan2"
  */
 square :: Number a => a -> a
 export square = (n) => n * n
-
 
 /**
  * Returns the smallest number from the two given
@@ -137,7 +133,6 @@ export min = (a, b) =>
     ? b
     : a
 
-
 /**
  * Returns the biggest number from the two given
  * @since 0.12.0
@@ -147,7 +142,6 @@ export max = (a, b) =>
   a > b
     ? a
     : b
-
 
 abs :: (Number a, Comparable a) => a -> a
 export abs = (a) => a < 0 ? -a : a

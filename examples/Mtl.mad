@@ -1,35 +1,48 @@
 import IO from "IO"
 import {} from "List"
 
-
 interface Monad m => MonadTrans m t {
   lift :: m a -> t m a
 }
 
-
 andDo :: Monad m => m b -> m a -> m b
 export andDo = (b, a) => chain((_) => b, a)
 
-
 export type WriterT w m a = WriterT(m #[a, w])
 
-
 runWriterT :: WriterT w n a -> n #[a, w]
-export runWriterT = (x) => where(x) { WriterT(m) => m }
+export runWriterT = (x) => where (x) {
+  WriterT(m) => m
+}
 
 liftA2 :: Applicative f => (a -> b -> c) -> f a -> f b -> f c
 liftA2 = (f, x1, x2) => ap(map(f, x1), x2)
 
 instance Functor m => Functor (WriterT w m) {
-  map = (f, m) => WriterT(map(where { #[a, w] => #[f(a), w] }, runWriterT(m)))
+  map = (f, m) => WriterT(
+    map(
+      where {
+        #[a, w] => #[f(a), w]
+      },
+      runWriterT(m)
+    )
+  )
 }
 
 instance (Applicative m, Monoid w) => Applicative (WriterT w m) {
   pure = (x) => WriterT(pure(#[x, mempty]))
 
-  ap = (mf, mm) => WriterT(liftA2((x1, x2) => where(x1) {
-      #[a, w] => where(x2) { #[b, ww] => #[a(b), w ++ ww] }
-    }, runWriterT(mf), runWriterT(mm)))
+  ap = (mf, mm) => WriterT(
+    liftA2(
+      (x1, x2) => where (x1) {
+        #[a, w] => where (x2) {
+          #[b, ww] => #[a(b), w ++ ww]
+        }
+      },
+      runWriterT(mf),
+      runWriterT(mm)
+    )
+  )
 }
 
 instance (Monoid w, Monad m) => Monad (WriterT w m) {
@@ -37,10 +50,16 @@ instance (Monoid w, Monad m) => Monad (WriterT w m) {
 
   chain = (f, m) => WriterT(
     chain(
-      where { #[a, w] => chain(
-        where { #[b, ww] => of(#[b, w ++ ww])
-        }, runWriterT(f(a)))
-      }, runWriterT(m))
+      where {
+        #[a, w] => chain(
+          where {
+            #[b, ww] => of(#[b, w ++ ww])
+          },
+          runWriterT(f(a))
+        )
+      },
+      runWriterT(m)
+    )
   )
 }
 
@@ -51,7 +70,7 @@ instance (Monad m, Monoid w) => MonadTrans m (WriterT w) {
 export type Identity a = Identity(a)
 
 runIdentity :: Identity a -> a
-export runIdentity = (x) => where(x) {
+export runIdentity = (x) => where (x) {
   Identity(a) => a
 }
 instance Functor Identity {
@@ -70,20 +89,22 @@ instance Monad Identity {
   chain = (f, mm) => f(runIdentity(mm))
 }
 
-
 export type StateT s m a = StateT(s -> m #[a, s])
 
 runStateT :: StateT s m a -> s -> m #[a, s]
-export runStateT = (m, s) => where(m) {
+export runStateT = (m, s) => where (m) {
   StateT(f) => f(s)
 }
 
 instance Functor m => Functor (StateT s m) {
-  map = (f, m) => StateT((s) =>
-    map(
-      where { #[a, ss] => #[f(a), ss] },
-      runStateT(m, s)
-    )
+  map = (f, m) => StateT(
+    (s) =>
+      map(
+        where {
+          #[a, ss] => #[f(a), ss]
+        },
+        runStateT(m, s)
+      )
   )
 }
 
@@ -94,7 +115,9 @@ instance Monad m => Applicative (StateT s m) {
     (s) => chain(
       where {
         #[f, ss] => chain(
-          where { #[m, sss] => of(#[f(m), sss]) },
+          where {
+            #[m, sss] => of(#[f(m), sss])
+          },
           runStateT(mm, ss)
         )
       },
@@ -108,7 +131,9 @@ instance Monad m => Monad (StateT s m) {
 
   chain = (f, m) => StateT(
     (s) => chain(
-      where { #[a, ss] => runStateT(f(a), ss) },
+      where {
+        #[a, ss] => runStateT(f(a), ss)
+      },
       runStateT(m, s)
     )
   )
@@ -146,9 +171,9 @@ instance Monad m => MonadState s (StateT s m) {
 
 instance (Monoid w, Monad m, MonadState s m) => MonadState s (WriterT w m) {
   put = pipe(put, lift)
-  
+
   get = lift(get)
-  
+
   modify = pipe(modify, lift)
 }
 
@@ -163,7 +188,6 @@ sumAndLog = pipe(
   chain((x) => of(x + 18)),
   chain((x) => andDo(of(x), tell(["Summed 18"])))
 )
-
 
 runStack :: Integer -> Stack a -> #[#[a, Integer], List String]
 runStack = (x, s) => pipe(

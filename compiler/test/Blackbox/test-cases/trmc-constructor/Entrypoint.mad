@@ -1,20 +1,17 @@
 import IO from "IO"
 
-
 type Cons a
   = Empty
   | Cons(a, Cons a)
 
-
 mapCons :: (a -> b) -> Cons a -> Cons b
-mapCons = (f, tree) => where(tree) {
+mapCons = (f, tree) => where (tree) {
   Empty =>
     Empty
 
   Cons(a, n) =>
     Cons(f(a), mapCons(f, n))
 }
-
 
 main = () => {
   pipe(

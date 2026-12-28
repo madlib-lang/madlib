@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 main = () => {
   // Basic mutation
   x = 1
@@ -16,7 +15,7 @@ main = () => {
   // While loop with mutation
   counter = 0
   sum = 0
-  while(counter < 5) do {
+  while (counter < 5) do {
     sum := sum + counter
     counter := counter + 1
   }
@@ -26,9 +25,9 @@ main = () => {
   // Nested while
   i = 0
   total = 0
-  while(i < 3) do {
+  while (i < 3) do {
     j = 0
-    while(j < 3) do {
+    while (j < 3) do {
       total := total + 1
       j := j + 1
     }

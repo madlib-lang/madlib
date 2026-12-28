@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 xor = (a, b) => a ^ b
 and = (a, b) => a & b
 or = (a, b) => a | b
@@ -50,7 +49,6 @@ main = () => {
   IO.log(3 >>> (1 :: Byte))
   IO.log(rightRight(3, 1))
   IO.log(3 >>> 1)
-
 
   IO.log(5 + (3 :: Byte))
   IO.log(5 + 3.3)

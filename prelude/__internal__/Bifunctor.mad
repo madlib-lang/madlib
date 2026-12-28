@@ -1,4 +1,3 @@
-
 /**
  * A bifunctor is a type constructor that takes two type arguments and is a functor in both
  * arguments. That is, unlike with Functor, a type constructor such as Either does not need
@@ -8,7 +7,7 @@
  * @since 0.11.0
  */
 interface Bifunctor f {
-  bimap     :: (a -> b) -> (c -> d) -> f a c -> f b d
-  mapFirst  :: (a -> b) -> f a c -> f b c
+  bimap :: (a -> b) -> (c -> d) -> f a c -> f b d
+  mapFirst :: (a -> b) -> f a c -> f b c
   mapSecond :: (c -> d) -> f a c -> f a d
 }

@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Closures capture correct scope
 testClosure = () => {
   val = 50
@@ -24,7 +23,7 @@ testDeepNesting = () => {
 
 // Pattern match introduces local bindings
 testPatternScope = () => {
-  result = where(#[10, 20]) {
+  result = where (#[10, 20]) {
     #[a, b] =>
       a + b
   }

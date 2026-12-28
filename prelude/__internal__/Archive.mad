@@ -11,14 +11,11 @@ import {
   UnknownError,
 } from "__IOError__"
 
-
-
 export type Error
 export AddressAlreadyInUse
 export ArgumentListToLong
 export PermissionDenied
 export UnknownError
-
 
 #iftarget js
 
@@ -32,7 +29,8 @@ import { spawn as prelude_archive_spawn } from "child_process"
 -#
 
 runCommand :: String -> List String -> { cwd :: String } -> Wish Error {}
-runCommand = (command, args, options) => Wish((bad, good) => #- {
+runCommand = (command, args, options) => Wish(
+  (bad, good) => #- {
   {Node}
     let done = false
 
@@ -71,7 +69,8 @@ runCommand = (command, args, options) => Wish((bad, good) => #- {
     bad({ __constructor: "UnknownError", __a: 0 })
     return () => {}
   {/Browser}
-} -#)
+} -#
+)
 
 /**
  * Creates a zip archive from a source directory.
@@ -125,25 +124,27 @@ unzipFFI = extern "madlib__archive__unzip"
  * @since 0.26.3
  */
 zip :: String -> String -> Wish Error {}
-export zip = (sourceDirectoryPath, archivePath) => Wish((bad, good) => {
-  done = false
-  id = zipFFI(
-    sourceDirectoryPath,
-    archivePath,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export zip = (sourceDirectoryPath, archivePath) => Wish(
+  (bad, good) => {
+    done = false
+    id = zipFFI(
+      sourceDirectoryPath,
+      archivePath,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelZip(id)
+    return () => {
+      if (!done) {
+        cancelZip(id)
+      }
     }
   }
-})
+)
 
 /**
  * Extracts a zip archive to the destination directory.
@@ -151,24 +152,26 @@ export zip = (sourceDirectoryPath, archivePath) => Wish((bad, good) => {
  * @since 0.26.3
  */
 unzip :: String -> String -> Wish Error {}
-export unzip = (archivePath, destinationDirectoryPath) => Wish((bad, good) => {
-  done = false
-  id = unzipFFI(
-    archivePath,
-    destinationDirectoryPath,
-    (libuvError, _) => {
-      done := true
-      libuvError != 0
-        ? bad(Error.fromLibuvError(libuvError))
-        : good({})
-    },
-  )
+export unzip = (archivePath, destinationDirectoryPath) => Wish(
+  (bad, good) => {
+    done = false
+    id = unzipFFI(
+      archivePath,
+      destinationDirectoryPath,
+      (libuvError, _) => {
+        done := true
+        libuvError != 0
+          ? bad(Error.fromLibuvError(libuvError))
+          : good({})
+      },
+    )
 
-  return () => {
-    if (!done) {
-      cancelUnzip(id)
+    return () => {
+      if (!done) {
+        cancelUnzip(id)
+      }
     }
   }
-})
+)
 
 #endif

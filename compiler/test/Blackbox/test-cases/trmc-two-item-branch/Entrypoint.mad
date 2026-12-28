@@ -5,7 +5,7 @@ import List from "List"
 // Double each element that is > 10 (push it twice), pass others through once.
 // This exercises the 2-item list arena path.
 doubleIfBig :: List Integer -> List Integer
-doubleIfBig = (xs) => where(xs) {
+doubleIfBig = (xs) => where (xs) {
   [x, ...rest] =>
     if (x > 10) {
       [x, x, ...doubleIfBig(rest)]
@@ -17,10 +17,9 @@ doubleIfBig = (xs) => where(xs) {
     []
 }
 
-
 // A function with ONLY 2-item branches (always doubles)
 alwaysDouble :: List Integer -> List Integer
-alwaysDouble = (xs) => where(xs) {
+alwaysDouble = (xs) => where (xs) {
   [x, ...rest] =>
     [x, x, ...alwaysDouble(rest)]
 
@@ -28,17 +27,15 @@ alwaysDouble = (xs) => where(xs) {
     []
 }
 
-
 // A purely 1-item branch function (for regression)
 addOne :: List Integer -> List Integer
-addOne = (xs) => where(xs) {
+addOne = (xs) => where (xs) {
   [x, ...rest] =>
     [x + 1, ...addOne(rest)]
 
   [] =>
     []
 }
-
 
 main = () => {
   // Mixed: some elements doubled, some not

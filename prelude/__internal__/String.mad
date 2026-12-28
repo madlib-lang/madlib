@@ -2,16 +2,11 @@ import type { Maybe } from "Maybe"
 
 import List from "List"
 
-
-
 #iftarget js
 
 import { Just, Nothing } from "Maybe"
 
-
-
 #endif
-
 
 #iftarget js
 
@@ -101,7 +96,6 @@ export split = extern "madlib__string__split"
 
 #endif
 
-
 /**
  * Joins a list with a separator and returns a String.
  *
@@ -164,7 +158,6 @@ export words = split(" ")
 unwords :: List String -> String
 export unwords = join(" ")
 
-
 #iftarget js
 
 /**
@@ -217,10 +210,8 @@ export fromList = extern "madlib__string__fromList"
 
 #endif
 
-
 singleton :: Char -> String
 export singleton = (c) => fromList([c])
-
 
 #iftarget js
 
@@ -258,7 +249,6 @@ export reduceChars = (f, initial, s) => pipe(
   toList,
   List.reduce(f, initial),
 )(s)
-
 
 #iftarget js
 
@@ -336,7 +326,6 @@ export takeWhile = (predicate, s) => pipe(
   List.takeWhile(predicate),
   fromList,
 )(s)
-
 
 #iftarget js
 
@@ -472,7 +461,6 @@ export trimEnd = extern "madlib__string__trimEnd"
 
 #endif
 
-
 #iftarget js
 
 /**
@@ -539,7 +527,6 @@ export padEnd = (post, count, str) => {
   }
 }
 
-
 #iftarget js
 
 /**
@@ -578,7 +565,6 @@ export replace = extern "madlib__string__replace"
 
 #endif
 
-
 #iftarget js
 
 /**
@@ -613,7 +599,6 @@ export appendChar = extern "madlib__string__appendChar"
 
 #endif
 
-
 /**
  * Reverses the given string.
  *
@@ -628,7 +613,6 @@ export reverse = (s) => pipe(
   fromList,
 )(s)
 
-
 /**
  * Returns true if the given character is in the given string.
  *
@@ -641,7 +625,6 @@ export includes = (c, s) => pipe(
   toList,
   List.includes(c),
 )(s)
-
 
 /**
  * Returns true if the second string starts with the second one.
@@ -657,7 +640,6 @@ export startsWith = (subset, s) => pipe(
   List.startsWith(toList(subset)),
 )(s)
 
-
 /**
  * Returns true if the first string is contained in the second one.
  *
@@ -671,7 +653,6 @@ export contains = (subset, s) => pipe(
   toList,
   List.contains(toList(subset)),
 )(s)
-
 
 /**
  * Returns true if the second string ends with the first one.

@@ -6,8 +6,6 @@ import { Just, Nothing } from "Maybe"
 
 import { assertEquals, test } from "./Test"
 
-
-
 #iftarget js
 
 import {
@@ -31,8 +29,6 @@ import {
   xEither,
   xNeither,
 } from "./Function"
-
-
 
 #elseif llvm
 
@@ -58,13 +54,10 @@ import {
   xNeither,
 } from "./Function"
 
-
-
 #endif
 
 divide :: Float -> Float -> Float
 divide = (a, b) => a / b
-
 
 test(
   "identity should return whatever it is given",
@@ -189,7 +182,7 @@ test(
   () => {
     maybeMillion :: Integer -> Maybe Integer
     maybeMillion = (x) => {
-      go = (value) => where(value) {
+      go = (value) => where (value) {
         Just(v) =>
           v < 1000000 ? Loop(chain((a) => Just(a + 1), value)) : Done(value)
 

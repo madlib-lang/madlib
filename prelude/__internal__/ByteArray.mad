@@ -2,8 +2,6 @@ import type { Maybe } from "Maybe"
 
 import { Just, Nothing } from "Maybe"
 
-
-
 /**
  * ByteArray is a specialized array type that only contains bytes. It has a
  * fast path to convert to and from string which makes it practical when
@@ -26,7 +24,6 @@ import { Just, Nothing } from "Maybe"
 init :: Integer -> ByteArray
 export init = extern "madlib__bytearray__initWithCapacity"
 
-
 /**
  * Return the byte at a given index, it crashes if the index is out of
  * the bounds of the array.
@@ -37,7 +34,6 @@ export init = extern "madlib__bytearray__initWithCapacity"
  */
 unsafeAt :: Integer -> ByteArray -> Byte
 export unsafeAt = extern "madlib__bytearray__unsafeAt"
-
 
 /**
  * Sets a byte at a given index, it crashes if the index is out of
@@ -54,7 +50,6 @@ export unsafeAt = extern "madlib__bytearray__unsafeAt"
 unsafeSet :: Integer -> Byte -> ByteArray -> ByteArray
 export unsafeSet = extern "madlib__bytearray__unsafeSet"
 
-
 /**
  * Creates a byte array from a list of bytes.
  *
@@ -64,7 +59,6 @@ export unsafeSet = extern "madlib__bytearray__unsafeSet"
  */
 fromList :: List Byte -> ByteArray
 export fromList = extern "madlib__bytearray__fromList"
-
 
 /**
  * Converts a byte array to a list of bytes.
@@ -76,7 +70,6 @@ export fromList = extern "madlib__bytearray__fromList"
 toList :: ByteArray -> List Byte
 export toList = extern "madlib__bytearray__toList"
 
-
 /**
  * Creates a byte array from a string.
  *
@@ -86,7 +79,6 @@ export toList = extern "madlib__bytearray__toList"
  */
 fromString :: String -> ByteArray
 export fromString = extern "madlib__bytearray__fromString"
-
 
 /**
  * Converts a byte array to a string
@@ -98,7 +90,6 @@ export fromString = extern "madlib__bytearray__fromString"
 toString :: ByteArray -> String
 export toString = extern "madlib__bytearray__toString"
 
-
 /**
  * Returns the length of a ByteArray.
  *
@@ -109,7 +100,6 @@ export toString = extern "madlib__bytearray__toString"
 length :: ByteArray -> Integer
 export length = extern "madlib__bytearray__length"
 
-
 /**
  * Concatenates two byte arrays
  *
@@ -119,7 +109,6 @@ export length = extern "madlib__bytearray__length"
  */
 concat :: ByteArray -> ByteArray -> ByteArray
 export concat = extern "madlib__bytearray__concat"
-
 
 /**
  * Concatenates two byte arrays with mutation, the second ByteArray
@@ -132,7 +121,6 @@ export concat = extern "madlib__bytearray__concat"
 weld :: ByteArray -> ByteArray -> ByteArray
 export weld = extern "madlib__bytearray__concatWithMutation"
 
-
 /**
  * Push a byte at the end of a ByteArray.
  * NB: it mutates the array.
@@ -144,7 +132,6 @@ export weld = extern "madlib__bytearray__concatWithMutation"
 push :: Byte -> ByteArray -> ByteArray
 export push = extern "madlib__bytearray__pushBackWithMutation"
 
-
 /**
  * Maps the bytes of a byte array, applying the given function to each byte.
  *
@@ -154,7 +141,6 @@ export push = extern "madlib__bytearray__pushBackWithMutation"
  */
 mapBytes :: (Byte -> Byte) -> ByteArray -> ByteArray
 export mapBytes = extern "madlib__bytearray__map"
-
 
 /**
  * Iterate over a byte array, selecting only bytes which are matched by predicate function.
@@ -169,7 +155,7 @@ export filter = (predicate, arr) => {
   result = init(len)
   i = 0
 
-  while(i < len) do {
+  while (i < len) do {
     item = unsafeAt(i, arr)
     if (predicate(item)) do {
       push(item, result)
@@ -180,7 +166,6 @@ export filter = (predicate, arr) => {
 
   return result
 }
-
 
 /**
  * Reduces a byte array to a value, given a reducer function, an initial value, and a byte array.
@@ -202,7 +187,6 @@ export reduce = extern "madlib__bytearray__reduce"
 init :: Integer -> ByteArray
 export init = () => #- new Uint8Array() -#
 
-
 /**
  * Return the byte at a given index, it crashes if the index is out of
  * the bounds of the array.
@@ -219,7 +203,6 @@ export unsafeAt = (index, byteArray) => #- {
   }
   return byteArray[index]
 } -#
-
 
 /**
  * Sets a byte at a given index, it crashes if the index is out of
@@ -253,7 +236,6 @@ export unsafeSet = (index, byte, byteArray) => #- {
 toString :: ByteArray -> String
 export toString = (byteArray) => #- { return new TextDecoder().decode(byteArray) } -#
 
-
 /**
  * Creates a byte array from a string.
  *
@@ -263,7 +245,6 @@ export toString = (byteArray) => #- { return new TextDecoder().decode(byteArray)
  */
 fromString :: String -> ByteArray
 export fromString = (str) => #- { return new TextEncoder().encode(str) } -#
-
 
 /**
  * Converts a byte array to a list of bytes.
@@ -286,7 +267,6 @@ export toList = (byteArray) => #- {
   return result.n
 } -#
 
-
 /**
  * Creates a byte array from a list of bytes.
  *
@@ -304,7 +284,6 @@ export fromList = (bytes) => #- {
   return Uint8Array.from(bytesArray)
 } -#
 
-
 /**
  * Concatenates two byte arrays
  *
@@ -319,7 +298,6 @@ export concat = (byteArray1, byteArray2) => #- {
   result.set(byteArray2, byteArray1.length);
   return result;
 } -#
-
 
 /**
  * Concatenates two byte arrays
@@ -336,7 +314,6 @@ export weld = (byteArray1, byteArray2) => #- {
   return result;
 } -#
 
-
 /**
  * Concatenates two byte arrays
  *
@@ -351,7 +328,6 @@ export push = (byte, byteArray) => #- {
   return result;
 } -#
 
-
 /**
  * Maps the bytes of a byte array, applying the given function to each byte.
  *
@@ -361,7 +337,6 @@ export push = (byte, byteArray) => #- {
  */
 mapBytes :: (Byte -> Byte) -> ByteArray -> ByteArray
 export mapBytes = (f, byteArray) => #- { return byteArray.map(f) } -#
-
 
 /**
  * Iterate over a byte array, selecting only bytes which are matched by predicate function.
@@ -373,7 +348,6 @@ export mapBytes = (f, byteArray) => #- { return byteArray.map(f) } -#
 filter :: (Byte -> Boolean) -> ByteArray -> ByteArray
 export filter = (predicate, byteArray) => #- byteArray.filter(predicate) -#
 
-
 /**
  * Reduces a byte array to a value, given a reducer function, an initial value, and a byte array.
  *
@@ -382,12 +356,9 @@ export filter = (predicate, byteArray) => #- byteArray.filter(predicate) -#
  * reduce(add, 0, fromList([1, 2, 3])) // 6
  */
 reduce :: (a -> Byte -> a) -> a -> ByteArray -> a
-export reduce = (
-  f,
-  initialValue,
-  byteArray
-) => #- { return byteArray.reduce((a, b) => f(a)(b), initialValue) } -#
-
+export reduce = (f,
+initialValue,
+byteArray) => #- { return byteArray.reduce((a, b) => f(a)(b), initialValue) } -#
 
 /**
  * Returns the length of a ByteArray.
@@ -401,7 +372,6 @@ export length = (byteArray) => #- { return byteArray.length } -#
 
 #endif
 
-
 /**
  * The empty byte array
  *
@@ -411,7 +381,6 @@ export length = (byteArray) => #- { return byteArray.length } -#
  */
 empty :: {} -> ByteArray
 export empty = () => fromList([])
-
 
 /**
  * Return a Maybe of a byte at a given index, Nothing if the index is out of
@@ -423,7 +392,6 @@ export empty = () => fromList([])
  */
 at :: Integer -> ByteArray -> Maybe Byte
 export at = (index, arr) => index > 0 && index < length(arr) ? Just(unsafeAt(index, arr)) : Nothing
-
 
 /**
  * Sets a byte at a given index. The byte array is unchanged if the index is out of
@@ -441,7 +409,6 @@ export set = (index, arr, byteArray) => index < length(byteArray)
   ? unsafeSet(index, arr, byteArray)
   : byteArray
 
-
 /**
  * Cut a contiguous segment from an Array, from start index to end index.
  * @since 0.23.0
@@ -453,7 +420,7 @@ export slice = (start, end, arr) => {
   realEnd = end == 0 ? len - 1 : end < 0 ? end + len - 1 : end
   result = init(realStart - realEnd)
 
-  while(realStart <= realEnd) do {
+  while (realStart <= realEnd) do {
     result := push(unsafeAt(realStart, arr), result)
     realStart := realStart + 1
   }

@@ -12,7 +12,7 @@ sumAbs3 :: Integer -> Integer
 sumAbs3 = (n) => n > 0 ? n + sumAbs3(n - 1) : n < 0 ? sumAbs3(0 - n) : 0
 
 main = () => {
-  IO.log(sumAbs3(5))         // 15
-  IO.log(sumAbs3(0 - 5))     // 15
-  IO.log(sumAbs3(0))         // 0
+  IO.log(sumAbs3(5)) // 15
+  IO.log(sumAbs3(0 - 5)) // 15
+  IO.log(sumAbs3(0)) // 0
 }

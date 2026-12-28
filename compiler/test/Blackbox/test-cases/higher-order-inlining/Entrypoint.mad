@@ -1,7 +1,6 @@
 import IO from "IO"
 import List from "List"
 
-
 // Test 1: Returning functions from functions
 makeAdder :: Integer -> Integer -> Integer
 makeAdder = (n) => (x) => n + x
@@ -18,14 +17,14 @@ compose = (f, g, x) => f(g(x))
 type Wrapper a = Wrap(a)
 
 unwrap :: Wrapper a -> a
-unwrap = (w) => where(w) {
+unwrap = (w) => where (w) {
   Wrap(x) =>
     x
 }
 
 // Test 5: Recursive map with closure
 mapWithIndex :: (Integer -> a -> b) -> Integer -> List a -> List b
-mapWithIndex = (f, idx, xs) => where(xs) {
+mapWithIndex = (f, idx, xs) => where (xs) {
   [x, ...rest] =>
     [f(idx, x), ...mapWithIndex(f, idx + 1, rest)]
 
@@ -35,7 +34,7 @@ mapWithIndex = (f, idx, xs) => where(xs) {
 
 // Test 6: Fold left with closure
 foldLeft :: (b -> a -> b) -> b -> List a -> b
-foldLeft = (f, acc, xs) => where(xs) {
+foldLeft = (f, acc, xs) => where (xs) {
   [x, ...rest] =>
     foldLeft(f, f(acc, x), rest)
 
@@ -52,12 +51,12 @@ buildCounter = (start, step) => {
 
 // Test 8: Pattern match on result of higher-order call
 classifyResult :: Integer -> String
-classifyResult = (n) => where(n > 10) {
+classifyResult = (n) => where (n > 10) {
   true =>
     "big"
 
   false =>
-    where(n > 0) {
+    where (n > 0) {
       true =>
         "small"
 
@@ -65,7 +64,6 @@ classifyResult = (n) => where(n > 10) {
         "non-positive"
     }
 }
-
 
 main = () => {
   // Test 1: makeAdder

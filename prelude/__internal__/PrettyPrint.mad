@@ -18,33 +18,27 @@ export type Doc
   | ColumnDoc(Integer -> Doc)
   | NestingDoc(Integer -> Doc)
 
-
 export type SimpleDoc
   = SEmpty
   | SChar(Char, SimpleDoc)
   | SText(Integer, String, {} -> SimpleDoc)
   | SLine(Integer, SimpleDoc)
 
-
 instance Semigroup Doc {
   assoc = beside
 }
 
-
 empty :: Doc
 export empty = EmptyDoc
-
 
 line :: Doc
 export line = LineDoc(false)
 
-
 linebreak :: Doc
 export linebreak = LineDoc(true)
 
-
 char :: Char -> Doc
-export char = (c) => where(c) {
+export char = (c) => where (c) {
   '\n' =>
     line
 
@@ -52,67 +46,53 @@ export char = (c) => where(c) {
     CharDoc(or)
 }
 
-
 space :: Doc
 export space = char(' ')
-
 
 colon :: Doc
 export colon = char(':')
 
-
 comma :: Doc
 export comma = char(',')
-
 
 dot :: Doc
 export dot = char('.')
 
-
 quote :: Doc
 export quote = char('"')
-
 
 lbracket :: Doc
 export lbracket = char('[')
 
-
 rbracket :: Doc
 export rbracket = char(']')
-
 
 lbrace :: Doc
 export lbrace = char('{')
 
-
 rbrace :: Doc
 export rbrace = char('}')
-
 
 quotes :: Doc -> Doc
 export quotes = (doc) =>
   enclose(quote, quote, doc)
 
-
 brackets :: Doc -> Doc
 export brackets = (doc) =>
   enclose(lbracket, rbracket, doc)
-
 
 braces :: Doc -> Doc
 export braces = (doc) =>
   enclose(lbrace, rbrace, doc)
 
-
 text :: String -> Doc
-export text = (s) => where(s) {
+export text = (s) => where (s) {
   "" =>
     EmptyDoc
 
   or =>
     TextDoc(String.length(or), or)
 }
-
 
 /**
  * Same as text but forces a specific length to be considered for the layout.
@@ -122,7 +102,7 @@ export text = (s) => where(s) {
  * @since 0.21.0
  */
 textWithLength :: Integer -> String -> Doc
-export textWithLength = (i, s) => where(s) {
+export textWithLength = (i, s) => where (s) {
   "" =>
     EmptyDoc
 
@@ -130,13 +110,11 @@ export textWithLength = (i, s) => where(s) {
     TextDoc(i, or)
 }
 
-
 group :: Doc -> Doc
 export group = (x) => UnionDoc(flatten(x), x)
 
-
 flatten :: Doc -> Doc
-export flatten = (doc) => where(doc) {
+export flatten = (doc) => where (doc) {
   CatDoc(x, y) =>
     CatDoc(() => flatten(x()), () => flatten(y()))
 
@@ -161,14 +139,11 @@ export flatten = (doc) => where(doc) {
     or
 }
 
-
 softline :: Doc
 export softline = group(line)
 
-
 softbreak :: Doc
 export softbreak = group(linebreak)
-
 
 enclose :: Doc -> Doc -> Doc -> Doc
 export enclose = (l, r, x) => pipe(
@@ -176,14 +151,11 @@ export enclose = (l, r, x) => pipe(
   beside($, r)
 )(x)
 
-
 beside :: Doc -> Doc -> Doc
 export beside = (x, y) => CatDoc(() => x, () => y)
 
-
 hcat :: List Doc -> Doc
 export hcat = List.reduceRight(beside, empty)
-
 
 sepBy :: Doc -> List Doc -> Doc
 export sepBy = (separator, docs) => pipe(
@@ -191,18 +163,14 @@ export sepBy = (separator, docs) => pipe(
   hcat
 )(docs)
 
-
 nest :: Integer -> Doc -> Doc
 export nest = (i, x) => NestDoc(i, () => x)
-
 
 column :: (Integer -> Doc) -> Doc
 export column = (f) => ColumnDoc(f)
 
-
 nesting :: (Integer -> Doc) -> Doc
 export nesting = (f) => NestingDoc(f)
-
 
 renderPretty :: Float -> Integer -> Doc -> SimpleDoc
 export renderPretty = (_, w, doc) => {
@@ -219,12 +187,12 @@ export renderPretty = (_, w, doc) => {
   }
 
   best :: Integer -> Integer -> List #[Integer, Doc] -> SimpleDoc
-  best = (n, k, docs) => where(docs) {
+  best = (n, k, docs) => where (docs) {
     [] =>
       SEmpty
 
     [#[i, d], ...ds] =>
-      where(d) {
+      where (d) {
         EmptyDoc =>
           best(n, k, ds)
 
@@ -262,7 +230,7 @@ fits = (w, simpleDoc) =>
   if (w < 0) {
     false
   } else {
-    where(simpleDoc) {
+    where (simpleDoc) {
       SEmpty =>
         true
 
@@ -277,16 +245,14 @@ fits = (w, simpleDoc) =>
     }
   }
 
-
 indentation :: Integer -> String
 indentation = (n) =>
   String.repeat(' ', n)
 
-
 prettyPrint :: Integer -> Doc -> String
 export prettyPrint = (width, doc) => {
   helper :: String -> SimpleDoc -> String
-  helper = (pretty, d) => where(d) {
+  helper = (pretty, d) => where (d) {
     SEmpty =>
       pretty
 

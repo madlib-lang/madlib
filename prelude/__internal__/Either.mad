@@ -1,8 +1,6 @@
 import {} from "Bifunctor"
 import {} from "Monad"
 
-
-
 /**
  * An Either is a type which allows for modeling a disjoint union ("a" or "b", but in a safe way).
  * An Either can be a Right: a successful computation, or a Left: an unsuccessful one.
@@ -12,7 +10,6 @@ import {} from "Monad"
  * @since 0.0.5
  */
 export type Either e a = Left(e) | Right(a)
-
 
 /**
  * We can map over an Either: if it is a Right, it transforms the contained value. 
@@ -34,7 +31,6 @@ instance Functor (Either e) {
   }
 }
 
-
 /**
  * By wrapping a function in `pure` we can apply it from one Either to another Either.
  * If both contained values are Rights, it returns a Right of the result. If either Either is a Left,
@@ -47,7 +43,7 @@ instance Functor (Either e) {
  * ap(Right((x) => x + 1), Left("oups")) // Left("oups")
  */
 instance Applicative (Either e) {
-  ap = (mf, m) => where(mf) {
+  ap = (mf, m) => where (mf) {
     Left(e) =>
       Left(e)
 
@@ -57,7 +53,6 @@ instance Applicative (Either e) {
 
   pure = Right
 }
-
 
 /**
  * Use `chain` when you want to flatten a potentially double-wrapped Either.
@@ -81,7 +76,6 @@ instance Monad (Either e) {
   of = pure
 }
 
-
 instance Bifunctor Either {
   bimap = (leftF, rightF) => where {
     Right(a) =>
@@ -96,9 +90,8 @@ instance Bifunctor Either {
   mapSecond = map
 }
 
-
 instance Semigroup (Either e a) {
-  assoc = (a, b) => where(#[a, b]) {
+  assoc = (a, b) => where (#[a, b]) {
     #[Left(_), _b] =>
       _b
 
@@ -106,7 +99,6 @@ instance Semigroup (Either e a) {
       _a
   }
 }
-
 
 /**
  * An alias for `map`, use `mapRight` to transform the interior value of a Right.
@@ -118,7 +110,6 @@ instance Semigroup (Either e a) {
 mapRight :: (a -> b) -> Either e a -> Either e b
 export mapRight = map
 
-
 /**
  * Unlike most other Either functions, `mapLeft` is one of the few which freely transforms the
  * interior value of a Left. (It is the left-branch analogue of `mapRight`.)
@@ -129,14 +120,13 @@ export mapRight = map
  * mapLeft((x) => x + 1, Right(3)) // Right(3)
  */
 mapLeft :: (e -> f) -> Either e a -> Either f a
-export mapLeft = (f, m) => where(m) {
+export mapLeft = (f, m) => where (m) {
   Right(a) =>
     Right(a)
 
   Left(e) =>
     Left(f(e))
 }
-
 
 /**
  * Returns true if it is a Left, false otherwise.
@@ -147,14 +137,13 @@ export mapLeft = (f, m) => where(m) {
  * isLeft(Right(1)) // false
  */
 isLeft :: Either e a -> Boolean
-export isLeft = (either) => where(either) {
+export isLeft = (either) => where (either) {
   Left(_) =>
     true
 
   _ =>
     false
 }
-
 
 /**
  * Returns true if it is a Right, false otherwise.
@@ -165,14 +154,13 @@ export isLeft = (either) => where(either) {
  * isRight(Right(1)) // true
  */
 isRight :: Either e a -> Boolean
-export isRight = (either) => where(either) {
+export isRight = (either) => where (either) {
   Right(_) =>
     true
 
   _ =>
     false
 }
-
 
 /**
  * Pull the value contained in the Either if it is a Right, or the given
@@ -184,7 +172,7 @@ export isRight = (either) => where(either) {
  * fromRight(1, Left(4))  // 1
  */
 fromRight :: a -> Either e a -> a
-export fromRight = (a, either) => where(either) {
+export fromRight = (a, either) => where (either) {
   Right(x) =>
     x
 

@@ -10,14 +10,12 @@ import { triple } from "multi-pkg/Math/Basic"
 import { shout } from "multi-pkg/Strings/Util"
 import _DirectMath from "multi-pkg/Math/Basic"
 
-
 showOp :: Operation -> String
 showOp = where {
   Add(a, b) => `Add(${show(a)},${show(b)})`
   Sub(a, b) => `Sub(${show(a)},${show(b)})`
-  _         => "?"
+  _ => "?"
 }
-
 
 main = () => {
   IO.putLine(hello("World"))

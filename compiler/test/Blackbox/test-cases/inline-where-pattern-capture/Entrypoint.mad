@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Regression test: the inliner must not capture variables from the call site
 // when the body has a where-branch that binds a variable with the same name
 // as an argument from the call site, via a pattern (not an Assignment).
@@ -16,7 +15,7 @@ import IO from "IO"
 
 headPlusOffset :: List Integer -> Integer -> Integer
 headPlusOffset = (xs, x) =>
-  where(xs) {
+  where (xs) {
     [z, ...rest] =>
       z + x
 

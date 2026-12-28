@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Regression test: TCO must use generateSafeName on parameter names.
 // If a parameter shares a name with a reserved JS keyword (e.g. "length"),
 // the generated TCO preamble `let $$length = length` would fail at runtime
@@ -9,7 +8,7 @@ import IO from "IO"
 // use the same safe name, so the generated JS is well-formed.
 
 countDown :: Integer -> Integer -> Integer
-countDown = (length, acc) => where(length <= 0) {
+countDown = (length, acc) => where (length <= 0) {
   true =>
     acc
 

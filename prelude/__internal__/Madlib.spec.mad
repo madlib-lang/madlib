@@ -4,7 +4,6 @@ import type { Type, Kind } from "__BUILTINS__"
 import { TVar, TCon, TApp, TRecord, NoBase, Base, Star, Kfun } from "__BUILTINS__"
 import Madlib from "./Madlib"
 
-
 // Build helpers — we work directly on the `Type` ADT so we can assert
 // the renderer's behaviour on shapes that may not be reachable via
 // `typeof` from a small program (e.g. higher-kinded constructors,
@@ -69,7 +68,6 @@ openRec = (fields, baseT) => TRecord(fields, Base(baseT), [])
 recWithOpt :: List #[String, Type] -> List #[String, Type] -> Type
 recWithOpt = (fields, opts) => TRecord(fields, NoBase, opts)
 
-
 // -------------------- atoms --------------------
 
 test(
@@ -94,7 +92,6 @@ test(
     "Maybe",
   ),
 )
-
 
 // -------------------- arrows / right-assoc --------------------
 
@@ -126,7 +123,6 @@ test(
     "Maybe Boolean -> Integer",
   ),
 )
-
 
 // -------------------- type application & parens --------------------
 
@@ -172,7 +168,6 @@ test(
   () => assertEquals(Madlib.printType(array(maybe(boolT))), "Array (Maybe Boolean)"),
 )
 
-
 // -------------------- the original user-reported case --------------------
 
 test(
@@ -183,7 +178,6 @@ test(
   ),
 )
 
-
 // -------------------- function-arg in middle of an arrow chain --------------------
 
 test(
@@ -193,7 +187,6 @@ test(
     "a -> (a -> b) -> b",
   ),
 )
-
 
 // -------------------- tuples --------------------
 
@@ -225,7 +218,6 @@ test(
     "#[Maybe Integer, List Boolean]",
   ),
 )
-
 
 // -------------------- records --------------------
 

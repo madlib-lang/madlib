@@ -6,7 +6,7 @@ import IO from "IO"
 // varsRewritten entries for locally-bound names.
 
 countDown :: Integer -> Integer -> Integer
-countDown = (n, acc) => where(n <= 0) {
+countDown = (n, acc) => where (n <= 0) {
   true =>
     acc
 
@@ -21,7 +21,7 @@ countDown = (n, acc) => where(n <= 0) {
 sumDown :: Integer -> Integer -> Integer
 sumDown = (n, acc) => {
   step = n - 1
-  return where(step <= 0) {
+  return where (step <= 0) {
     true =>
       acc + n
 
@@ -31,11 +31,11 @@ sumDown = (n, acc) => {
 }
 
 main = () => {
-  IO.log(countDown(5, 0))  // 5
+  IO.log(countDown(5, 0)) // 5
   // sumDown(5, 0): step=4, 4>0 -> sumDown(4, 5)
   //                step=3, 3>0 -> sumDown(3, 9)
   //                step=2, 2>0 -> sumDown(2, 12)
   //                step=1, 1>0 -> sumDown(1, 14)
   //                step=0, 0<=0-> 15
-  IO.log(sumDown(5, 0))   // 15
+  IO.log(sumDown(5, 0)) // 15
 }

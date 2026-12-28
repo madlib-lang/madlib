@@ -14,18 +14,14 @@ import Terminal from "Terminal"
 import Tuple from "Tuple"
 import Wish from "Wish"
 
-
-
 moveCursorUpCode :: Integer -> String
 moveCursorUpCode = (lines) => `\x1b[${show(lines)}A`
-
 
 IS_COLOR_ENABLED :: Boolean
 IS_COLOR_ENABLED = do {
   noColor = Process.getEnv("NO_COLOR")
   return noColor == Just("") || noColor == Nothing
 }
-
 
 PREFIX_RUNS :: String
 PREFIX_RUNS = IS_COLOR_ENABLED
@@ -54,7 +50,6 @@ EMPTY_REPORT = TestReport("", 0, 0, 0)
 CWD :: String
 CWD = Process.getCurrentWorkingDirectory()
 
-
 // Result collector
 
 // SuiteResult(total, succeeded, failed)
@@ -63,7 +58,7 @@ type SuiteResult = SuiteResult(Integer, Integer, Integer)
 type TestResult = Success(String) | Failure(String, String)
 
 isSuccess :: TestResult -> Boolean
-isSuccess = (res) => where(res) {
+isSuccess = (res) => where (res) {
   Success(_) =>
     true
 
@@ -89,11 +84,10 @@ makeResultCollector = () => {
 }
 
 collector :: {
-  getResults :: {} -> Dictionary String SuiteResult,
-  setResults :: Dictionary String SuiteResult -> {},
-}
+    getResults :: {} -> Dictionary String SuiteResult,
+    setResults :: Dictionary String SuiteResult -> {},
+  }
 collector = makeResultCollector()
-
 
 // Test API
 
@@ -103,12 +97,10 @@ export type AssertionError
   | ErrorWithMessage(String)
   | NotImplemented
 
-
 // Contains the accumulated String to be displayed,
 // the amount of tests run, the amount of successful tests,
 // and the amount of failed tests
 type TestReport = TestReport(String, Integer, Integer, Integer)
-
 
 getMessage :: TestReport -> String
 getMessage = where {
@@ -116,13 +108,11 @@ getMessage = where {
     str
 }
 
-
 getTotal :: TestReport -> Integer
 getTotal = where {
   TestReport(_, total, _, _) =>
     total
 }
-
 
 getSuccessCount :: TestReport -> Integer
 getSuccessCount = where {
@@ -130,23 +120,20 @@ getSuccessCount = where {
     success
 }
 
-
 getFailureCount :: TestReport -> Integer
 getFailureCount = where {
   TestReport(_, _, _, failed) =>
     failed
 }
 
-
 resultToReport :: TestResult -> TestReport
-resultToReport = (result) => where(result) {
+resultToReport = (result) => where (result) {
   Failure(_, message) =>
     TestReport(message, 1, 0, 1)
 
   Success(_) =>
     TestReport("", 1, 1, 0)
 }
-
 
 mergeReports :: TestReport -> TestReport -> TestReport
 mergeReports = (t1, t2) => TestReport(
@@ -156,12 +143,10 @@ mergeReports = (t1, t2) => TestReport(
   getFailureCount(t1) + getFailureCount(t2),
 )
 
-
 assertEquals :: (Show a, Eq a) => a -> a -> Wish.Wish AssertionError {}
 export assertEquals = (actual, expected) => actual == expected
   ? of({})
   : Wish.bad(AssertionError(pShow(expected), pShow(actual)))
-
 
 indent :: Integer -> String -> String
 indent = (amount, x) => pipe(
@@ -175,23 +160,21 @@ indent = (amount, x) => pipe(
   String.unlines,
 )(x)
 
-
 renderValue :: (String -> String) -> String -> String
 renderValue = (colorize, value) => pipe(
   indent(4),
   (s) => IS_COLOR_ENABLED ? colorize(s) : s,
 )(value)
 
-
 renderAssertionError :: String -> AssertionError -> String
-renderAssertionError = (description, assertionError) => where(assertionError) {
+renderAssertionError = (description, assertionError) => where (assertionError) {
   AssertionError(expected, actual) =>
     IO.red(`${CHAR_CROSS} ${description}`)
-      ++ "\n  expected:\n"
-      ++ renderValue(Terminal.text.brightGreen, expected)
-      ++ "\n  actual:\n"
-      ++ renderValue(Terminal.text.brightRed, actual)
-      ++ "\n"
+    ++ "\n  expected:\n"
+    ++ renderValue(Terminal.text.brightGreen, expected)
+    ++ "\n  actual:\n"
+    ++ renderValue(Terminal.text.brightRed, actual)
+    ++ "\n"
 
   ErrorWithMessage(message) =>
     IS_COLOR_ENABLED ? IO.red(`${CHAR_CROSS} ${message}\n`) : `${CHAR_CROSS} ${message}\n`
@@ -202,7 +185,6 @@ renderAssertionError = (description, assertionError) => where(assertionError) {
   NotImplemented =>
     IS_COLOR_ENABLED ? IO.red(`${CHAR_CROSS} not implemented`) : `${CHAR_CROSS} not implemented`
 }
-
 
 test :: String -> (String -> Wish.Wish AssertionError {}) -> Wish.Wish TestResult TestResult
 export test = (description, testFunction) => pipe(
@@ -216,13 +198,11 @@ export test = (description, testFunction) => pipe(
   ),
 )(description)
 
-
 generateReportSuiteEndMessage :: List (Wish.Wish e a) -> String
 generateReportSuiteEndMessage = pipe(
   List.length,
   ifElse(equals(0), always("No test found\n\n"), always("")),
 )
-
 
 prepareSuitePath :: Boolean -> String -> String
 prepareSuitePath = (colorful, suitePath) => {
@@ -263,13 +243,11 @@ prepareSuitePath = (colorful, suitePath) => {
   )(suitePath)
 }
 
-
 spaces :: Integer -> String
 spaces = (amount) => pipe(
   List.repeat(' '),
   String.fromList,
 )(amount)
-
 
 printSuiteResults :: Dictionary String SuiteResult -> {}
 printSuiteResults = (results) => {
@@ -317,7 +295,6 @@ printSuiteResults = (results) => {
   IO.putLine("")
 }
 
-
 failSuite :: String -> {}
 failSuite = (suitePath) => {
   pipe(
@@ -336,7 +313,6 @@ failSuite = (suitePath) => {
     printSuiteResults(collector.getResults())
   }
 }
-
 
 updateSuiteResult :: String -> TestResult -> TestResult
 updateSuiteResult = (suitePath, result) => {
@@ -360,7 +336,6 @@ updateSuiteResult = (suitePath, result) => {
 
   return result
 }
-
 
 runTestSuite :: (Show e, Show f) => String
   -> ({} -> Wish e a)
@@ -437,12 +412,8 @@ runTestSuite = (suitePath, beforeAll, afterAll, testsInSuite) => pipe(
   ),
 )(testsInSuite)
 
-
-
-runAllTestSuites :: (
-  Show e,
-  Show f
-) => List #[String, {} -> Wish e a, {} -> Wish f b, List (Wish TestResult TestResult)] -> {}
+runAllTestSuites :: (Show e,
+  Show f) => List #[String, {} -> Wish e a, {} -> Wish f b, List (Wish TestResult TestResult)] -> {}
 export runAllTestSuites = (testSuites) => pipe(
   map(
     where {

@@ -4,7 +4,6 @@ import String from "String"
 
 import StringBuilder from "StringBuilder"
 
-
 // --- Construction ---
 
 test(
@@ -36,7 +35,6 @@ test(
   "withCapacity creates a usable empty builder",
   () => assertEquals(StringBuilder.toString(StringBuilder.append("test", StringBuilder.withCapacity(1024))), "test"),
 )
-
 
 // --- Append ---
 
@@ -111,7 +109,6 @@ test(
   },
 )
 
-
 // --- Prepend ---
 
 test(
@@ -143,7 +140,6 @@ test(
   ),
 )
 
-
 // --- Insert ---
 
 test(
@@ -169,7 +165,6 @@ test(
     "hello beautiful world",
   ),
 )
-
 
 // --- Delete / Replace ---
 
@@ -197,7 +192,6 @@ test(
   ),
 )
 
-
 // --- Reverse ---
 
 test(
@@ -220,7 +214,6 @@ test(
   () => assertEquals(StringBuilder.toString(StringBuilder.reverse(StringBuilder.append("a", StringBuilder.new()))), "a"),
 )
 
-
 // --- Clear ---
 
 test(
@@ -235,7 +228,6 @@ test(
     return assertEquals(StringBuilder.toString(StringBuilder.append("new", sb)), "new")
   },
 )
-
 
 // --- Length ---
 
@@ -257,7 +249,6 @@ test(
   () => assertEquals(StringBuilder.length(StringBuilder.append("café", StringBuilder.new())), 5),
 )
 
-
 // --- toString idempotency ---
 
 test(
@@ -274,7 +265,6 @@ test(
   "toString on empty builder returns empty string",
   () => assertEquals(StringBuilder.toString(StringBuilder.new()), ""),
 )
-
 
 // --- Large-input / concat-loop performance test ---
 
@@ -297,7 +287,6 @@ test(
     return assertEquals(fromBuilder, fromRepeat)
   },
 )
-
 
 // --- Round-trip tests ---
 

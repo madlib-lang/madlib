@@ -11,7 +11,6 @@ import {
   updateEntry
 } from "./Context"
 
-
 CONTEXT_POPULATED = {
   versions: {{
     "MadDoc": {
@@ -24,87 +23,108 @@ CONTEXT_POPULATED = {
   sourceLockEntries: Dict.empty
 }
 
-test("findByName               - found", (_) => {
-  expected = {
-    version: Just(Version(1, 0, 0)),
-    range: VersionRange(Version(0, 0, 1), Version(1, 0, 0))
-  }
-  actual = findByName("MadDoc", CONTEXT_POPULATED)
-  return assertEquals(actual, expected)
-})
-
-test("findByName               - not found", (_) => {
-  expected = {
-    version: Nothing,
-    range: AnyVersion
-  }
-  actual = findByName("MadDoc", initialContext)
-  return assertEquals(actual, expected)
-})
-
-test("updateEntry", (_) => {
-  expected = {
-    versions: {{
-      "MadDoc": {
-        version: Just(Version(1, 0, 0)),
-        range: VersionRange(Version(0, 0, 1), Version(1, 0, 0))
-      }
-    }},
-    installedPackages: [],
-    lockEntries: Dict.empty,
-    sourceLockEntries: Dict.empty
-  }
-  actual = updateEntry(
-    "MadDoc",
-    {
+test(
+  "findByName               - found",
+  (_) => {
+    expected = {
       version: Just(Version(1, 0, 0)),
       range: VersionRange(Version(0, 0, 1), Version(1, 0, 0))
-    },
-    initialContext
-  )
-  return assertEquals(actual, expected)
-})
-
-test("addInstalledPackage      - first time", (_) => {
-  expected = {
-    versions: Dict.empty,
-    installedPackages: ["http___url_from_maddoc"],
-    lockEntries: Dict.empty,
-    sourceLockEntries: Dict.empty
+    }
+    actual = findByName("MadDoc", CONTEXT_POPULATED)
+    return assertEquals(actual, expected)
   }
-  actual = addInstalledPackage("http___url_from_maddoc", initialContext)
-  return assertEquals(actual, expected)
-})
+)
 
-test("addInstalledPackage      - second time", (_) => {
-  context = {
-    versions: Dict.empty,
-    installedPackages: ["http___url_from_maddoc"],
-    lockEntries: Dict.empty,
-    sourceLockEntries: Dict.empty
+test(
+  "findByName               - not found",
+  (_) => {
+    expected = {
+      version: Nothing,
+      range: AnyVersion
+    }
+    actual = findByName("MadDoc", initialContext)
+    return assertEquals(actual, expected)
   }
-  expected = {
-    versions: Dict.empty,
-    installedPackages: ["http___url_from_maddoc"],
-    lockEntries: Dict.empty,
-    sourceLockEntries: Dict.empty
-  }
-  actual = addInstalledPackage("http___url_from_maddoc", context)
-  return assertEquals(actual, expected)
-})
+)
 
-test("hasPackageBeenInstalled  - not installed", (_) => {
-  actual = hasPackageBeenInstalled("http___url_from_maddoc", initialContext)
-  return assertEquals(actual, false)
-})
-
-test("hasPackageBeenInstalled  - installed", (_) => {
-  context = {
-    versions: Dict.empty,
-    installedPackages: ["http___url_from_maddoc"],
-    lockEntries: Dict.empty,
-    sourceLockEntries: Dict.empty
+test(
+  "updateEntry",
+  (_) => {
+    expected = {
+      versions: {{
+        "MadDoc": {
+          version: Just(Version(1, 0, 0)),
+          range: VersionRange(Version(0, 0, 1), Version(1, 0, 0))
+        }
+      }},
+      installedPackages: [],
+      lockEntries: Dict.empty,
+      sourceLockEntries: Dict.empty
+    }
+    actual = updateEntry(
+      "MadDoc",
+      {
+        version: Just(Version(1, 0, 0)),
+        range: VersionRange(Version(0, 0, 1), Version(1, 0, 0))
+      },
+      initialContext
+    )
+    return assertEquals(actual, expected)
   }
-  actual = hasPackageBeenInstalled("http___url_from_maddoc", context)
-  return assertEquals(actual, true)
-})
+)
+
+test(
+  "addInstalledPackage      - first time",
+  (_) => {
+    expected = {
+      versions: Dict.empty,
+      installedPackages: ["http___url_from_maddoc"],
+      lockEntries: Dict.empty,
+      sourceLockEntries: Dict.empty
+    }
+    actual = addInstalledPackage("http___url_from_maddoc", initialContext)
+    return assertEquals(actual, expected)
+  }
+)
+
+test(
+  "addInstalledPackage      - second time",
+  (_) => {
+    context = {
+      versions: Dict.empty,
+      installedPackages: ["http___url_from_maddoc"],
+      lockEntries: Dict.empty,
+      sourceLockEntries: Dict.empty
+    }
+    expected = {
+      versions: Dict.empty,
+      installedPackages: ["http___url_from_maddoc"],
+      lockEntries: Dict.empty,
+      sourceLockEntries: Dict.empty
+    }
+    actual = addInstalledPackage("http___url_from_maddoc", context)
+    return assertEquals(actual, expected)
+  }
+)
+
+test(
+  "hasPackageBeenInstalled  - not installed",
+  (_) => {
+    actual = hasPackageBeenInstalled("http___url_from_maddoc", initialContext)
+    return assertEquals(actual, false)
+  }
+)
+
+test(
+  "hasPackageBeenInstalled  - installed",
+  (_) => {
+    context = {
+      versions: Dict.empty,
+      installedPackages: ["http___url_from_maddoc"],
+      lockEntries: Dict.empty,
+      sourceLockEntries: Dict.empty
+    }
+    actual = hasPackageBeenInstalled("http___url_from_maddoc", context)
+    return assertEquals(actual, true)
+  }
+)

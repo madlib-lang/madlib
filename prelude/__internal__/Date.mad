@@ -10,7 +10,6 @@ derive Comparable LocalDateTime
  */
 export type DateTime = DateTime(Integer)
 
-
 /**
  * The LocalDateTime type represents a date and time for
  * the timezone of the local machine.
@@ -18,7 +17,6 @@ export type DateTime = DateTime(Integer)
  * @since 0.15.0
  */
 export type LocalDateTime = LocalDateTime(Integer)
-
 
 /**
  * Date info is a record representation of a DateTime with
@@ -41,7 +39,6 @@ export alias DateInfo = {
   month :: Integer,
   year :: Integer,
 }
-
 
 /**
  * TimeUnit type used for some operations on dates
@@ -120,7 +117,6 @@ fromDateInfoFFI = (dateInfo) => #- {
 now :: {} -> DateTime
 export now = pipe(nowFFI, DateTime)
 
-
 /**
  * Converts a DateTime to a String in ISO format:
  * {year}-{month}-{day}T{hours}:{minutes}:{seconds}.{milliseconds}Z
@@ -135,7 +131,6 @@ export toISOString = (date) => pipe(
   toISOStringFFI
 )(date)
 
-
 /**
  * Returns the inner integer timestamp of a DateTime
  *
@@ -144,11 +139,10 @@ export toISOString = (date) => pipe(
  * getTimeStamp(now())
  */
 getTimestamp :: DateTime -> Integer
-export getTimestamp = (date) => where(date) {
+export getTimestamp = (date) => where (date) {
   DateTime(t) =>
     t
 }
-
 
 /**
  * Converts a DateTime value to a DateInfo record, allowing to easily read
@@ -163,7 +157,6 @@ export toDateInfo = (date) => pipe(
   getTimestamp,
   toDateInfoFFI
 )(date)
-
 
 /**
  * Creates a DateTime value from a DateInfo record.
@@ -187,7 +180,6 @@ export fromDateInfo = (dateInfo) => pipe(
   DateTime
 )(dateInfo)
 
-
 /**
  * Adds a temporal value to a DateTime
  *
@@ -196,7 +188,7 @@ export fromDateInfo = (dateInfo) => pipe(
  * add(1, Hour, DateTime(0)) // DateTime(3600000)
  */
 add :: Integer -> TimeUnit -> DateTime -> DateTime
-export add  = (x, unit, date) => where(unit) {
+export add = (x, unit, date) => where (unit) {
   Millisecond =>
     DateTime(getTimestamp(date) + x)
 

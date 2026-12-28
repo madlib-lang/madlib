@@ -19,7 +19,6 @@ import MadlibLock from "./MadlibLock"
 import { Exact, LatestPatch } from "./MadlibLock"
 import Version from "./Version"
 
-
 export alias ResolutionOverride = {
   name :: String,
   version :: String,
@@ -30,7 +29,6 @@ export alias Options = {
   overrides :: List ResolutionOverride,
 }
 
-
 // (version, url) — candidates are ordered by URL so duplicate versions always
 // resolve to the same source.
 export type VersionChoice = VersionChoice(String, String)
@@ -40,10 +38,12 @@ export versionChoices = (name, packages) => pipe(
   Dictionary.keys,
   List.sort,
   List.reduce(
-    (acc, url) => where(Dictionary.get(url, packages)) {
+    (acc, url) => where (Dictionary.get(url, packages)) {
       Just(entry) =>
         entry.name == name && !List.any(
-          (vc) => where(vc) { VersionChoice(v, _) => v == entry.version },
+          (vc) => where (vc) {
+            VersionChoice(v, _) => v == entry.version
+          },
           acc
         )
           ? [...acc, VersionChoice(entry.version, url)]
@@ -54,12 +54,15 @@ export versionChoices = (name, packages) => pipe(
   )
 )(packages)
 
-
 choiceVersion :: VersionChoice -> String
-choiceVersion = where { VersionChoice(version, _) => version }
+choiceVersion = where {
+  VersionChoice(version, _) => version
+}
 
 choiceUrl :: VersionChoice -> String
-choiceUrl = where { VersionChoice(_, url) => url }
+choiceUrl = where {
+  VersionChoice(_, url) => url
+}
 
 choiceForVersion :: String -> List VersionChoice -> Maybe VersionChoice
 choiceForVersion = (version, choices) => List.find(
@@ -75,7 +78,7 @@ choiceForResolution = (resolution, choices) => List.find(
 
 parsedChoices :: List VersionChoice -> List #[Version.Version, VersionChoice]
 parsedChoices = List.mapMaybe(
-  (choice) => where(Version.parse(choiceVersion(choice))) {
+  (choice) => where (Version.parse(choiceVersion(choice))) {
     Just(version) => Just(#[version, choice])
     Nothing => Nothing
   }
@@ -84,9 +87,9 @@ parsedChoices = List.mapMaybe(
 samePatchLine :: List VersionChoice -> Boolean
 samePatchLine = (choices) => {
   parsed = parsedChoices(choices)
-  return List.length(parsed) == List.length(choices) && where(parsed) {
+  return List.length(parsed) == List.length(choices) && where (parsed) {
     [#[first, _], ...rest] => List.all(
-      (pair) => where(pair) {
+      (pair) => where (pair) {
         #[version, _] =>
           Version.getMajor(version) == Version.getMajor(first)
           && Version.getMinor(version) == Version.getMinor(first)
@@ -98,34 +101,44 @@ samePatchLine = (choices) => {
 }
 
 latestPatchChoice :: List VersionChoice -> Maybe VersionChoice
-latestPatchChoice = (choices) => where(parsedChoices(choices)) {
-  [first, ...rest] => Just(where(List.reduce(
-    (best, candidate) => where(#[best, candidate]) {
-      #[#[bestVersion, _], #[candidateVersion, _]] =>
-        ge(candidateVersion, bestVersion) ? candidate : best
-    },
-    first,
-    rest
-  )) { #[_, choice] => choice })
+latestPatchChoice = (choices) => where (parsedChoices(choices)) {
+  [first, ...rest] => Just(
+    where (
+      List.reduce(
+        (best, candidate) => where (#[best, candidate]) {
+          #[#[bestVersion, _], #[candidateVersion, _]] =>
+            ge(candidateVersion, bestVersion) ? candidate : best
+        },
+        first,
+        rest
+      )
+    ) {
+      #[_, choice] => choice
+    }
+  )
   _ => Nothing
 }
-
 
 pickForConflict :: String -> Dictionary String LockEntry -> List String -> String -> Wish {} VersionChoice
 pickForConflict = (rootLabel, packages, rootDeps, conflictedName) => {
   choices = versionChoices(conflictedName, packages)
   options = map(
-    (vc) => #[vc, ConflictAnalysis.findPathsToVersion(
-      conflictedName,
-      choiceVersion(vc),
-      packages,
-      [],
-      rootDeps
-    )],
+    (vc) => #[
+      vc,
+      ConflictAnalysis.findPathsToVersion(
+        conflictedName,
+        choiceVersion(vc),
+        packages,
+        [],
+        rootDeps
+      )
+    ],
     choices
   )
   totalMenuLines = 6 + List.reduce(
-    (sum, opt) => where(opt) { #[_, chains] => sum + 1 + List.length(chains) },
+    (sum, opt) => where (opt) {
+      #[_, chains] => sum + 1 + List.length(chains)
+    },
     0,
     options
   )
@@ -163,38 +176,39 @@ pickForConflict = (rootLabel, packages, rootDeps, conflictedName) => {
     renderedLines := totalMenuLines
   }
 
-  return Wish((reject, resolve) => {
-    Terminal.enableTTYRawMode({})
-    render({})
-    n = List.length(options)
-    cleanup = () => {
-      where(handlerId) {
-        Just(hid) => Terminal.clearKeyPressedHandler(hid)
-        Nothing => {}
+  return Wish(
+    (reject, resolve) => {
+      Terminal.enableTTYRawMode({})
+      render({})
+      n = List.length(options)
+      cleanup = () => {
+        where (handlerId) {
+          Just(hid) => Terminal.clearKeyPressedHandler(hid)
+          Nothing => {}
+        }
+        Terminal.disableTTYRawMode({})
       }
-      Terminal.disableTTYRawMode({})
+      cb = (key) => if (key == "\x1b[A" || key == "k") do {
+        selectedIndex := selectedIndex > 0 ? selectedIndex - 1 : n - 1
+        render({})
+      } else if (key == "\x1b[B" || key == "j") do {
+        selectedIndex := selectedIndex < n - 1 ? selectedIndex + 1 : 0
+        render({})
+      } else if (key == "\r") do {
+        cleanup({})
+        where (List.nth(selectedIndex, choices)) {
+          Just(choice) => resolve(choice)
+          Nothing => reject({})
+        }
+      } else if (key == "\x03") do {
+        cleanup({})
+        reject({})
+      } else {}
+      handlerId := Just(Terminal.onKeyPressed(cb))
+      return cleanup
     }
-    cb = (key) => if (key == "\x1b[A" || key == "k") do {
-      selectedIndex := selectedIndex > 0 ? selectedIndex - 1 : n - 1
-      render({})
-    } else if (key == "\x1b[B" || key == "j") do {
-      selectedIndex := selectedIndex < n - 1 ? selectedIndex + 1 : 0
-      render({})
-    } else if (key == "\r") do {
-      cleanup({})
-      where(List.nth(selectedIndex, choices)) {
-        Just(choice) => resolve(choice)
-        Nothing => reject({})
-      }
-    } else if (key == "\x03") do {
-      cleanup({})
-      reject({})
-    } else {}
-    handlerId := Just(Terminal.onKeyPressed(cb))
-    return cleanup
-  })
+  )
 }
-
 
 pruneConflict :: String -> String -> Dictionary String LockEntry -> Dictionary String LockEntry
 export pruneConflict = (conflictedName, chosenUrl, packages) => Dictionary.reduce(
@@ -245,44 +259,46 @@ staleResolution = (name, resolution, choices) => {
 resolveName :: Options -> String -> List String -> Dictionary String LockEntry -> Dictionary String String -> MadlibLock -> String -> Wish String MadlibLock
 resolveName = (options, rootLabel, rootDeps, originalPackages, overrides, lock, name) => {
   choices = versionChoices(name, originalPackages)
-  return where(Dictionary.get(name, overrides)) {
-    Just(requestedVersion) => where(choiceForVersion(requestedVersion, choices)) {
+  return where (Dictionary.get(name, overrides)) {
+    Just(requestedVersion) => where (choiceForVersion(requestedVersion, choices)) {
       Just(choice) => of(applyChoice(name, Exact, choice, lock))
       Nothing => invalidResolution(name, requestedVersion, choices)
     }
 
-    Nothing => where(Dictionary.get(name, lock.resolutions)) {
-      Just(resolution) => where(resolution.strategy) {
-        Exact => where(choiceForResolution(resolution, choices)) {
+    Nothing => where (Dictionary.get(name, lock.resolutions)) {
+      Just(resolution) => where (resolution.strategy) {
+        Exact => where (choiceForResolution(resolution, choices)) {
           Just(choice) => of(applyChoice(name, Exact, choice, lock))
           Nothing => staleResolution(name, resolution, choices)
         }
 
         LatestPatch => samePatchLine(choices)
-          ? where(latestPatchChoice(choices)) {
-              Just(choice) => of(applyChoice(name, LatestPatch, choice, lock))
-              Nothing => staleResolution(name, resolution, choices)
-            }
+          ? where (latestPatchChoice(choices)) {
+            Just(choice) => of(applyChoice(name, LatestPatch, choice, lock))
+            Nothing => staleResolution(name, resolution, choices)
+          }
           : staleResolution(name, resolution, choices)
       }
 
       Nothing => List.length(choices) <= 1
         ? of(lock)
         : samePatchLine(choices)
-          ? where(latestPatchChoice(choices)) {
-              Just(choice) => do {
-                IO.putLine(Color.green(
+          ? where (latestPatchChoice(choices)) {
+            Just(choice) => do {
+              IO.putLine(
+                Color.green(
                   `Automatically resolved ${name}@${choiceVersion(choice)} (latest compatible patch).`
-                ))
-                return of(applyChoice(name, LatestPatch, choice, lock))
-              }
-              Nothing => bad(`Could not resolve patch versions for '${name}'`)
+                )
+              )
+              return of(applyChoice(name, LatestPatch, choice, lock))
             }
+            Nothing => bad(`Could not resolve patch versions for '${name}'`)
+          }
           : options.interactive
             ? pipe(
-                mapRej(always("Conflict resolution was cancelled")),
-                map((choice) => applyChoice(name, Exact, choice, lock))
-              )(pickForConflict(rootLabel, originalPackages, rootDeps, name))
+              mapRej(always("Conflict resolution was cancelled")),
+              map((choice) => applyChoice(name, Exact, choice, lock))
+            )(pickForConflict(rootLabel, originalPackages, rootDeps, name))
             : bad(`Dependency conflict '${name}' requires an explicit resolution`)
     }
   }
@@ -308,7 +324,6 @@ printGuidance = (madlibDotJson, lock, message) => {
   )
 }
 
-
 run :: Config -> Options -> MadlibDotJson -> MadlibLock -> Wish String MadlibLock
 export run = (config, options, madlibDotJson, lock) => {
   rootLabel = `${Color.bold(madlibDotJson.name)}@${Version.showVersion(madlibDotJson.version)}`
@@ -329,7 +344,7 @@ export run = (config, options, madlibDotJson, lock) => {
   return options.interactive && !config.isTTY({})
     ? bad("Interactive conflict resolution requires a TTY; use --resolve PACKAGE@VERSION")
     : !List.isEmpty(unknownOverrides)
-      ? where(unknownOverrides) {
+      ? where (unknownOverrides) {
         [first, ..._] => bad(`Cannot resolve unknown package '${first.name}'`)
         _ => bad("Invalid resolution")
       }
@@ -339,9 +354,11 @@ export run = (config, options, madlibDotJson, lock) => {
           startingLock
         ),
         map(MadlibLock.normalizeDependencies(originalPackages)),
-        mapRej((message) => {
-          printGuidance(madlibDotJson, lock, message)
-          return message
-        })
+        mapRej(
+          (message) => {
+            printGuidance(madlibDotJson, lock, message)
+            return message
+          }
+        )
       )(names)
 }

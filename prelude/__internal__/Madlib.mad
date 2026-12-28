@@ -11,8 +11,6 @@
 import type { Type, RecordBase, Kind } from "__BUILTINS__"
 import { TVar, TCon, TApp, TRecord, NoBase, Base, Star, Kfun } from "__BUILTINS__"
 
-
-
 // -----------------------------------------------------------
 // Local helpers (kept private to Madlib so they don't leak as
 // general-purpose utilities — `List.map` / `String.join` exist
@@ -21,7 +19,7 @@ import { TVar, TCon, TApp, TRecord, NoBase, Base, Star, Kfun } from "__BUILTINS_
 // -----------------------------------------------------------
 
 mapList :: (a -> b) -> List a -> List b
-mapList = (f, list) => where(list) {
+mapList = (f, list) => where (list) {
   [a, ...xs] =>
     [f(a), ...mapList(f, xs)]
 
@@ -29,9 +27,8 @@ mapList = (f, list) => where(list) {
     []
 }
 
-
 joinStrings :: String -> List String -> String
-joinStrings = (separator, items) => where(items) {
+joinStrings = (separator, items) => where (items) {
   [] =>
     ""
 
@@ -41,7 +38,6 @@ joinStrings = (separator, items) => where(items) {
   [a, ...xs] =>
     a <> separator <> joinStrings(separator, xs)
 }
-
 
 // -----------------------------------------------------------
 // Tuple-constructor recognition.
@@ -53,28 +49,27 @@ joinStrings = (separator, items) => where(items) {
 // -----------------------------------------------------------
 
 isTupleConName :: String -> Boolean
-isTupleConName = (name) => where(name) {
-  "(,)"          => true
-  "(,,)"         => true
-  "(,,,)"        => true
-  "(,,,,)"       => true
-  "(,,,,,)"      => true
-  "(,,,,,,)"     => true
-  "(,,,,,,,)"    => true
-  "(,,,,,,,,)"   => true
-  "(,,,,,,,,,)"  => true
+isTupleConName = (name) => where (name) {
+  "(,)" => true
+  "(,,)" => true
+  "(,,,)" => true
+  "(,,,,)" => true
+  "(,,,,,)" => true
+  "(,,,,,,)" => true
+  "(,,,,,,,)" => true
+  "(,,,,,,,,)" => true
+  "(,,,,,,,,,)" => true
   "(,,,,,,,,,,)" => true
   "(,,,,,,,,,,,)" => true
-  _              => false
+  _ => false
 }
-
 
 // Flatten a left-associated `TApp` chain into the head plus its arg list.
 // `TApp (TApp (TApp (TCon "(,,)") a) b) c` becomes `#[TCon "(,,)", [a, b, c]]`.
 flattenTApp :: Type -> #[Type, List Type]
-flattenTApp = (t) => where(t) {
+flattenTApp = (t) => where (t) {
   TApp(left, right) =>
-    where(flattenTApp(left)) {
+    where (flattenTApp(left)) {
       #[head, args] =>
         #[head, [...args, right]]
     }
@@ -82,7 +77,6 @@ flattenTApp = (t) => where(t) {
   _ =>
     #[t, []]
 }
-
 
 // -----------------------------------------------------------
 // Pretty printer
@@ -94,14 +88,13 @@ flattenTApp = (t) => where(t) {
 // is `a`) it doesn't, and in `Maybe Int -> b` the LHS is a non-function
 // application that doesn't need them either.
 isFunctionType :: Type -> Boolean
-isFunctionType = (t) => where(t) {
+isFunctionType = (t) => where (t) {
   TApp(TApp(TCon("->", _, _), _), _) =>
     true
 
   _ =>
     false
 }
-
 
 // True if the type, rendered as a term, would need parentheses when
 // substituted into an argument position of a *type application* (like
@@ -111,7 +104,7 @@ isFunctionType = (t) => where(t) {
 // constructors, records (`{ ... }`), and tuples (`#[...]`). Anything that
 // renders as a juxtaposition (`List a`, `Maybe Int`, `a -> b`, `f a`) does.
 needsTypeParens :: Type -> Boolean
-needsTypeParens = (t) => where(t) {
+needsTypeParens = (t) => where (t) {
   TVar(_, _) =>
     false
 
@@ -122,31 +115,29 @@ needsTypeParens = (t) => where(t) {
     false
 
   TApp(_, _) =>
-    where(flattenTApp(t)) {
+    where (flattenTApp(t)) {
       #[TCon(name, _, _), _] =>
-        // tuple constructors render with self-contained `#[...]`, so no
-        // parens needed; everything else (List a, Maybe a, Either a b,
-        // a -> b, ...) is a juxtaposition and needs parens.
+      // tuple constructors render with self-contained `#[...]`, so no
+      // parens needed; everything else (List a, Maybe a, Either a b,
+      // a -> b, ...) is a juxtaposition and needs parens.
         !isTupleConName(name)
 
       _ =>
-        // non-TCon head (e.g. type variable applied to something like
-        // `f a`): also a juxtaposition, parens needed.
+      // non-TCon head (e.g. type variable applied to something like
+      // `f a`): also a juxtaposition, parens needed.
         true
     }
 }
 
-
 renderFieldString :: String -> #[String, Type] -> String
-renderFieldString = (prefix, field) => where(field) {
+renderFieldString = (prefix, field) => where (field) {
   #[fieldName, fieldType] =>
     prefix <> fieldName <> " :: " <> renderType(fieldType)
 }
 
-
 renderRecordString :: RecordBase -> List #[String, Type] -> List #[String, Type] -> String
 renderRecordString = (base, fields, optionalFields) => {
-  basePart = where(base) {
+  basePart = where (base) {
     NoBase =>
       ""
 
@@ -157,38 +148,36 @@ renderRecordString = (base, fields, optionalFields) => {
   fieldsPart = joinStrings(", ", mapList((field) => renderFieldString("", field), fields))
   optionalFieldsPart = joinStrings(", ", mapList((field) => renderFieldString("?", field), optionalFields))
 
-  return where(#[basePart, fieldsPart, optionalFieldsPart]) {
-    #[ "", "", "" ] =>
+  return where (#[basePart, fieldsPart, optionalFieldsPart]) {
+    #["", "", ""] =>
       "{}"
 
-    #[ baseOnly, "", "" ] =>
+    #[baseOnly, "", ""] =>
       "{ " <> baseOnly <> " }"
 
-    #[ "", fieldsOnly, "" ] =>
+    #["", fieldsOnly, ""] =>
       "{ " <> fieldsOnly <> " }"
 
-    #[ "", "", optionalOnly ] =>
+    #["", "", optionalOnly] =>
       "{ " <> optionalOnly <> " }"
 
-    #[ baseOnly, fieldsOnly, "" ] =>
+    #[baseOnly, fieldsOnly, ""] =>
       "{ " <> baseOnly <> ", " <> fieldsOnly <> " }"
 
-    #[ baseOnly, "", optionalOnly ] =>
+    #[baseOnly, "", optionalOnly] =>
       "{ " <> baseOnly <> ", " <> optionalOnly <> " }"
 
-    #[ "", fieldsOnly, optionalOnly ] =>
+    #["", fieldsOnly, optionalOnly] =>
       "{ " <> fieldsOnly <> ", " <> optionalOnly <> " }"
 
-    #[ baseOnly, fieldsOnly, optionalOnly ] =>
+    #[baseOnly, fieldsOnly, optionalOnly] =>
       "{ " <> baseOnly <> ", " <> fieldsOnly <> ", " <> optionalOnly <> " }"
   }
 }
 
-
 renderTuple :: List Type -> String
 renderTuple = (parts) =>
-  "#[" <> joinStrings(", ", mapList(renderType, parts)) <> "]"
-
+      "#[" <> joinStrings(", ", mapList(renderType, parts)) <> "]"
 
 // Render the type `t` as the LEFT operand of `->`. Because `->` is
 // right-associative in Madlib's surface syntax, the LHS is the
@@ -202,13 +191,12 @@ renderArrowLeft = (t) =>
     ? "(" <> renderType(t) <> ")"
     : renderType(t)
 
-
 // Render `Head arg1 arg2 ... argN` flat, parenthesising each arg as
 // needed via `renderTypeArg`. This avoids the wrong nesting that we'd get
 // by recursing structurally on `TApp(left, right)` (which would produce
 // `(Either (Maybe a)) Boolean` instead of `Either (Maybe a) Boolean`).
 renderHeadApp :: String -> List Type -> String
-renderHeadApp = (head, parts) => where(parts) {
+renderHeadApp = (head, parts) => where (parts) {
   [] =>
     head
 
@@ -216,9 +204,8 @@ renderHeadApp = (head, parts) => where(parts) {
     head <> " " <> joinStrings(" ", mapList(renderTypeArg, parts))
 }
 
-
 renderType :: Type -> String
-renderType = (t) => where(t) {
+renderType = (t) => where (t) {
   TVar(name, _) =>
     name
 
@@ -227,7 +214,6 @@ renderType = (t) => where(t) {
 
   TRecord(fields, base, optionalFields) =>
     renderRecordString(base, fields, optionalFields)
-
   // Arrow case is handled directly (rather than via `flattenTApp`)
   // because Madlib's pattern compiler currently miscompiles
   // `#[TCon("->", _, _), [arg, ret]]` — the nested `[arg, ret]` inside a tuple
@@ -236,7 +222,6 @@ renderType = (t) => where(t) {
   // as `a -> b -> c` (right-associative) rather than `a -> (b -> c)`.
   TApp(TApp(TCon("->", _, _), arg), ret) =>
     renderArrowLeft(arg) <> " -> " <> renderType(ret)
-
   // Non-arrow `TApp`s go through `flattenTApp` so we render the
   // application chain flat (`F a b c`) rather than nested
   // (`((F a) b) c`).  We dispatch on the head:
@@ -246,7 +231,7 @@ renderType = (t) => where(t) {
   //   - other   : non-`TCon` head (e.g. higher-kinded `f a`), recurse
   //               structurally on `left`/`right`.
   TApp(left, right) =>
-    where(flattenTApp(t)) {
+    where (flattenTApp(t)) {
       #[TCon(name, _, _), parts] =>
         isTupleConName(name)
           ? renderTuple(parts)
@@ -257,17 +242,14 @@ renderType = (t) => where(t) {
     }
 }
 
-
 renderTypeArg :: Type -> String
 renderTypeArg = (t) =>
   needsTypeParens(t)
     ? "(" <> renderType(t) <> ")"
     : renderType(t)
 
-
 prettyPrintType :: Type -> String
 export prettyPrintType = renderType
-
 
 // Public API used by `typeof`-using code: `Madlib.printType(typeof x)`.
 printType :: Type -> String

@@ -10,7 +10,6 @@ import { OK } from "Http"
 import type { Config } from "./Config"
 import { parseGitHubTagUrl, buildNewUrl, applyUpgrades } from "./Upgrade"
 
-
 baseConfig :: Config
 baseConfig = {
   readFile: (_) => good(""),
@@ -30,46 +29,57 @@ baseConfig = {
   now: (_) => 0,
 }
 
-
 // ---- parseGitHubTagUrl -------------------------------------------------------
 
 GITHUB_TAG_URL = "https://github.com/owner/repo/archive/refs/tags/v1.2.3.zip"
 
-test("parseGitHubTagUrl - valid GitHub archive tag URL returns Just", (_) =>
-  assertEquals(
-    parseGitHubTagUrl(GITHUB_TAG_URL),
-    Just({ owner: "owner", repo: "repo", currentTag: "v1.2.3" })
-  )
+test(
+  "parseGitHubTagUrl - valid GitHub archive tag URL returns Just",
+  (_) =>
+    assertEquals(
+      parseGitHubTagUrl(GITHUB_TAG_URL),
+      Just({ owner: "owner", repo: "repo", currentTag: "v1.2.3" })
+    )
 )
 
-test("parseGitHubTagUrl - non-GitHub URL returns Nothing", (_) =>
-  assertEquals(parseGitHubTagUrl("https://example.com/pkg.zip"), Nothing)
+test(
+  "parseGitHubTagUrl - non-GitHub URL returns Nothing",
+  (_) =>
+    assertEquals(parseGitHubTagUrl("https://example.com/pkg.zip"), Nothing)
 )
 
-test("parseGitHubTagUrl - GitHub URL without tags path returns Nothing", (_) =>
-  assertEquals(parseGitHubTagUrl("https://github.com/owner/repo"), Nothing)
+test(
+  "parseGitHubTagUrl - GitHub URL without tags path returns Nothing",
+  (_) =>
+    assertEquals(parseGitHubTagUrl("https://github.com/owner/repo"), Nothing)
 )
 
-test("parseGitHubTagUrl - GitHub URL missing refs/tags segment returns Nothing", (_) =>
-  assertEquals(
-    parseGitHubTagUrl("https://github.com/owner/repo/archive/v1.2.3.zip"),
-    Nothing
-  )
+test(
+  "parseGitHubTagUrl - GitHub URL missing refs/tags segment returns Nothing",
+  (_) =>
+    assertEquals(
+      parseGitHubTagUrl("https://github.com/owner/repo/archive/v1.2.3.zip"),
+      Nothing
+    )
 )
-
 
 // ---- buildNewUrl ------------------------------------------------------------
 
-test("buildNewUrl - constructs correct GitHub archive URL for given tag", (_) => {
-  expected = "https://github.com/myorg/mypkg/archive/refs/tags/v2.0.0.zip"
-  return assertEquals(buildNewUrl({ owner: "myorg", repo: "mypkg", currentTag: "v1.0.0" }, "v2.0.0"), expected)
-})
+test(
+  "buildNewUrl - constructs correct GitHub archive URL for given tag",
+  (_) => {
+    expected = "https://github.com/myorg/mypkg/archive/refs/tags/v2.0.0.zip"
+    return assertEquals(buildNewUrl({ owner: "myorg", repo: "mypkg", currentTag: "v1.0.0" }, "v2.0.0"), expected)
+  }
+)
 
-test("buildNewUrl - preserves owner and repo in new URL", (_) => {
-  url = buildNewUrl({ owner: "acme", repo: "widget", currentTag: "1.0.0" }, "2.0.0")
-  return assertEquals(String.contains("acme/widget", url), true)
-})
-
+test(
+  "buildNewUrl - preserves owner and repo in new URL",
+  (_) => {
+    url = buildNewUrl({ owner: "acme", repo: "widget", currentTag: "1.0.0" }, "2.0.0")
+    return assertEquals(String.contains("acme/widget", url), true)
+  }
+)
 
 // ---- applyUpgrades ----------------------------------------------------------
 
@@ -94,93 +104,106 @@ MADLIB_JSON_WITH_DEP = `{
 
 LOCK_JSON = "{\"lockfileVersion\":1,\"packages\":{\"" ++ CURRENT_URL ++ "\":{\"name\":\"pkg\",\"version\":\"1.0.0\",\"buildHash\":\"aaa\",\"versionHash\":\"bbb\",\"dependencies\":[]}}}"
 
-
-test("applyUpgrades - replaces old URL with new URL in madlib.json", (_) => {
-  written = ""
-  config = {
-    ...baseConfig,
-    readFile: (path) => path == "madlib.json" ? good(MADLIB_JSON_WITH_DEP) : good("{}"),
-    writeFile: (path, content) => {
-      if (path == "madlib.json") {
-        written := content
-        return {}
-      }
-      return good({})
-    },
+test(
+  "applyUpgrades - replaces old URL with new URL in madlib.json",
+  (_) => {
+    written = ""
+    config = {
+      ...baseConfig,
+      readFile: (path) => path == "madlib.json" ? good(MADLIB_JSON_WITH_DEP) : good("{}"),
+      writeFile: (path, content) => {
+        if (path == "madlib.json") {
+          written := content
+          return {}
+        }
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
+      chain((_) => assertEquals(String.contains(NEW_URL, written), true))
+    )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
   }
-  return pipe(
-    mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
-    chain((_) => assertEquals(String.contains(NEW_URL, written), true))
-  )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
-})
+)
 
-test("applyUpgrades - old URL is no longer present in updated madlib.json", (_) => {
-  written = ""
-  config = {
-    ...baseConfig,
-    readFile: (path) => path == "madlib.json" ? good(MADLIB_JSON_WITH_DEP) : good("{}"),
-    writeFile: (path, content) => {
-      if (path == "madlib.json") {
-        written := content
-        return {}
-      }
-      return good({})
-    },
+test(
+  "applyUpgrades - old URL is no longer present in updated madlib.json",
+  (_) => {
+    written = ""
+    config = {
+      ...baseConfig,
+      readFile: (path) => path == "madlib.json" ? good(MADLIB_JSON_WITH_DEP) : good("{}"),
+      writeFile: (path, content) => {
+        if (path == "madlib.json") {
+          written := content
+          return {}
+        }
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
+      chain((_) => assertEquals(String.contains(CURRENT_URL, written), false))
+    )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
   }
-  return pipe(
-    mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
-    chain((_) => assertEquals(String.contains(CURRENT_URL, written), false))
-  )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
-})
+)
 
-test("applyUpgrades - removes old URL key from lock file", (_) => {
-  writtenLock = ""
-  config = {
-    ...baseConfig,
-    readFile: (path) => path == "./madlib.lock" ? good(LOCK_JSON) : good(MADLIB_JSON_WITH_DEP),
-    writeFile: (path, content) => {
-      if (path == "./madlib.lock") {
-        writtenLock := content
-        return {}
-      }
-      return good({})
-    },
+test(
+  "applyUpgrades - removes old URL key from lock file",
+  (_) => {
+    writtenLock = ""
+    config = {
+      ...baseConfig,
+      readFile: (path) => path == "./madlib.lock" ? good(LOCK_JSON) : good(MADLIB_JSON_WITH_DEP),
+      writeFile: (path, content) => {
+        if (path == "./madlib.lock") {
+          writtenLock := content
+          return {}
+        }
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
+      chain((_) => assertEquals(String.contains(CURRENT_URL, writtenLock), false))
+    )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
   }
-  return pipe(
-    mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
-    chain((_) => assertEquals(String.contains(CURRENT_URL, writtenLock), false))
-  )(applyUpgrades(config, [UPGRADE_CANDIDATE]))
-})
+)
 
-test("applyUpgrades - empty selection still writes madlib.json with same dep URL", (_) => {
-  written = ""
-  config = {
-    ...baseConfig,
-    readFile: (_) => good(MADLIB_JSON_WITH_DEP),
-    writeFile: (path, content) => {
-      if (path == "madlib.json") {
-        written := content
-        return {}
-      }
-      return good({})
-    },
+test(
+  "applyUpgrades - empty selection still writes madlib.json with same dep URL",
+  (_) => {
+    written = ""
+    config = {
+      ...baseConfig,
+      readFile: (_) => good(MADLIB_JSON_WITH_DEP),
+      writeFile: (path, content) => {
+        if (path == "madlib.json") {
+          written := content
+          return {}
+        }
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
+      chain((_) => assertEquals(String.contains(CURRENT_URL, written), true))
+    )(applyUpgrades(config, []))
   }
-  return pipe(
-    mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
-    chain((_) => assertEquals(String.contains(CURRENT_URL, written), true))
-  )(applyUpgrades(config, []))
-})
+)
 
-test("applyUpgrades - multiple candidates all get applied", (_) => {
-  written = ""
-  candidate2 = {
-    packageName: "other",
-    currentVersion: "0.1.0",
-    currentUrl: "https://github.com/example/other/archive/refs/tags/v0.1.0.zip",
-    newUrl: "https://github.com/example/other/archive/refs/tags/v0.2.0.zip",
-    latestTag: "v0.2.0",
-  }
-  jsonWithTwo = `{
+test(
+  "applyUpgrades - multiple candidates all get applied",
+  (_) => {
+    written = ""
+    candidate2 = {
+      packageName: "other",
+      currentVersion: "0.1.0",
+      currentUrl: "https://github.com/example/other/archive/refs/tags/v0.1.0.zip",
+      newUrl: "https://github.com/example/other/archive/refs/tags/v0.2.0.zip",
+      latestTag: "v0.2.0",
+    }
+    jsonWithTwo = `{
   "name": "my-app",
   "version": "1.0.0",
   "main": "src/Main.mad",
@@ -189,19 +212,20 @@ test("applyUpgrades - multiple candidates all get applied", (_) => {
     { "url": "https://github.com/example/other/archive/refs/tags/v0.1.0.zip" }
   ]
 }`
-  config = {
-    ...baseConfig,
-    readFile: (path) => path == "madlib.json" ? good(jsonWithTwo) : good("{}"),
-    writeFile: (path, content) => {
-      if (path == "madlib.json") {
-        written := content
-        return {}
-      }
-      return good({})
-    },
+    config = {
+      ...baseConfig,
+      readFile: (path) => path == "madlib.json" ? good(jsonWithTwo) : good("{}"),
+      writeFile: (path, content) => {
+        if (path == "madlib.json") {
+          written := content
+          return {}
+        }
+        return good({})
+      },
+    }
+    return pipe(
+      mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
+      chain((_) => assertEquals(String.contains(NEW_URL, written) && String.contains("v0.2.0", written), true))
+    )(applyUpgrades(config, [UPGRADE_CANDIDATE, candidate2]))
   }
-  return pipe(
-    mapRej(always(ErrorWithMessage("applyUpgrades failed"))),
-    chain((_) => assertEquals(String.contains(NEW_URL, written) && String.contains("v0.2.0", written), true))
-  )(applyUpgrades(config, [UPGRADE_CANDIDATE, candidate2]))
-})
+)

@@ -10,7 +10,6 @@ import ByteArray from "ByteArray"
 import { Version } from "./Version"
 import { load, parse } from "./MadlibDotJson"
 
-
 MADLIB_DOT_JSON_MINIMAL = `{
   "name": "SamplePackage",
   "version": "0.1.7",
@@ -25,11 +24,110 @@ MADLIB_DOT_JSON_WRONG_VERSION = `{
 }
 `
 
-test("parse", (_) => pipe(
-  parse,
-  bichain(
-    always(bad(ErrorWithMessage("Parsing should be success!"))),
-    assertEquals($, {
+test(
+  "parse",
+  (_) => pipe(
+    parse,
+    bichain(
+      always(bad(ErrorWithMessage("Parsing should be success!"))),
+      assertEquals(
+        $,
+        {
+          name: "SamplePackage",
+          version: Version(0, 1, 7),
+          main: "src/Main.mad",
+          bin: Nothing,
+          importAliases: Nothing,
+          madlibVersion: Nothing,
+          dependencies: Nothing,
+          hooks: Nothing,
+        }
+      )
+    )
+  )(MADLIB_DOT_JSON_MINIMAL)
+)
+
+test(
+  "parse - dependency description is optional",
+  (_) => pipe(
+    parse,
+    bichain(
+      always(bad(ErrorWithMessage("Parsing should be success!"))),
+      assertEquals(
+        $,
+        {
+          name: "SamplePackage",
+          version: Version(0, 1, 7),
+          main: "src/Main.mad",
+          bin: Nothing,
+          importAliases: Nothing,
+          madlibVersion: Nothing,
+          dependencies: Just(
+            [
+              {
+                description: Nothing,
+                url: "https://example.com/pkg.zip",
+                sanitizedUrl: sanitizeUrl("https://example.com/pkg.zip"),
+                versionRange: AnyVersion,
+                name: Nothing,
+              }
+            ]
+          ),
+          hooks: Nothing,
+        }
+      )
+    )
+  )(
+    `{
+  "name": "SamplePackage",
+  "version": "0.1.7",
+  "main": "src/Main.mad",
+  "dependencies": [{ "url": "https://example.com/pkg.zip" }]
+}`
+  )
+)
+
+test(
+  "parse    - wrong version",
+  (_) => pipe(
+    parse,
+    bichain(
+      assertEquals($, "The version in the madlib.json file is not valid, you provided '0.1.a', but it should have the form x.y.z where x, y and z are numbers."),
+      always(bad(ErrorWithMessage("Parsing should be failure!")))
+    )
+  )(MADLIB_DOT_JSON_WRONG_VERSION)
+)
+
+test(
+  "load     - success",
+  (_) => {
+    config = {
+      readFile: always(good(MADLIB_DOT_JSON_MINIMAL)),
+      writeFile: (_, _) => good({}),
+      writeBytes: (_, _) => good({}),
+      readDir: always(good([])),
+      createDir: (_, _) => good({}),
+      remove: (_, _) => good({}),
+      copy: (_, _, _) => good({}),
+      rename: (_, _) => good({}),
+      unzip: (_, _) => good({}),
+      exists: always(good(true)),
+      exec: (_, _, _) => good({ exitCode: 0, stdout: "OK", stderr: "" }),
+      getBytes: always(
+        good(
+          {
+            body: ByteArray.empty(),
+            headers: [],
+            status: OK
+          }
+        )
+      ),
+      getBytesWithProgress: (_, _) => good({ body: ByteArray.empty(), headers: [], status: OK }),
+      isTTY: (_) => false,
+      now: (_) => 0,
+    }
+
+    expected = {
       name: "SamplePackage",
       version: Version(0, 1, 7),
       main: "src/Main.mad",
@@ -38,91 +136,14 @@ test("parse", (_) => pipe(
       madlibVersion: Nothing,
       dependencies: Nothing,
       hooks: Nothing,
-    })
-  )
-)(MADLIB_DOT_JSON_MINIMAL))
+    }
 
-test("parse - dependency description is optional", (_) => pipe(
-  parse,
-  bichain(
-    always(bad(ErrorWithMessage("Parsing should be success!"))),
-    assertEquals($, {
-      name: "SamplePackage",
-      version: Version(0, 1, 7),
-      main: "src/Main.mad",
-      bin: Nothing,
-      importAliases: Nothing,
-      madlibVersion: Nothing,
-      dependencies: Just([
-        {
-          description: Nothing,
-          url: "https://example.com/pkg.zip",
-          sanitizedUrl: sanitizeUrl("https://example.com/pkg.zip"),
-          versionRange: AnyVersion,
-          name: Nothing,
-        }
-      ]),
-      hooks: Nothing,
-    })
-  )
-)(
-`{
-  "name": "SamplePackage",
-  "version": "0.1.7",
-  "main": "src/Main.mad",
-  "dependencies": [{ "url": "https://example.com/pkg.zip" }]
-}`
-))
-
-test("parse    - wrong version", (_) => pipe(
-  parse,
-  bichain(
-    assertEquals($, "The version in the madlib.json file is not valid, you provided '0.1.a', but it should have the form x.y.z where x, y and z are numbers."),
-    always(bad(ErrorWithMessage("Parsing should be failure!")))
-  )
-)(MADLIB_DOT_JSON_WRONG_VERSION))
-
-test("load     - success", (_) => {
-  config = {
-    readFile: always(good(MADLIB_DOT_JSON_MINIMAL)),
-    writeFile: (_, _) => good({}),
-    writeBytes: (_, _) => good({}),
-    readDir: always(good([])),
-    createDir: (_, _) => good({}),
-    remove: (_, _) => good({}),
-    copy: (_, _, _) => good({}),
-    rename: (_, _) => good({}),
-    unzip: (_, _) => good({}),
-    exists: always(good(true)),
-    exec: (_, _, _) => good({ exitCode: 0, stdout: "OK", stderr: "" }),
-    getBytes: always(
-      good({
-        body: ByteArray.empty(),
-        headers: [],
-        status: OK
-      })
-    ),
-    getBytesWithProgress: (_, _) => good({ body: ByteArray.empty(), headers: [], status: OK }),
-    isTTY: (_) => false,
-    now: (_) => 0,
+    return pipe(
+      load(config),
+      bichain(
+        always(bad(ErrorWithMessage("Parsing should be success!"))),
+        assertEquals($, expected)
+      )
+    )("madlib.json")
   }
-
-  expected = {
-    name: "SamplePackage",
-    version: Version(0, 1, 7),
-    main: "src/Main.mad",
-    bin: Nothing,
-    importAliases: Nothing,
-    madlibVersion: Nothing,
-    dependencies: Nothing,
-    hooks: Nothing,
-  }
-
-  return pipe(
-    load(config),
-    bichain(
-      always(bad(ErrorWithMessage("Parsing should be success!"))),
-      assertEquals($, expected)
-    )
-  )("madlib.json")
-})
+)

@@ -2,12 +2,11 @@ import IO from "IO"
 import List from "List"
 import Array from "Array"
 
-
 // Test 1: Nested pattern matching with closures
 nestedMatch :: List Integer -> Integer
-nestedMatch = (xs) => where(xs) {
+nestedMatch = (xs) => where (xs) {
   [a, b, ...rest] =>
-    where(rest) {
+    where (rest) {
       [c, ...more] =>
         a + b + c
 
@@ -24,7 +23,7 @@ nestedMatch = (xs) => where(xs) {
 
 // Test 2: Tuple in closure capture
 makePairAdder :: #[Integer, Integer] -> Integer -> Integer
-makePairAdder = (pair, x) => where(pair) {
+makePairAdder = (pair, x) => where (pair) {
   #[a, b] =>
     a + b + x
 }
@@ -33,7 +32,7 @@ makePairAdder = (pair, x) => where(pair) {
 sumWhile = () => {
   total = 0
   i = 0
-  while(i < 5) do {
+  while (i < 5) do {
     total := total + i
     i := i + 1
   }
@@ -44,7 +43,7 @@ sumWhile = () => {
 closureMutWhile = () => {
   result = 0
   i = 1
-  while(i <= 5) do {
+  while (i <= 5) do {
     result := result + i * i
     i := i + 1
   }
@@ -53,7 +52,7 @@ closureMutWhile = () => {
 
 // Test 5: Higher-order function with pattern matching (TRMC list)
 applyToEach :: (a -> b) -> List a -> List b
-applyToEach = (f, xs) => where(xs) {
+applyToEach = (f, xs) => where (xs) {
   [x, ...rest] =>
     [f(x), ...applyToEach(f, rest)]
 
@@ -63,7 +62,7 @@ applyToEach = (f, xs) => where(xs) {
 
 // Test 6: Nested if inside where
 classify :: Integer -> String
-classify = (n) => where(n > 0) {
+classify = (n) => where (n > 0) {
   true =>
     if (n > 100) {
       "big"
@@ -83,7 +82,7 @@ classify = (n) => where(n > 0) {
 
 // Test 7: Multiple accumulators in recursion
 zip3 :: List a -> List b -> List c -> List #[a, b, c]
-zip3 = (as, bs, cs) => where(#[as, bs, cs]) {
+zip3 = (as, bs, cs) => where (#[as, bs, cs]) {
   #[[a, ...restA], [b, ...restB], [c, ...restC]] =>
     [#[a, b, c], ...zip3(restA, restB, restC)]
 
@@ -93,7 +92,7 @@ zip3 = (as, bs, cs) => where(#[as, bs, cs]) {
 
 // Test 8: Array access with computed index
 arrayAtIndex :: Array Integer -> Integer -> Integer
-arrayAtIndex = (arr, i) => where(i >= 0) {
+arrayAtIndex = (arr, i) => where (i >= 0) {
   true =>
     arr[i]
 

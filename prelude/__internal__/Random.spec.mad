@@ -6,11 +6,8 @@ import { assertEquals, test } from "Test"
 
 import { boolean, float, generate, generateFromString, integer, pick, shuffle } from "./Random"
 
-
-
 ALPHABET = String.split("", "abcdefghjiklmnopqrtuvwxyz")
 naiveRandom = () => Float.toInteger(Math.floor(Math.random() * 10000))
-
 
 test(
   "two random instances should have identical outputs in cycle - boolean",

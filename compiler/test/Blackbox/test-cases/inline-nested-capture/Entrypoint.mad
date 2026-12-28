@@ -1,6 +1,5 @@
 import IO from "IO"
 
-
 // Regression test: the inliner must not capture variables from the call site
 // when the body binding appears inside a nested do block (inside an if branch),
 // not at top-level sequence position.

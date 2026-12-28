@@ -21,7 +21,6 @@ import String from "String"
 q = String.singleton('"')
 bs = String.singleton('\\')
 
-
 // Construction helpers
 test("string", () => assertEquals(string("hello"), JsonString("hello")))
 test("integer", () => assertEquals(integer(42), JsonInteger(42)))
@@ -30,16 +29,22 @@ test("boolean - true", () => assertEquals(boolean(true), JsonBoolean(true)))
 test("boolean - false", () => assertEquals(boolean(false), JsonBoolean(false)))
 
 // list
-test("list", () => assertEquals(
-  list(integer, [1, 2, 3]),
-  JsonArray([JsonInteger(1), JsonInteger(2), JsonInteger(3)]),
-))
+test(
+  "list",
+  () => assertEquals(
+    list(integer, [1, 2, 3]),
+    JsonArray([JsonInteger(1), JsonInteger(2), JsonInteger(3)]),
+  )
+)
 
 // object
-test("object", () => assertEquals(
-  printJson(80, object([#["name", string("Alice")], #["age", integer(30)]])),
-  `{"age": 30, "name": "Alice"}`,
-))
+test(
+  "object",
+  () => assertEquals(
+    printJson(80, object([#["name", string("Alice")], #["age", integer(30)]])),
+    `{"age": 30, "name": "Alice"}`,
+  )
+)
 
 // printJson - simple values
 test("printJson - string", () => assertEquals(printJson(80, string("hello")), `${q}hello${q}`))
@@ -50,20 +55,29 @@ test("printJson - boolean false", () => assertEquals(printJson(80, boolean(false
 test("printJson - null", () => assertEquals(printJson(80, JsonNull), "null"))
 
 // printJson - array
-test("printJson - empty array", () => assertEquals(
-  printJson(80, JsonArray([])),
-  "[]",
-))
-test("printJson - simple array", () => assertEquals(
-  printJson(80, list(integer, [1, 2, 3])),
-  "[1, 2, 3]",
-))
+test(
+  "printJson - empty array",
+  () => assertEquals(
+    printJson(80, JsonArray([])),
+    "[]",
+  )
+)
+test(
+  "printJson - simple array",
+  () => assertEquals(
+    printJson(80, list(integer, [1, 2, 3])),
+    "[1, 2, 3]",
+  )
+)
 
 // Escaped strings
-test("printJson - string with quotes", () => {
-  bsq = `${bs}${q}`
-  return assertEquals(
-    printJson(80, string(`say ${q}hello${q}`)),
-    `${q}say ${bsq}hello${bsq}${q}`,
-  )
-})
+test(
+  "printJson - string with quotes",
+  () => {
+    bsq = `${bs}${q}`
+    return assertEquals(
+      printJson(80, string(`say ${q}hello${q}`)),
+      `${q}say ${bsq}hello${bsq}${q}`,
+    )
+  }
+)

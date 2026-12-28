@@ -3,8 +3,6 @@ import type { Maybe } from "Maybe"
 import { Just, Nothing } from "Maybe"
 import {} from "Monad"
 
-
-
 /**
  * Array serves a similar purpose as List but is composed of one memory block.
  * This means that most operations that add or remove elements might need to reallocate the
@@ -28,7 +26,6 @@ export init = extern "madlib__array__initWithCapacity"
 fromList :: List a -> Array a
 export fromList = extern "madlib__array__fromList"
 
-
 /**
  * Converts an array to a List
  *
@@ -38,7 +35,6 @@ export fromList = extern "madlib__array__fromList"
  */
 toList :: Array a -> List a
 export toList = extern "madlib__array__toList"
-
 
 /**
  * Returns the length of the given array
@@ -50,10 +46,8 @@ export toList = extern "madlib__array__toList"
 length :: Array a -> Integer
 export length = extern "madlib__array__length"
 
-
 mapFFI :: (a -> b) -> Array a -> Array b
 mapFFI = extern "madlib__array__map"
-
 
 /**
  * Concatenates two arrays
@@ -65,14 +59,11 @@ mapFFI = extern "madlib__array__map"
 concat :: Array a -> Array a -> Array a
 export concat = extern "madlib__array__concat"
 
-
 weld :: Array a -> Array a -> Array a
 export weld = extern "madlib__array__concatWithMutation"
 
-
 push :: a -> Array a -> Array a
 export push = extern "madlib__array__pushBackWithMutation"
-
 
 remove :: Integer -> Array a -> Array a
 export remove = extern "madlib__array__removeWithMutation"
@@ -93,7 +84,6 @@ instance Functor Array {
 init :: Integer -> Array a
 export init = () => #- [] -#
 
-
 /**
  * Creates an array from a list
  *
@@ -110,7 +100,6 @@ export fromList = (list) => #- {
   }
   return array
 } -#
-
 
 /**
  * Converts an array to a list
@@ -131,7 +120,6 @@ export toList = (array) => #- {
   return start.n
 } -#
 
-
 /**
  * Returns the length of the given array
  *
@@ -141,7 +129,6 @@ export toList = (array) => #- {
  */
 length :: Array a -> Integer
 export length = (array) => #- { return  array.length } -#
-
 
 /**
  * Concatenates two arrays
@@ -153,13 +140,11 @@ export length = (array) => #- { return  array.length } -#
 concat :: Array a -> Array a -> Array a
 export concat = (array1, array2) => #- array1.concat(array2) -#
 
-
 weld :: Array a -> Array a -> Array a
 export weld = (a, b) => #- {
   a.push(...b)
   return a
 } -#
-
 
 push :: a -> Array a -> Array a
 export push = (item, array) => #- {
@@ -167,13 +152,12 @@ export push = (item, array) => #- {
   return array
 } -#
 
-
 remove :: Integer -> Array a -> Array a
 export remove = (index, arr) => {
   _index = index
   arrayLength = length(arr)
 
-  while(_index < arrayLength) do {
+  while (_index < arrayLength) do {
     arr[_index] := arr[_index + 1]
     _index := _index + 1
   }
@@ -199,7 +183,6 @@ instance Functor Array {
 empty :: {} -> Array a
 export empty = () => fromList([])
 
-
 /**
  * Return an item at a given index, it crashes if the index is out of
  * the bounds of the array.
@@ -211,7 +194,6 @@ export empty = () => fromList([])
  */
 unsafeAt :: Integer -> Array a -> a
 export unsafeAt = (index, arr) => arr[index]
-
 
 /**
  * Sets a value at a given index, it crashes if the index is out of
@@ -231,7 +213,6 @@ export unsafeSet = (index, a, arr) => {
   return arr
 }
 
-
 /**
  * Return a Maybe of an item at a given index, Nothing if the index is out of
  * the bounds of the array.
@@ -242,7 +223,6 @@ export unsafeSet = (index, a, arr) => {
  */
 at :: Integer -> Array a -> Maybe a
 export at = (index, arr) => index > 0 && index < length(arr) ? Just(arr[index]) : Nothing
-
 
 /**
  * Sets a value at a given index. The array is unchanged if the index is out of
@@ -264,8 +244,6 @@ export set = (index, v, arr) => {
   return arr
 }
 
-
-
 /**
  * Iterate over an array, selecting only values which are matched by predicate function.
  *
@@ -279,7 +257,7 @@ export filter = (predicate, arr) => {
   result = init(len)
   i = 0
 
-  while(i < len) do {
+  while (i < len) do {
     item = arr[i]
     if (predicate(item)) do {
       push(item, result)
@@ -290,8 +268,6 @@ export filter = (predicate, arr) => {
 
   return result
 }
-
-
 
 /**
  * Reduces an array to a value, given a reducer function, an initial value, and an array.
@@ -306,13 +282,12 @@ export reduce = (f, initial, arr) => {
   l = length(arr)
   res = initial
 
-  while(i < l) do {
+  while (i < l) do {
     res := f(res, arr[i])
     i := i + 1
   }
   return res
 }
-
 
 /**
  * Calls the given function sequentially with each given item of the array
@@ -325,12 +300,11 @@ export forEach = (f, arr) => {
   len = length(arr)
   i = 0
 
-  while(i < len) do {
+  while (i < len) do {
     f(arr[i])
     i := i + 1
   }
 }
-
 
 /**
  * Cut a contiguous segment from an Array, from start index to end index.
@@ -343,14 +317,13 @@ export slice = (start, end, arr) => {
   realEnd = end == 0 ? len - 1 : end < 0 ? end + len - 1 : end
   result = init(realStart - realEnd)
 
-  while(realStart <= realEnd) do {
+  while (realStart <= realEnd) do {
     push(arr[realStart], result)
     realStart := realStart + 1
   }
 
   return result
 }
-
 
 /**
  * Return an array of integers within the given range. The start
@@ -366,7 +339,7 @@ export range = (start, end) => {
   result = init(end - start)
   i = start
 
-  while(i < end) do {
+  while (i < end) do {
     push(i, result)
     i := i + 1
   }

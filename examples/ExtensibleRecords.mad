@@ -1,8 +1,6 @@
 import Date from "Date"
 import IO from "IO"
 
-
-
 addFourthDimension :: { ...a } -> { ...a, time :: Date.DateTime }
 addFourthDimension = (input) => ({ ...input, time: Date.now() })
 

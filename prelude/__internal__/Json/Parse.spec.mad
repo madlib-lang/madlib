@@ -3,8 +3,6 @@ import { assertEquals, test } from "Test"
 import { Left, Right } from "Either"
 import { integer, list, parse, string, float } from "./Parse"
 
-
-
 test("parse - success", () => assertEquals(parse(string, `"Json string"`), Right("Json string")))
 test("parse - error", () => assertEquals(parse(string, `3`), Left("Error parsing string")))
 
@@ -12,7 +10,7 @@ test(
   "list  - success",
   () => assertEquals(
     parse(list(string), `["one string", "two strings"]`),
-    Right(["one string", "two strings",])
+    Right(["one string", "two strings", ])
   )
 )
 

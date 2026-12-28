@@ -3,32 +3,41 @@ import String from "String"
 
 import { sanitizeUrl } from "./URL"
 
-
-test("sanitizeUrl", (_) =>
-  assertEquals(String.startsWith("u_", sanitizeUrl("https://url.tld")), true)
+test(
+  "sanitizeUrl",
+  (_) =>
+    assertEquals(String.startsWith("u_", sanitizeUrl("https://url.tld")), true)
 )
 
-test("sanitizeUrl - #", (_) =>
-  assertEquals(String.startsWith("u_", sanitizeUrl("https://url.tld#anchor")), true)
+test(
+  "sanitizeUrl - #",
+  (_) =>
+    assertEquals(String.startsWith("u_", sanitizeUrl("https://url.tld#anchor")), true)
 )
 
-test("sanitizeUrl - ? and =", (_) =>
-  assertEquals(
-    String.startsWith("u_", sanitizeUrl("https://url.tld?param=value")),
-    true
-  )
+test(
+  "sanitizeUrl - ? and =",
+  (_) =>
+    assertEquals(
+      String.startsWith("u_", sanitizeUrl("https://url.tld?param=value")),
+      true
+    )
 )
 
-test("sanitizeUrl - -", (_) =>
-  assertEquals(
-    String.startsWith("u_", sanitizeUrl("https://dom-ain.tld")),
-    true
-  )
+test(
+  "sanitizeUrl - -",
+  (_) =>
+    assertEquals(
+      String.startsWith("u_", sanitizeUrl("https://dom-ain.tld")),
+      true
+    )
 )
 
-test("sanitizeUrl - distinct urls do not collide", (_) =>
-  assertEquals(
-    sanitizeUrl("https://dom-ain.tld") == sanitizeUrl("https://dom_ain.tld"),
-    false
-  )
+test(
+  "sanitizeUrl - distinct urls do not collide",
+  (_) =>
+    assertEquals(
+      sanitizeUrl("https://dom-ain.tld") == sanitizeUrl("https://dom_ain.tld"),
+      false
+    )
 )

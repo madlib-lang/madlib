@@ -2,21 +2,21 @@ import IO from "IO"
 
 // Test 1: Record rest variable captured in a closure
 // Regression test for getPatternVars not including rest names
-captureRestInClosure = (record) => where(record) {
+captureRestInClosure = (record) => where (record) {
   { x, ...rest } =>
     (() => rest)()
 }
 
 // Test 2: Empty record pattern with spread (only ...rest, no fields)
 // Regression test for List.head crash on empty record patterns
-emptyFieldRest = (record) => where(record) {
+emptyFieldRest = (record) => where (record) {
   { ...rest } =>
     rest
 }
 
 // Test 3: Record rest with map over closure
 // Regression test for closure free var analysis with rest patterns
-useRestInMap = (record) => where(record) {
+useRestInMap = (record) => where (record) {
   { x, ...rest } =>
     map((k) => k, [rest])
 }

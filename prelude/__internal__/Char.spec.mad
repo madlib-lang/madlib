@@ -18,10 +18,13 @@ test("toShort", () => assertEquals(Char.toShort('A'), 65))
 test("toShort - zero char", () => assertEquals(Char.toShort('0'), 48))
 test("fromShort", () => assertEquals(Char.fromShort(65), 'A'))
 test("fromShort - zero char", () => assertEquals(Char.fromShort(48), '0'))
-test("toShort/fromShort round-trip", () => assertEquals(
-  Char.fromShort(Char.toShort('Z')),
-  'Z',
-))
+test(
+  "toShort/fromShort round-trip",
+  () => assertEquals(
+    Char.fromShort(Char.toShort('Z')),
+    'Z',
+  )
+)
 
 // isDigit
 test("isDigit - digit", () => assertEquals(Char.isDigit('3'), true))

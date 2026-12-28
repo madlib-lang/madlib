@@ -24,7 +24,7 @@ testDoInIf = (b) =>
 // Do block in Where branches
 testDoInWhere :: Integer -> String
 testDoInWhere = (n) =>
-  where(n) {
+  where (n) {
     0 =>
       do {
         track()
@@ -47,7 +47,7 @@ testDoInWhere = (n) =>
 // Do block in nested If inside Where
 testNested :: Integer -> String
 testNested = (n) =>
-  where(n) {
+  where (n) {
     0 =>
       do {
         track()

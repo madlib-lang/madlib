@@ -27,7 +27,6 @@ export moveCursorUp = (lines) => `\x1b[${show(lines)}A`
 clearToEndOfScreen :: {} -> String
 export clearToEndOfScreen = () => "\x1b[J"
 
-
 /**
  * Hides the terminal cursor.
  *
@@ -65,7 +64,6 @@ export ansi = {
   FGMagenta: "35",
   FGCyan: "36",
   FGWhite: "37",
-
   FGBrightBlack: "90",
   FGBrightRed: "91",
   FGBrightGreen: "92",
@@ -74,7 +72,6 @@ export ansi = {
   FGBrightMagenta: "95",
   FGBrightCyan: "96",
   FGBrightWhite: "97",
-
   BGBlack: "40",
   BGRed: "41",
   BGGreen: "42",
@@ -83,7 +80,6 @@ export ansi = {
   BGMagenta: "45",
   BGCyan: "46",
   BGWhite: "47",
-
   BGBrightBlack: "100",
   BGBrightRed: "101",
   BGBrightGreen: "102",
@@ -92,15 +88,12 @@ export ansi = {
   BGBrightMagenta: "105",
   BGBrightCyan: "106",
   BGBrightWhite: "107",
-
   FormatUnderline: "4",
   FormatNoUnderline: "24",
   FormatBold: "1",
   FormatNoBold: "21",
-
   FormatInvert: "7",
 }
-
 
 /**
  * Adds ansi escape codes to a string given a list of styles.
@@ -166,24 +159,20 @@ type TTYMode = NormalMode | RawMode
 enableTTYRawMode :: {} -> {}
 export enableTTYRawMode = extern "madlib__stdio__enableTTYRawMode"
 
-
 disableTTYRawMode :: {} -> {}
 export disableTTYRawMode = extern "madlib__stdio__disableTTYRawMode"
-
 
 onKeyPressed :: (String -> {}) -> HandlerId
 export onKeyPressed = extern "madlib__stdio__onKeyPressed"
 
-
 clearKeyPressedHandler :: HandlerId -> {}
 export clearKeyPressedHandler = extern "madlib__stdio__clearKeyPressHandler"
-
 
 getWindowSizeFFI :: {} -> List Integer
 getWindowSizeFFI = extern "madlib__stdio__getWindowSize"
 
 getWindowSize :: {} -> #[Integer, Integer]
-export getWindowSize = () => where(getWindowSizeFFI()) {
+export getWindowSize = () => where (getWindowSizeFFI()) {
   [c, r] =>
     #[c, r]
 
@@ -200,19 +189,18 @@ export getTTYMode = () => getTTYModeFFI() == 0 ? NormalMode : RawMode
 isTTY :: {} -> Boolean
 export isTTY = extern "madlib__stdio__isTTY"
 
-
 onWindowResizedFFI :: ({} -> {}) -> HandlerId
 onWindowResizedFFI = extern "madlib__stdio__onWindowResized"
 
 onWindowResized :: (#[Integer, Integer] -> {}) -> HandlerId
-export onWindowResized = (cb) => onWindowResizedFFI(() => {
-  cb(getWindowSize())
-})
-
+export onWindowResized = (cb) => onWindowResizedFFI(
+  () => {
+    cb(getWindowSize())
+  }
+)
 
 clearWindowResizeHandler :: HandlerId -> {}
 export clearWindowResizeHandler = extern "madlib__stdio__clearWindowResizeHandler"
-
 
 #elseif js
 
@@ -233,7 +221,6 @@ export enableTTYRawMode = () => #- {
   }
 } -#
 
-
 disableTTYRawMode :: {} -> {}
 export disableTTYRawMode = () => #- {
   if (process.stdin.isTTY) {
@@ -246,7 +233,6 @@ export disableTTYRawMode = () => #- {
   }
 } -#
 
-
 onKeyPressed :: (String -> {}) -> HandlerId
 export onKeyPressed = (cb) => #- {
   function keyPressHandle(_, key) {
@@ -257,19 +243,16 @@ export onKeyPressed = (cb) => #- {
   return keyPressHandle;
 } -#
 
-
 clearKeyPressedHandler :: HandlerId -> {}
 export clearKeyPressedHandler = (id) => #- {
   process.stdin.off("keypress", id)
 } -#
-
 
 getWindowSize :: {} -> #[Integer, Integer]
 export getWindowSize = () => #[
   #- process.stdout.columns -#,
   #- process.stdout.rows -#,
 ]
-
 
 getTTYMode :: {} -> TTYMode
 export getTTYMode = () => #- {
@@ -284,7 +267,6 @@ export isTTY = () => #- {
   return !!(process.stdout && process.stdout.isTTY)
 } -#
 
-
 _onWindowResized :: ({} -> #[Integer, Integer]) -> (#[Integer, Integer] -> {}) -> HandlerId
 export _onWindowResized = (_getWindowSize, cb) => #- {
   function windowResizeHandle() {
@@ -297,7 +279,6 @@ export _onWindowResized = (_getWindowSize, cb) => #- {
 
 onWindowResized :: (#[Integer, Integer] -> {}) -> HandlerId
 export onWindowResized = _onWindowResized(getWindowSize)
-
 
 clearWindowResizeHandler :: HandlerId -> {}
 export clearWindowResizeHandler = (id) => #- { process.off('SIGWINCH', id) } -#

@@ -1,7 +1,5 @@
 import String from "String"
 
-
-
 #iftarget js
 
 toShort :: Char -> Short
@@ -19,7 +17,6 @@ fromShort :: Short -> Char
 export fromShort = extern "madlib__number__shortToChar"
 
 #endif
-
 
 /**
  * Returns true if the character is a digit, false otherwise.
@@ -51,7 +48,6 @@ export isDigit = (s) => s
     || s
     == '9'
 
-
 /**
  * Returns true if the character is a letter, false otherwise. Note that if the
  * input contains more than one character, false is returned.
@@ -67,7 +63,6 @@ export isLetter = (c) => pipe(
   String.match("[a-zA-Z]+"),
 )(c)
 
-
 #iftarget js
 
 /**
@@ -79,7 +74,6 @@ export isLetter = (c) => pipe(
  */
 toLower :: Char -> Char
 export toLower = (c) => #- { return c.toLowerCase() } -#
-
 
 /**
  * Returns the upper cased version of a character
@@ -102,7 +96,6 @@ export toUpper = (c) => #- { return c.toUpperCase() } -#
  */
 toLower :: Char -> Char
 export toLower = extern "madlib__char__toLower"
-
 
 /**
  * Returns the upper cased version of a character

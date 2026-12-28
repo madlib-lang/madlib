@@ -3,8 +3,6 @@ import type { Seed } from "Random/LCG"
 
 import LCG from "Random/LCG"
 
-
-
 export type Seed
 
 export alias Random = { get :: {} -> Seed, update :: {} -> {} }

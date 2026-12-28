@@ -5,12 +5,9 @@ import { assertEquals, test } from "Test"
 
 import String from "./String"
 
-
-
 test("compare String - GT", () => assertEquals(compare("John", "James"), GT))
 test("compare String - LT", () => assertEquals(compare("John", "Paul"), LT))
 test("compare String - EQ", () => assertEquals(compare("John", "John"), EQ))
-
 
 test(
   "replace should replace parts of a string given some regex and replacement string",
@@ -120,7 +117,7 @@ test(
   "reduceChars",
   () => assertEquals(
     String.reduceChars(
-      (total, char) => where(char) {
+      (total, char) => where (char) {
         'a' =>
           1 + total
 

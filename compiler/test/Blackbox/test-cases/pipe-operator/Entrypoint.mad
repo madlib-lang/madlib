@@ -1,7 +1,6 @@
 import IO from "IO"
 import List from "List"
 
-
 double = (x) => x * 2
 addOne = (x) => x + 1
 toString = (x) => show(x)
@@ -21,8 +20,8 @@ main = () => {
 
   // pipe with list operations
   result3 = [1, 2, 3, 4, 5]
-    |> List.filter((x) => x > 2)
-    |> map((x) => x * 10)
+  |> List.filter((x) => x > 2)
+  |> map((x) => x * 10)
   IO.log(result3)
 
   // pipe with partial application

@@ -7,18 +7,14 @@ import { Just, Nothing } from "Maybe"
 import {} from "Scan"
 import { ge, le } from "Compare"
 
-
-
 export type Version = Version(Integer, Integer, Integer)
 derive Comparable Version
-
 
 export type VersionRange
   = VersionRange(Version, Version)
   | FromVersion(Version)
   | UntilVersion(Version)
   | AnyVersion
-
 
 showVersion :: Version -> String
 export showVersion = (version) => {
@@ -29,14 +25,12 @@ export showVersion = (version) => {
   return `${major}.${minor}.${patch}`
 }
 
-
 instance Scan Version {
   scan = parse
 }
 
-
 createRange :: Maybe Version -> Maybe Version -> VersionRange
-export createRange = (maybeMin, maybeMax) => where(#[maybeMin, maybeMax]) {
+export createRange = (maybeMin, maybeMax) => where (#[maybeMin, maybeMax]) {
   #[Just(minVersion), Just(maxVersion)] =>
     VersionRange(minVersion, maxVersion)
 
@@ -50,16 +44,20 @@ export createRange = (maybeMin, maybeMax) => where(#[maybeMin, maybeMax]) {
     AnyVersion
 }
 
-
 getMajor :: Version -> Integer
-export getMajor = where { Version(major, _, _) => major }
+export getMajor = where {
+  Version(major, _, _) => major
+}
 
 getMinor :: Version -> Integer
-export getMinor = where { Version(_, minor, _) => minor }
+export getMinor = where {
+  Version(_, minor, _) => minor
+}
 
 getPatch :: Version -> Integer
-export getPatch = where { Version(_, _, patch) => patch }
-
+export getPatch = where {
+  Version(_, _, patch) => patch
+}
 
 parse :: String -> Maybe Version
 export parse = pipe(
@@ -74,9 +72,8 @@ export parse = pipe(
   }
 )
 
-
 isInRange :: Version -> VersionRange -> Boolean
-export isInRange = (version, range) => where(range) {
+export isInRange = (version, range) => where (range) {
   FromVersion(start) =>
     ge(version, start)
 
@@ -90,16 +87,14 @@ export isInRange = (version, range) => where(range) {
     true
 }
 
-
 max :: Version -> Version -> Version
 max = (v1, v2) => ge(v1, v2) ? v1 : v2
 
 min :: Version -> Version -> Version
 min = (v1, v2) => le(v1, v2) ? v1 : v2
 
-
 intersectRanges :: VersionRange -> VersionRange -> VersionRange
-export intersectRanges = (range1, range2) => where(#[range1, range2]) {
+export intersectRanges = (range1, range2) => where (#[range1, range2]) {
   #[FromVersion(start1), FromVersion(start2)] =>
     FromVersion(max(start1, start2))
 

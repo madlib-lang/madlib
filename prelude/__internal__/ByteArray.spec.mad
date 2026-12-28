@@ -2,8 +2,6 @@ import ByteArray from "ByteArray"
 import { Just } from "Maybe"
 import { assertEquals, test } from "Test"
 
-
-
 test("empty", () => assertEquals(ByteArray.empty(), ByteArray.fromList([])))
 
 test(
@@ -18,7 +16,6 @@ test(
   },
 )
 
-
 test(
   "unsafeAt",
   () => assertEquals(
@@ -29,7 +26,6 @@ test(
     2,
   ),
 )
-
 
 test(
   "unsafeSet",
@@ -42,7 +38,6 @@ test(
   ),
 )
 
-
 test(
   "set",
   () => assertEquals(
@@ -53,7 +48,6 @@ test(
     ByteArray.fromList([1, 33, 3]),
   ),
 )
-
 
 test(
   "at",
@@ -66,7 +60,6 @@ test(
   ),
 )
 
-
 test(
   "mapBytes",
   () => assertEquals(
@@ -74,7 +67,6 @@ test(
     ByteArray.fromList([2, 4, 6]),
   ),
 )
-
 
 test(
   "mapBytes - empty ByteAray",
@@ -84,7 +76,6 @@ test(
   ),
 )
 
-
 test(
   "filter",
   () => assertEquals(
@@ -92,7 +83,6 @@ test(
     ByteArray.fromList([2, 4, 6]),
   ),
 )
-
 
 test(
   "push",
@@ -102,12 +92,10 @@ test(
   ),
 )
 
-
 test(
   "reduce",
   () => assertEquals(ByteArray.reduce((sum, a) => sum + a, 0, ByteArray.fromList([1, 2, 3])), 6),
 )
-
 
 test(
   "concat",
@@ -117,7 +105,6 @@ test(
   ),
 )
 
-
 test(
   "weld",
   () => assertEquals(
@@ -126,14 +113,14 @@ test(
   ),
 )
 
-
-test("slice", () =>
-  assertEquals(
-    ByteArray.slice(1, 3, ByteArray.fromList([1, 2, 3, 4, 5, 6])),
-    ByteArray.fromList([2, 3, 4])
-  )
+test(
+  "slice",
+  () =>
+    assertEquals(
+      ByteArray.slice(1, 3, ByteArray.fromList([1, 2, 3, 4, 5, 6])),
+      ByteArray.fromList([2, 3, 4])
+    )
 )
-
 
 test(
   "length",
@@ -146,7 +133,6 @@ test(
   ),
 )
 
-
 test(
   "toList",
   () => assertEquals(
@@ -158,12 +144,10 @@ test(
   ),
 )
 
-
 test(
   "fromString",
   () => assertEquals(ByteArray.fromString("ABC"), ByteArray.fromList([65, 66, 67])),
 )
-
 
 test(
   "toString",
@@ -175,7 +159,6 @@ test(
     "ABC",
   ),
 )
-
 
 test(
   "toString - unicode",

@@ -9,8 +9,6 @@ import { always } from "Function"
 import { ErrorWithMessage, assertEquals, test } from "Test"
 import { mapRej } from "Wish"
 
-
-
 TEST_ROOT :: String
 TEST_ROOT = ".tests/prelude-archive-spec"
 
@@ -25,7 +23,6 @@ runShell = (script) => map(
 
 expectSuccess :: String -> Wish e a -> Wish AssertionError a
 expectSuccess = (message, wish) => mapRej(always(ErrorWithMessage(message)), wish)
-
 
 test(
   "zip + unzip - round trip preserves nested files",
@@ -67,7 +64,6 @@ test(
     return assertEquals(childContent, "child-value")
   },
 )
-
 
 test(
   "unzip - creates destination directory when missing",

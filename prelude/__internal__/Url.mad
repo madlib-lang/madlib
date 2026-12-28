@@ -1,6 +1,5 @@
 import type { Maybe } from "Maybe"
 
-
 #iftarget js
 import { Just, Nothing } from "Maybe"
 
@@ -16,7 +15,6 @@ _encode = (just, nothing, url) => #- {
 encode :: String -> Maybe String
 export encode = (url) => _encode(Just, Nothing, url)
 
-
 _decode :: (String -> Maybe String) -> Maybe String -> String -> Maybe String
 _decode = (just, nothing, url) => #- {
   try {
@@ -26,7 +24,6 @@ _decode = (just, nothing, url) => #- {
   }
 } -#
 
-
 decode :: String -> Maybe String
 export decode = (url) => _decode(Just, Nothing, url)
 
@@ -34,7 +31,6 @@ export decode = (url) => _decode(Just, Nothing, url)
 
 encode :: String -> Maybe String
 export encode = extern "madlib__url__encode"
-
 
 decode :: String -> Maybe String
 export decode = extern "madlib__url__decode"

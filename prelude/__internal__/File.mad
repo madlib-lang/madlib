@@ -10,8 +10,6 @@ import {
   UnknownError,
 } from "__IOError__"
 
-
-
 export type Error
 export AddressAlreadyInUse
 export ArgumentListToLong
@@ -25,7 +23,6 @@ export UnknownError
 import prelude_file_fs from "fs"
 {/Node}
 -#
-
 
 /**
  * Writes a text file. The first argument is the path to the file
@@ -57,7 +54,6 @@ export write = (path, content) => Wish(
   } -#,
 )
 
-
 /**
  * Writes a binary file. The first argument is the path to the file
  * and the second argument is the bytes to write to it. It returns
@@ -88,7 +84,6 @@ export writeBytes = (path, bytes) => Wish(
   } -#,
 )
 
-
 /**
  * Reads a text file.
  *
@@ -117,7 +112,6 @@ export read = (path) => Wish(
   } -#,
 )
 
-
 /**
  * Reads a binary file.
  *
@@ -145,7 +139,6 @@ export readBytes = (path) => Wish(
     }
   } -#,
 )
-
 
 /**
  * Checks whether a file exists or not. If the file does not exist
@@ -176,17 +169,14 @@ export exists = (path) => Wish(
 
 type OperationId = OperationId(OperationId)
 
-
 cancelRead :: OperationId -> {}
 cancelRead = extern "madlib__file__cancelRead"
 
 cancelWrite :: OperationId -> {}
 cancelWrite = extern "madlib__file__cancelWrite"
 
-
 readFFI :: String -> (Integer -> String -> {}) -> OperationId
 readFFI = extern "madlib__file__read"
-
 
 /**
  * Reads a text file.
@@ -216,7 +206,6 @@ export read = (path) => Wish(
 readBytesFFI :: String -> (Integer -> ByteArray -> {}) -> OperationId
 readBytesFFI = extern "madlib__file__readBytes"
 
-
 /**
  * Reads a binary file.
  *
@@ -242,10 +231,8 @@ export readBytes = (path) => Wish(
   },
 )
 
-
 writeFFI :: String -> String -> (Integer -> {} -> {}) -> OperationId
 writeFFI = extern "madlib__file__write"
-
 
 /**
  * Writes a text file. The first argument is the path to the file
@@ -275,10 +262,8 @@ export write = (path, content) => Wish(
   },
 )
 
-
 writeBytesFFI :: String -> ByteArray -> (Integer -> {} -> {}) -> OperationId
 writeBytesFFI = extern "madlib__file__writeBytes"
-
 
 /**
  * Writes a binary file. The first argument is the path to the file
@@ -314,7 +299,6 @@ existsFFI = extern "madlib__file__exists"
 cancelExists :: OperationId -> {}
 cancelExists = extern "madlib__file__cancelExists"
 
-
 /**
  * Checks whether a file exists or not. If the file does not exist
  * the Wish is rejected.
@@ -327,10 +311,13 @@ exists :: String -> Wish {} Boolean
 export exists = (path) => Wish(
   (bad, good) => {
     done = false
-    id = existsFFI(path, (g) => {
-      done := true
-      g ? good(true) : bad({})
-    })
+    id = existsFFI(
+      path,
+      (g) => {
+        done := true
+        g ? good(true) : bad({})
+      }
+    )
 
     return () => {
       if (!done) { cancelExists(id) }

@@ -3,13 +3,11 @@ import IO from "IO"
 import Terminal from "Terminal"
 import { Just, Nothing } from "Maybe"
 
-
 IS_COLOR_ENABLED :: Boolean
 IS_COLOR_ENABLED = do {
   noColor = Process.getEnv("NO_COLOR")
   return noColor == Just("") || noColor == Nothing
 }
-
 
 export red = (text) => IS_COLOR_ENABLED
   ? IO.red(text)

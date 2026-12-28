@@ -2,7 +2,6 @@ import { EQ, LT, GT } from "Compare"
 import { assertEquals, test } from "Test"
 import { Just } from "Maybe"
 
-
 // Comparison
 test("Compare Integer - GT", () => assertEquals(compare(3, 2), GT))
 test("Compare Integer - LT", () => assertEquals(compare(1, 2), LT))

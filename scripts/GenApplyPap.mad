@@ -7,7 +7,6 @@ import { Just, Nothing } from "Maybe"
 import Date from "Date"
 import { fst, snd } from "Tuple"
 
-
 dateComment :: String
 dateComment = pipe(
   Date.toISOString,
@@ -15,9 +14,7 @@ dateComment = pipe(
   (timeInfo) => `// generated automatically on the ${fst(timeInfo)} at ${snd(timeInfo)} UTC`
 )(Date.now())
 
-
-CPP_FILE_HEADER =
-`${dateComment}
+CPP_FILE_HEADER = `${dateComment}
 #include <gc.h>
 #include "apply-pap.hpp"
 #include <cstdarg>
@@ -34,8 +31,7 @@ extern "C" {
 #endif
 `
 
-CPP_FILE_FOOTER =
-`#ifdef __cplusplus
+CPP_FILE_FOOTER = `#ifdef __cplusplus
 }
 #endif
 `
@@ -182,8 +178,7 @@ void *__applyPAP4__(PAP_t *pap, void *arg1, void *arg2, void *arg3, void *arg4) 
 
 `
 
-FUNCTION_START =
-`void *__applyPAP__(void *pap, int32_t argc, ...) {
+FUNCTION_START = `void *__applyPAP__(void *pap, int32_t argc, ...) {
   va_list argv;
   va_start(argv, argc);
 
@@ -195,36 +190,31 @@ FUNCTION_START =
   }
 `
 
-FUNCTION_END =
-`  printf("__applyPAP__ case not handled, argc: %d, ENV_SIZE: %d, ARITY: %d\\n", argc, ENV_SIZE, ARITY);
+FUNCTION_END = `  printf("__applyPAP__ case not handled, argc: %d, ENV_SIZE: %d, ARITY: %d\\n", argc, ENV_SIZE, ARITY);
 
   return NULL;
 }
 
 `
 
-KNOWN_CALL_START =
-`
+KNOWN_CALL_START = `
   if (argc >= unwrappedPAP->missingArgCount) {
     void *result = (void *)NULL;
     void **env = (void **)unwrappedPAP->env;
 `
 
-KNOWN_CALL_END =
-`    va_end(argv);
+KNOWN_CALL_END = `    va_end(argv);
     return result;
   } `
 
-OVERLOAD_START =
-`    if (argc > unwrappedPAP->missingArgCount) {
+OVERLOAD_START = `    if (argc > unwrappedPAP->missingArgCount) {
       int argsLeft = argc - unwrappedPAP->missingArgCount;
 `
 
 OVERLOAD_END = `    }
 `
 
-UNDERLOAD =
-`else {
+UNDERLOAD = `else {
     // We push the args to a newly allocated PAP
     int NEXT_ENV_SIZE = argc + ENV_SIZE;
     PAP_t *newPAP = (PAP_t *)GC_MALLOC(sizeof(PAP_t));
@@ -252,9 +242,7 @@ UNDERLOAD =
   }
 `
 
-
-HPP_FILE_TOP =
-`${dateComment}
+HPP_FILE_TOP = `${dateComment}
 #ifndef APPLY_PAP_H
 #define APPLY_PAP_H
 
@@ -263,8 +251,7 @@ HPP_FILE_TOP =
 
 `
 
-HPP_FILE_BOTTOM =
-`
+HPP_FILE_BOTTOM = `
 typedef struct PAP {
   void *fn;
   int32_t arity;
@@ -291,7 +278,6 @@ void *__applyPAP4__(PAP_t *pap, void *arg1, void *arg2, void *arg3, void *arg4);
 #endif // APPLY_PAP_H
 `
 
-
 generateFnAssignment :: Integer -> String
 generateFnAssignment = (arity) => {
   params = pipe(
@@ -302,20 +288,17 @@ generateFnAssignment = (arity) => {
   return `void *(*fn)(${params}) = (void*(*)(${params}))unwrappedPAP->fn;`
 }
 
-
 makeArgNamesWithStart :: Integer -> Integer -> List String
 makeArgNamesWithStart = (start, count) => pipe(
   List.range(start),
   map((argIndex) => `arg${show(argIndex)}`)
 )(count)
 
-
 makeFunctionCall :: String -> List String -> String
 makeFunctionCall = (functionName, argNames) => pipe(
   String.join(", "),
   (args) => `${functionName}(${args})`
 )(argNames)
-
 
 generateKnownCallCase :: Integer -> String
 generateKnownCallCase = (arity) => {
@@ -357,13 +340,11 @@ ${cases}      default: {
 `
 }
 
-
 makeIndexedArgNames :: Integer -> List String
 makeIndexedArgNames = (count) => pipe(
   List.range(0),
   map((index) => `args[${show(index)}]`)
 )(count)
-
 
 generateOverloadCase :: Integer -> String
 generateOverloadCase = (argsLeft) => {
@@ -374,14 +355,12 @@ generateOverloadCase = (argsLeft) => {
 `
   fnCall = makeFunctionCall("__applyPAP__", allArgs)
 
-
   return `        case ${show(argsLeft)}: {
 ${argsRead}          result = ${fnCall};
           break;
         }
 `
 }
-
 
 generateOverloadCases :: Integer -> String
 generateOverloadCases = (maxArity) => {
@@ -399,7 +378,6 @@ ${cases}        default: {
       }
 `
 }
-
 
 generateCppFile :: Integer -> {}
 generateCppFile = (maxArity) => {
@@ -419,12 +397,13 @@ generateCppFile = (maxArity) => {
   return {}
 }
 
-
 generatePAPTypeDefinition :: Integer -> String
 generatePAPTypeDefinition = (arity) => pipe(
   makeArgNamesWithStart(0),
-  map((argName) => `  void *${argName};
-`),
+  map(
+    (argName) => `  void *${argName};
+`
+  ),
   List.reduce((acc, x) => acc ++ x, ""),
   (fields) => `typedef struct PAPEnv_${show(arity)} {
 ${fields}} PAPEnv_${show(arity)}_t;
@@ -432,14 +411,12 @@ ${fields}} PAPEnv_${show(arity)}_t;
 `
 )(arity)
 
-
 generatePAPTypeDefinitions :: Integer -> String
 generatePAPTypeDefinitions = (maxArity) => pipe(
   List.range(1),
   map(generatePAPTypeDefinition),
   List.reduce((acc, x) => acc ++ x, "")
 )(maxArity + 1)
-
 
 generateHppFile :: Integer -> {}
 generateHppFile = (maxArity) => {
@@ -450,7 +427,6 @@ generateHppFile = (maxArity) => {
   return {}
 }
 
-
 main :: List String -> {}
 main = (args) => {
   where (args) {
@@ -458,20 +434,20 @@ main = (args) => {
       where (scan(arityStr)) {
         Just(arity) =>
           generateCppFile(arity)
-  
+
         Nothing =>
           IO.putLine("ARITY needs to be an integer")
       }
-  
+
     [_, arityStr, "HPP"] =>
       where ((scan(arityStr) :: Maybe Integer)) {
         Just(arity) =>
           generateHppFile(arity)
-  
+
         Nothing =>
           IO.putLine("ARITY needs to be an integer")
       }
-  
+
     _ => do {
       IO.putLine("You must pass two args, the kind of file and the max arity!")
       IO.putLine("Usage:")

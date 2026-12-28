@@ -7,7 +7,7 @@ import List from "List"
 //   []           => 0                    -- base case (Nothing)
 // combineRecursionKinds [AdditionRecursion, Nothing] = AdditionRecursion
 sumList :: List Integer -> Integer
-sumList = (xs) => where(xs) {
+sumList = (xs) => where (xs) {
   [x, ...rest] =>
     x + sumList(rest)
 
@@ -17,7 +17,7 @@ sumList = (xs) => where(xs) {
 
 // Product of list elements — MultiplicationRecursion inside where
 productList :: List Integer -> Integer
-productList = (xs) => where(xs) {
+productList = (xs) => where (xs) {
   [x, ...rest] =>
     x * productList(rest)
 
@@ -26,8 +26,8 @@ productList = (xs) => where(xs) {
 }
 
 main = () => {
-  IO.log(sumList([1, 2, 3, 4, 5]))      // 15
-  IO.log(productList([1, 2, 3, 4, 5]))  // 120
-  IO.log(sumList([]))                    // 0
-  IO.log(productList([]))                // 1
+  IO.log(sumList([1, 2, 3, 4, 5])) // 15
+  IO.log(productList([1, 2, 3, 4, 5])) // 120
+  IO.log(sumList([])) // 0
+  IO.log(productList([])) // 1
 }

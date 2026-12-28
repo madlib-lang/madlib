@@ -7,8 +7,8 @@ sumN :: Integer -> Integer
 sumN = (n) => n == 0 ? 0 : n + sumN(n - 1)
 
 main = () => {
-  IO.log(sumN(10))   // 55
-  IO.log(sumN(0))    // 0
-  IO.log(sumN(1))    // 1
-  IO.log(sumN(5))    // 15
+  IO.log(sumN(10)) // 55
+  IO.log(sumN(0)) // 0
+  IO.log(sumN(1)) // 1
+  IO.log(sumN(5)) // 15
 }
