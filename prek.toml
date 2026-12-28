@@ -1,0 +1,41 @@
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-json" },
+  { id = "check-toml" },
+  { id = "end-of-file-fixer" },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id ="madlib-format",
+    name="madlib-format",
+    entry="topiary format --language madlib",
+    language="system",
+    files = "\\.mad$"
+  },
+{
+    id ="madlib-format-all-unsafe",
+    name="madlib-format-all-unsafe",
+    entry="bash -c 'for x in \"$@\"; do topiary format --skip-idempotence $x; done' --",
+    language="system",
+    files = "\\.mad$",
+  },
+  {
+    id ="madlib-format-all",
+    name="madlib-format-all",
+    entry="bash -c 'for x in \"$@\"; do topiary format $x; done' --",
+    language="system",
+    files = "\\.mad$",
+  },
+  {
+    id ="madlib-test",
+    name="madlib-test",
+    entry="madlib test",
+    language="system",
+    files = "\\.spec\\.mad$",
+    pass_filenames = false
+  },
+]
